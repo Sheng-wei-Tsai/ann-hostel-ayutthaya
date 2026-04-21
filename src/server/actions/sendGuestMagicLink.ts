@@ -1,0 +1,54 @@
+'use server'
+
+import { z } from 'zod'
+import { issueGuestMagicLinkToken } from '@/server/guest-auth'
+import { sendEmail } from '@/lib/resend'
+import { logger } from '@/lib/logger'
+import { GuestMagicLink } from '@/emails/GuestMagicLink'
+import React from 'react'
+
+const schema = z.object({
+  email: z.string().email(),
+  locale: z.enum(['en', 'th', 'zh']).default('en'),
+})
+
+export async function sendGuestMagicLink(
+  _prev: unknown,
+  formData: FormData,
+): Promise<{ ok: boolean; error?: string }> {
+  const parsed = schema.safeParse({
+    email: formData.get('email'),
+    locale: formData.get('locale'),
+  })
+  if (!parsed.success) {
+    return { ok: false, error: 'Invalid email address.' }
+  }
+
+  const { email, locale } = parsed.data
+
+  try {
+    const token = await issueGuestMagicLinkToken(email)
+    const baseUrl = process.env.NEXT_PUBLIC_URL ?? 'http://localhost:3000'
+    const magicUrl = `${baseUrl}/${locale}/guest/verify?token=${encodeURIComponent(token)}`
+
+    const subjectByLocale: Record<string, string> = {
+      en: 'UNIT 2 — Your sign-in link',
+      th: 'UNIT 2 — ลิงค์เข้าสู่ระบบของคุณ',
+      zh: 'UNIT 2 — 您的登录链接',
+    }
+
+    await sendEmail({
+      to: email,
+      subject: subjectByLocale[locale] ?? subjectByLocale['en']!,
+      react: React.createElement(GuestMagicLink, { magicUrl, locale }),
+    })
+
+    logger.info('guest.magic_link.sent', { email, locale })
+  } catch {
+    // Never reveal whether the email exists — always return ok
+    logger.error('guest.magic_link.failed', { email })
+  }
+
+  // Always return ok (no email enumeration)
+  return { ok: true }
+}

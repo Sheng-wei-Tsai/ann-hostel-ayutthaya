@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 32" fill="currentColor" aria-hidden="true">
+  <!-- Three lotus buds — left, center, right -->
+  <!-- Center bud -->
+  <ellipse cx="36" cy="20" rx="5" ry="8" opacity="0.6"/>
+  <path d="M36 12 C36 12 32 8 32 4 C32 1.5 34 0 36 0 C38 0 40 1.5 40 4 C40 8 36 12 36 12Z" opacity="0.6"/>
+  <!-- Center stem -->
+  <line x1="36" y1="20" x2="36" y2="32" stroke="currentColor" stroke-width="0.8" fill="none" opacity="0.4"/>
+  <!-- Left bud -->
+  <ellipse cx="16" cy="22" rx="4" ry="7" opacity="0.45"/>
+  <path d="M16 15 C16 15 12 11 12 7 C12 4.5 14 3 16 3 C18 3 20 4.5 20 7 C20 11 16 15 16 15Z" opacity="0.45"/>
+  <!-- Left stem — curved -->
+  <path d="M16 22 Q24 26 36 32" stroke="currentColor" stroke-width="0.7" fill="none" opacity="0.3"/>
+  <!-- Right bud -->
+  <ellipse cx="56" cy="22" rx="4" ry="7" opacity="0.45"/>
+  <path d="M56 15 C56 15 52 11 52 7 C52 4.5 54 3 56 3 C58 3 60 4.5 60 7 C60 11 56 15 56 15Z" opacity="0.45"/>
+  <!-- Right stem — curved -->
+  <path d="M56 22 Q48 26 36 32" stroke="currentColor" stroke-width="0.7" fill="none" opacity="0.3"/>
+</svg>

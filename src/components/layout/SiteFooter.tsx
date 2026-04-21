@@ -1,0 +1,151 @@
+import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
+import { MapPin, Phone, Mail, Clock } from 'lucide-react'
+import { Logo } from '@/components/brand/Logo'
+import { SocialLinks } from '@/components/layout/SocialLinks'
+import { stayNav, visitNav } from '@/lib/nav'
+
+interface SiteFooterProps {
+  locale: string
+}
+
+interface FooterColumnProps {
+  headerId: string
+  heading: string
+  children: React.ReactNode
+}
+
+function FooterColumn({ headerId, heading, children }: FooterColumnProps) {
+  return (
+    <nav aria-labelledby={headerId}>
+      <h3
+        id={headerId}
+        className="text-xs uppercase tracking-widest text-cream/40 mb-4 font-body font-semibold"
+      >
+        {heading}
+      </h3>
+      {children}
+    </nav>
+  )
+}
+
+export async function SiteFooter({ locale }: SiteFooterProps) {
+  const tn = await getTranslations({ locale, namespace: 'nav' })
+  const tf = await getTranslations({ locale, namespace: 'footer' })
+
+  const year = new Date().getFullYear()
+
+  const socialLabels: Record<string, string> = {
+    socialInstagram: tn('socialInstagram'),
+    socialWhatsapp: tn('socialWhatsapp'),
+    socialEmail: tn('socialEmail'),
+    socialPhone: tn('socialPhone'),
+  }
+
+  return (
+    <footer
+      role="contentinfo"
+      className="bg-brown text-cream/80 border-t-2 border-gold/15 mt-20"
+    >
+      <div className="max-w-content mx-auto px-5 pt-14 pb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+
+          {/* Column 1 — Brand */}
+          <div>
+            <Link
+              href={`/${locale}`}
+              aria-label={tn('homeLabel')}
+              className="flex items-center gap-2.5 mb-3 w-fit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 rounded-lg"
+            >
+              <Logo className="w-10 h-10 rounded-sm overflow-hidden" variant="light" />
+              <span className="font-display text-xl text-cream">UNIT 2</span>
+            </Link>
+            <p className="text-sm leading-relaxed text-cream/60 mb-5 max-w-[22ch]">
+              {tf('tagline')}
+            </p>
+            <SocialLinks tone="light" labels={socialLabels} />
+          </div>
+
+          {/* Column 2 — Stay */}
+          <FooterColumn headerId="footer-stay" heading={tf('stay')}>
+            <ul className="space-y-2.5 text-sm">
+              {stayNav.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={`/${locale}${item.href}`}
+                    className="text-cream/60 hover:text-gold transition-colors underline-offset-4 underline decoration-gold/0 hover:decoration-gold/60"
+                  >
+                    {tf(item.labelKey as Parameters<typeof tf>[0])}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </FooterColumn>
+
+          {/* Column 3 — Visit */}
+          <FooterColumn headerId="footer-visit" heading={tf('visit')}>
+            <ul className="space-y-2.5 text-sm">
+              {visitNav.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={`/${locale}${item.href}`}
+                    className="text-cream/60 hover:text-gold transition-colors underline-offset-4 underline decoration-gold/0 hover:decoration-gold/60"
+                  >
+                    {tf(item.labelKey as Parameters<typeof tf>[0])}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </FooterColumn>
+
+          {/* Column 4 — Reach Us */}
+          <div>
+            <h3
+              id="footer-reach"
+              className="text-xs uppercase tracking-widest text-cream/40 mb-4 font-body font-semibold"
+            >
+              {tf('reachUs')}
+            </h3>
+            <address className="not-italic text-sm space-y-3 text-cream/60">
+              <p className="flex gap-2">
+                <MapPin size={15} className="text-gold shrink-0 mt-0.5" aria-hidden="true" />
+                <span>77/5 Ho Ratthanachai<br />Ayutthaya 13000, Thailand</span>
+              </p>
+              <a
+                href="tel:+66990022486"
+                className="flex items-center gap-2 hover:text-gold transition-colors group"
+              >
+                <Phone size={15} className="text-gold group-hover:text-gold shrink-0" aria-hidden="true" />
+                +66 990 022 486
+              </a>
+              <a
+                href="mailto:unittwo.ayu@gmail.com"
+                className="flex items-center gap-2 hover:text-gold transition-colors group"
+              >
+                <Mail size={15} className="text-gold shrink-0" aria-hidden="true" />
+                unittwo.ayu@gmail.com
+              </a>
+              <p className="flex items-start gap-2 text-cream/45 text-xs">
+                <Clock size={13} className="shrink-0 mt-0.5" aria-hidden="true" />
+                {tf('openHours')}
+              </p>
+            </address>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="border-t border-cream/10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-cream/30">
+          <p>{tf('copyright', { year })}</p>
+          <div className="flex gap-4 items-center">
+            <Link href={`/${locale}/faq`} className="hover:text-cream/60 transition-colors">
+              {tf('faq')}
+            </Link>
+            <Link href={`/${locale}/contact`} className="hover:text-cream/60 transition-colors">
+              {tf('contact')}
+            </Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  )
+}

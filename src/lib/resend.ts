@@ -1,0 +1,44 @@
+// Resend email client — lazy singleton.
+// Never import from client components.
+
+import { Resend } from 'resend'
+import type { ReactElement } from 'react'
+
+let _resend: Resend | null = null
+
+function getResend(): Resend {
+  if (!_resend) {
+    _resend = new Resend(process.env.RESEND_API_KEY!)
+  }
+  return _resend
+}
+
+interface SendEmailOptions {
+  to: string
+  subject: string
+  react: ReactElement
+  replyTo?: string
+}
+
+interface SendEmailResult {
+  ok: boolean
+  id?: string
+  error?: string
+}
+
+export async function sendEmail(options: SendEmailOptions): Promise<SendEmailResult> {
+  const resend = getResend()
+  const { data, error } = await resend.emails.send({
+    from: 'UNIT 2 Hostel <noreply@unit2.co>',
+    to: options.to,
+    subject: options.subject,
+    react: options.react,
+    replyTo: options.replyTo ?? 'unittwo.ayu@gmail.com',
+  })
+
+  if (error) {
+    return { ok: false, error: error.message }
+  }
+
+  return { ok: true, id: data?.id }
+}

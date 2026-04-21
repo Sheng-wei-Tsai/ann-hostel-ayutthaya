@@ -1,0 +1,280 @@
+# CLAUDE.md — UNIT 2 Hostel Booking Platform
+
+> Operating manual for Claude Code and any AI agent working in this repository.
+> Read this fully before touching a file. It is the contract.
+
+---
+
+## Project Snapshot
+
+| Field | Value |
+|---|---|
+| **Product** | UNIT 2 Co-working Space & Hostel — online booking platform |
+| **Address** | 77/5, Ho Ratthanachai, Ayutthaya, Thailand |
+| **Phone** | +66 990022486 |
+| **Email** | unittwo.ayu@gmail.com |
+| **Instagram** | Unit2 Hostel Ayutthaya |
+| **Capacity** | 8 beds — 4-Bed Male Dorm (bunk, beds A–D) + 4-Bed Female Dorm (single, beds A–D) |
+| **Price** | 350 THB / person / night |
+| **Stack** | Next.js 16 App Router · Tailwind v4 · shadcn/ui · Drizzle + Neon · Stripe · Resend · Vercel Fluid Compute |
+| **Languages** | EN (`/en`) · TH (`/th`) · zh-CN (`/zh`) |
+| **Repo root** | `ann_hostel_in_ayutthaya/` |
+
+---
+
+## Quickstart
+
+```bash
+# 1. Install
+pnpm install
+
+# 2. Environment
+cp .env.example .env.local
+# Fill: NEON_DATABASE_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
+#       STRIPE_PUBLISHABLE_KEY, RESEND_API_KEY, ADMIN_EMAIL,
+#       NEXT_PUBLIC_URL, AUTH_SECRET
+
+# 3. Database
+pnpm db:generate    # generate migration files from schema
+pnpm db:migrate     # apply to local/dev Neon branch
+pnpm db:seed        # seed rooms, beds, tours
+
+# 4. Dev server
+pnpm dev            # http://localhost:3000  (redirects to /en)
+
+# 5. Test (watch mode during development)
+pnpm test
+
+# 6. Full gate (run before every commit)
+pnpm verify
+```
+
+---
+
+## All pnpm Scripts
+
+| Script | What it does | When to run |
+|---|---|---|
+| `pnpm dev` | Next.js dev server + Turbopack | During development |
+| `pnpm build` | Production build | CI, before deploy |
+| `pnpm start` | Run production build locally | After `build` |
+| `pnpm test` | Vitest in watch mode | During development |
+| `pnpm test:run` | Vitest single-pass (unit + integration) | CI |
+| `pnpm test:e2e` | Playwright headless | CI |
+| `pnpm test:e2e:ui` | Playwright with UI debugger | Debugging e2e |
+| `pnpm verify` | typecheck + lint + test:run + test:e2e + lighthouse-ci | Before every commit |
+| `pnpm typecheck` | `tsc --noEmit` strict mode | After changing types |
+| `pnpm lint` | eslint + eslint-plugin-tailwindcss | After changing code |
+| `pnpm lint:fix` | eslint --fix | After changing code |
+| `pnpm db:generate` | Drizzle Kit generate migrations | After editing `db/schema.ts` |
+| `pnpm db:migrate` | Apply pending migrations | After `db:generate` |
+| `pnpm db:studio` | Drizzle Studio (DB browser) | Inspecting DB state |
+| `pnpm db:seed` | Seed rooms, beds, and tours | Fresh dev database |
+| `pnpm db:reset` | Drop + re-migrate + seed | When schema changes break dev |
+| `pnpm emails:dev` | React Email preview server | Editing email templates |
+| `pnpm translate:check` | Assert EN/TH/ZH message keys in sync | Before merging i18n changes |
+| `pnpm photos:optimize` | Batch-optimize JPEG assets → `public/photos/` | One-time, after new photos added |
+
+---
+
+## Folder Map
+
+```
+/                         — repo root, config files, spec docs
+db/                       — Drizzle schema (source of truth), migrations, seed
+messages/                 — i18n translation JSON (en, th, zh)
+public/                   — static assets, brand SVGs, optimized photos
+scripts/                  — one-time or CI utility scripts
+src/app/                  — Next.js App Router pages and API routes
+src/app/[locale]/         — all user-facing pages, locale-prefixed
+src/app/admin/            — owner admin panel (auth-gated)
+src/app/api/              — API routes (availability stream, webhooks, cron)
+src/components/ui/        — shadcn/ui base components (do not edit manually)
+src/components/brand/     — Logo, KranokDivider, LotusBreak, TempleWatermark
+src/components/booking/   — DateRangePicker, BedSeatMap, StickyBookBar, CheckoutForm
+src/components/marketing/ — Hero, RoomCard, AmenityList, LocationMap, TourCard
+src/components/admin/     — CalendarGrid, ReservationRow, BlackoutDialog
+src/emails/               — React Email templates (trilingual)
+src/lib/                  — Pure utilities: availability, pricing, i18n, db client
+src/server/actions/       — Server actions (all DB writes go through here)
+src/server/auth.ts        — Magic-link admin authentication
+src/styles/               — globals.css (design tokens, font imports)
+tests/unit/               — Vitest unit tests (pure functions)
+tests/integration/        — Vitest integration tests (server actions, API, DB)
+tests/e2e/                — Playwright end-to-end tests
+tests/fixtures/           — Shared test factories and mock data
+logo/                     — Original logo asset (JPEG)
+rooms/                    — Original room photos (JPEG)
+outlook/                  — Exterior photos (JPEG)
+menu/                     — Reference menu/pricing card (JPEG)
+```
+
+---
+
+## The Contract (Non-Negotiables)
+
+### Test-Driven Development — the ratchet
+
+1. **Red** — write the smallest failing test that expresses the next behavior.
+2. **Green** — write the least code to make it pass.
+3. **Refactor** — clean up, re-run, commit.
+
+**No production code may be written before its failing test.** This is not a suggestion. If you are tempted to write the implementation first, stop. Write the test first.
+
+### Code rules
+
+- **No raw hex colors in JSX or TSX.** Use design tokens only: `bg-cream`, `text-brown`, `border-sand`, etc. Tailwind lint will catch violations.
+- **No polling for availability.** Use `useAvailabilityStream()` hook which wraps the SSE connection. Never use `setInterval` to re-fetch availability.
+- **No direct DB writes from client components.** All mutations go through server actions in `src/server/actions/`. Client components call server actions — never `fetch('/api/...')` for mutations.
+- **All UI strings via `useTranslations()`.** Never hardcode English copy in JSX. Every string lives in `messages/{locale}.json`.
+- **Server actions validate with Zod.** Every server action parses its input with a Zod schema. Errors are returned as `{ ok: false, error: string }` — never thrown to the client.
+- **Gender invariant enforced at server + DB.** The booking flow checks `guest.gender === room.gender` in the server action AND a DB trigger enforces it. Do not skip either.
+- **Migrations only via Drizzle Kit.** Never hand-edit files in `db/migrations/`. Run `pnpm db:generate` to regenerate, then commit the generated file.
+
+### Architecture boundaries
+
+```
+Client Component
+  → Server Action  (src/server/actions/*.ts)
+      → src/lib/db.ts (Drizzle client)
+      → src/lib/availability.ts (pure, no DB)
+      → src/lib/pricing.ts (pure, no DB)
+      → src/lib/stripe.ts
+      → src/lib/resend.ts
+
+API Routes (src/app/api/)
+  → Same lib layer — never import from src/components/ or src/app/
+
+Server Component
+  → Direct DB query via src/lib/db.ts
+  → useTranslations from next-intl/server
+```
+
+**Forbidden:**
+- `src/components/` importing from `src/server/`
+- `src/app/api/` importing from `src/components/`
+- `src/lib/` importing from `src/app/` or `src/components/`
+- Circular imports of any kind
+
+---
+
+## Adding a New Page
+
+1. Create the file at `src/app/[locale]/<slug>/page.tsx`.
+2. Add the route to `src/lib/i18n.ts` route list.
+3. Add translation keys to `messages/en.json` under the route namespace.
+4. Run `pnpm translate:check` — it will fail. Add stub translations to `messages/th.json` and `messages/zh.json`.
+5. Add a Playwright test in `tests/e2e/<slug>.spec.ts` with at minimum: page loads in all 3 locales, no axe violations.
+6. Run `pnpm verify` — all green before committing.
+
+## Adding a New Translation Key
+
+1. Add the key to `messages/en.json`.
+2. Run `pnpm translate:check` — will fail for TH and ZH.
+3. Add the key to both. For now, a placeholder `[TH: ...]` is acceptable if the final translation is pending.
+4. Never delete a key from EN without removing it from TH and ZH in the same commit.
+
+## Adding a New Room Type
+
+(Unlikely in v1, but for future reference.)
+1. Add a row to the `rooms` table in `db/schema.ts`.
+2. Run `pnpm db:generate && pnpm db:migrate`.
+3. Add bed rows to the seed.
+4. Update `messages/*.json` with room descriptions.
+5. Create a `src/app/[locale]/rooms/[slug]/page.tsx` using the existing dorm template.
+6. Update availability math in `src/lib/availability.ts` if capacity assumptions changed.
+7. Write unit tests for the new capacity path before implementing.
+
+---
+
+## Testing Reference
+
+### Unit tests (`tests/unit/`)
+- File naming: `<module>.test.ts` mirroring `src/lib/<module>.ts`
+- Use Vitest `describe` / `it` / `expect`. No React, no DB.
+- Avoid mocking — prefer pure functions that take arguments over modules that reach out.
+- Example: `tests/unit/availability.test.ts` tests `src/lib/availability.ts` with plain JS date objects and reservation arrays.
+
+### Integration tests (`tests/integration/`)
+- Use `pg-mem` in-memory Postgres for speed, OR an ephemeral Neon branch in CI (preferred for trigger testing).
+- Each test file creates a fresh schema and tears down after.
+- Fixtures live in `tests/fixtures/` — use factory functions, not hardcoded objects.
+- Test server actions by calling them directly (they are just async functions).
+- Use `@stripe-mock` for Stripe — never hit real Stripe in integration tests. Use Stripe CLI only for e2e.
+
+### E2E tests (`tests/e2e/`)
+- Playwright. Mobile viewport (390×844 iPhone 14) is the default; desktop is opt-in per test.
+- Axe accessibility check on every page via `@axe-core/playwright`.
+- Use `page.getByRole()` and `page.getByText()` — avoid CSS selectors.
+- Test IDs are a last resort: use `data-testid` only when semantic selectors are impossible.
+- Do not test implementation details — test user-visible behavior.
+
+### The 8 golden E2E scenarios (must pass before any merge to main)
+1. Happy path booking (EN, desktop + mobile)
+2. Concurrent booking conflict (two contexts, same bed)
+3. Gender mismatch blocked at UI and server
+4. Trilingual booking flow (TH + ZH locales)
+5. Cancellation: ≥ 48h → refund; < 48h → blocked
+6. Admin blackout → live capacity drops on public site
+7. Pending hold expiry (no-show cron releases the bed)
+8. Mobile viewport: sticky book bar, one-thumb date picker
+
+---
+
+## Do NOT
+
+- `git commit .env` or `.env.local` — ever.
+- Skip migrations — if schema diverges from DB, the app breaks for everyone.
+- Edit files in `db/migrations/` by hand — regenerate with Drizzle Kit.
+- Mock Stripe webhooks in integration tests — use Stripe mock library. For e2e, use Stripe CLI (`stripe listen --forward-to localhost:3000/api/webhooks/stripe`).
+- Add `console.log` to production code — use structured logging via `src/lib/logger.ts`.
+- Hardcode the Ayutthaya timezone — use `Asia/Bangkok` from the env or constants file.
+- Use `any` type — strict TypeScript is enforced. If you need an escape hatch, use `unknown` and narrow it.
+- Write `<img>` tags — always use Next.js `<Image>` for photos.
+- Use `useEffect` for data fetching — use server components or SWR with the availability hook.
+
+---
+
+## Debugging Runbook
+
+| Problem | First step |
+|---|---|
+| SSE connection drops immediately | Check `NEXT_PUBLIC_URL` is set; ensure route is not cached (`no-store`) |
+| Double-booking in test | Check `UNIQUE(bed_id, night)` constraint is applied; run `pnpm db:migrate` |
+| Stripe webhook 400 | Verify `STRIPE_WEBHOOK_SECRET` matches CLI output; check raw body not parsed |
+| Email not sending | Check Resend API key; run `pnpm emails:dev` to preview template |
+| Translation key missing | Run `pnpm translate:check` — shows which keys are absent in which locale |
+| Neon branch stale | `pnpm db:reset` on dev branch, or create a fresh Neon branch from Vercel |
+| Lighthouse LCP fail | Check image sizing in `<Image>`, confirm `priority` on hero image, check font loading |
+| Admin magic link not working | Confirm `ADMIN_EMAIL` matches env; check `AUTH_SECRET` is 32+ chars |
+
+---
+
+## Environment Variables Reference
+
+```bash
+# Database
+NEON_DATABASE_URL=             # postgres://... (Neon connection pooling URL)
+
+# Auth
+AUTH_SECRET=                   # Random 32-char secret (openssl rand -hex 16)
+ADMIN_EMAIL=                   # unittwo.ayu@gmail.com
+
+# Stripe
+STRIPE_SECRET_KEY=             # sk_test_... or sk_live_...
+STRIPE_PUBLISHABLE_KEY=        # pk_test_... or pk_live_...
+STRIPE_WEBHOOK_SECRET=         # whsec_... from stripe listen or dashboard
+STRIPE_DEPOSIT_PERCENT=30      # Deposit percentage (default 30)
+
+# Email
+RESEND_API_KEY=                # re_...
+
+# App
+NEXT_PUBLIC_URL=               # https://unit2.co (or http://localhost:3000)
+NEXT_PUBLIC_STRIPE_PK=         # Same as STRIPE_PUBLISHABLE_KEY (exposed to client)
+
+# Optional
+AXIOM_DATASET=                 # For structured logging
+AXIOM_TOKEN=                   # For structured logging
+NEXT_PUBLIC_GA_MEASUREMENT_ID= # Google Analytics
+```

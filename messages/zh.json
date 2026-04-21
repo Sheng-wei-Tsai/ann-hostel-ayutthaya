@@ -1,0 +1,410 @@
+{
+  "nav": {
+    "home": "首页",
+    "rooms": "客房",
+    "gallery": "图库",
+    "coworking": "联合办公",
+    "location": "位置",
+    "tours": "旅游",
+    "about": "关于我们",
+    "faq": "常见问题",
+    "contact": "联系我们",
+    "bookNow": "立即预订",
+    "selfCheckin": "自助入住",
+    "events": "活动",
+    "maleDorm": "男生宿舍",
+    "femaleDorm": "女生宿舍",
+    "signIn": "登录",
+    "myProfile": "我的主页",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单",
+    "selectLanguage": "选择语言",
+    "skipToContent": "跳至主要内容",
+    "viewAllRooms": "查看所有客房",
+    "homeLabel": "UNIT 2 大城青年旅馆 — 首页",
+    "socialInstagram": "UNIT 2 Instagram",
+    "socialWhatsapp": "WhatsApp 联系我们",
+    "socialEmail": "发邮件给我们",
+    "socialPhone": "致电我们"
+  },
+  "home": {
+    "hero": {
+      "tagline": "联合办公空间 & 青年旅馆",
+      "headline": "在大城，安睡、办公、探索",
+      "subheadline": "位于古都核心的简约青年旅馆，350泰铢/晚。",
+      "checkAvailability": "查看空余床位",
+      "selfCheckin": "自助入住",
+      "openDaily": "全天开放"
+    },
+    "availability": {
+      "title": "实时床位",
+      "subtitle": "实时更新——所见即所得。",
+      "bedsLeft": "剩余 {count} 张床",
+      "allBooked": "已满房",
+      "justTaken": "刚被预订，请换个日期",
+      "checkIn": "入住日期",
+      "checkOut": "退房日期",
+      "nights": "{count} 晚",
+      "nights_other": "{count} 晚",
+      "checkAvailability": "查看空位"
+    },
+    "rooms": {
+      "title": "我们的客房",
+      "maleDorm": "男生四人宿舍",
+      "femaleDorm": "女生四人宿舍",
+      "perNight": "/ 人 / 晚",
+      "viewRoom": "查看房间",
+      "from": "起价"
+    },
+    "amenities": {
+      "title": "包含设施",
+      "ac": "空调",
+      "wifi": "免费Wi-Fi",
+      "bathroom": "独立浴室",
+      "locker": "个人储物柜",
+      "selfCheckin": "自助入住",
+      "coworking": "联合办公区",
+      "tours": "旅游预订"
+    },
+    "tours": {
+      "title": "探索大城",
+      "subtitle": "从旅馆出发的导游游览——可与住宿同时预订。",
+      "seeAll": "查看全部旅游",
+      "addToBooking": "添加到预订",
+      "from": "起价",
+      "perPerson": "/ 人"
+    },
+    "location": {
+      "title": "找到我们",
+      "address": "泰国大城府 Ho Ratthanachai 路 77/5 号",
+      "distance1": "距拉差布拉那寺 1.3 公里",
+      "distance2": "距大城历史公园 3 公里",
+      "distance3": "距便利店 1.2 公里"
+    },
+    "globeHero": {
+      "discoverTitle": "探索大城",
+      "discoverSubtitle": "泰国古都，距曼谷80公里",
+      "ancientTitle": "千年古都",
+      "ancientSubtitle": "1991年列入联合国教科文组织世界遗产 — 古寺、河流与历史",
+      "arriveTitle": "住宿、工作、探索",
+      "arriveSubtitle": "古城中心的简约床铺，350泰铢/晚",
+      "checkAvailability": "查看空房"
+    }
+  },
+  "rooms": {
+    "maleDorm": "男生宿舍",
+    "femaleDorm": "女生宿舍",
+    "amenities": "设施",
+    "bookThisRoom": "预订此房",
+    "pricePerNight": "{price} 泰铢 / 人 / 晚",
+    "male": "男生",
+    "female": "女生",
+    "dormitory": "宿舍",
+    "beds": "张床",
+    "selectBed": "选择您的床位",
+    "selectDates": "请先选择日期",
+    "bedLabel": "{label} 号床",
+    "available": "空闲",
+    "booked": "已预订",
+    "maintenance": "维修中",
+    "houseRules": "旅馆规定",
+    "houseRulesList": {
+      "silence": "22:00 后请保持安静",
+      "noSmoking": "室内禁止吸烟",
+      "noPets": "不允许携带宠物",
+      "shoes": "请在入口处脱鞋"
+    }
+  },
+  "book": {
+    "title": "预订住宿",
+    "steps": {
+      "dates": "日期",
+      "beds": "床位",
+      "guest": "您的信息",
+      "payment": "付款"
+    },
+    "dates": {
+      "checkIn": "入住日期",
+      "checkOut": "退房日期",
+      "nights": "{count} 晚",
+      "nights_other": "{count} 晚",
+      "continue": "继续"
+    },
+    "beds": {
+      "title": "选择床位",
+      "subtitle": "选择一张或多张床位。",
+      "maleDorm": "男生宿舍",
+      "femaleDorm": "女生宿舍",
+      "continue": "继续"
+    },
+    "guest": {
+      "title": "您的信息",
+      "fullName": "姓名",
+      "email": "电子邮箱",
+      "phone": "电话号码（选填）",
+      "country": "国家",
+      "gender": "性别",
+      "male": "男",
+      "female": "女",
+      "idLast4": "护照/身份证后4位",
+      "marketing": "我希望收到 UNIT 2 的最新资讯",
+      "continue": "继续付款"
+    },
+    "payment": {
+      "title": "付款",
+      "depositNotice": "现在支付 {percent}% 定金（{amount} 泰铢），余款在入住时结清。",
+      "total": "总价",
+      "deposit": "定金（现在支付）",
+      "balanceDue": "入住时结清",
+      "payDeposit": "支付定金 — {amount} 泰铢",
+      "secure": "由 Stripe 保障安全，您的卡号不会经过我们的服务器。",
+      "applePay": "Apple Pay 支付",
+      "googlePay": "Google Pay 支付"
+    },
+    "summary": {
+      "room": "房间",
+      "beds": "床位",
+      "dates": "日期",
+      "nights": "{count} 晚",
+      "nights_other": "{count} 晚",
+      "total": "总价",
+      "deposit": "定金",
+      "title": "预订摘要"
+    }
+  },
+  "confirmation": {
+    "title": "预订成功！",
+    "subtitle": "确认信已发送至 {email}",
+    "code": "预订编号",
+    "checkin": "入住",
+    "checkout": "退房",
+    "beds": "床位",
+    "lockbox": {
+      "title": "自助入住密码",
+      "available": "入住前 24 小时显示",
+      "reveal": "您的密码：{code}"
+    },
+    "addToCalendar": "添加到日历",
+    "whatsapp": "通过 WhatsApp 联系",
+    "houseRules": "旅馆规定",
+    "cancel": "取消预订",
+    "cancelConfirm": "确认取消吗？入住前 48 小时内取消不予退款。"
+  },
+  "tours": {
+    "title": "导游旅游",
+    "subtitle": "与当地导游一同探索大城古迹。",
+    "duration": "{min} 分钟",
+    "maxPax": "最多 {n} 人",
+    "includes": "包含内容",
+    "from": "起价",
+    "perPerson": "/ 人",
+    "book": "预订旅游",
+    "addToStay": "添加到住宿预订",
+    "bookStandalone": "单独预订旅游"
+  },
+  "coworking": {
+    "title": "联合办公区",
+    "hours": "周一至周六：9:00–20:00",
+    "closed": "周日休息",
+    "features": {
+      "wifi": "高速 Wi-Fi",
+      "desk": "专属办公桌",
+      "coffee": "咖啡与茶",
+      "quiet": "安静环境",
+      "ac": "空调"
+    }
+  },
+  "location": {
+    "title": "位置与景点",
+    "address": "泰国大城府 13000，Ho Ratthanachai 路 77/5 号",
+    "getDirections": "获取路线",
+    "nearbyTitle": "周边景点"
+  },
+  "about": {
+    "title": "关于 UNIT 2",
+    "storyTitle": "我们的故事",
+    "story": "UNIT 2 是位于泰国大城府核心地带的联合办公空间与青年旅馆。我们专为现代独立旅行者而设计——白天高效办公，晚上好好休息，随时出发探索千年古都。",
+    "selfCheckinTitle": "自助入住",
+    "selfCheckinText": "每张床位均配备独立密码锁。14:00 后随时入住，12:00 前退房。",
+    "contact": {
+      "title": "联系我们",
+      "phone": "+66 990022486",
+      "email": "unittwo.ayu@gmail.com",
+      "instagram": "Unit2 Hostel Ayutthaya"
+    },
+    "selfCheckinLink": "查看完整指南 →"
+  },
+  "faq": {
+    "title": "常见问题",
+    "items": {
+      "checkin": {
+        "q": "入住和退房时间是什么？",
+        "a": "14:00 起入住，12:00 前退房。通过密码锁可 24 小时自助入住。"
+      },
+      "mixed": {
+        "q": "宿舍是男女混住吗？",
+        "a": "不是。我们设有独立的男生四人宿舍和女生四人宿舍。"
+      },
+      "bathroom": {
+        "q": "浴室是公共的吗？",
+        "a": "每个宿舍拥有独立浴室，仅供同宿舍的 4 位住客共用。"
+      },
+      "coworking": {
+        "q": "不住宿也可以使用联合办公区吗？",
+        "a": "可以！联合办公区周一至周六 9:00–20:00 开放，可在前台购买日票。"
+      },
+      "cancel": {
+        "q": "取消政策是什么？",
+        "a": "入住前超过 48 小时取消可全额退还定金，48 小时内取消不予退款。"
+      },
+      "tours": {
+        "q": "不住宿也能预订旅游吗？",
+        "a": "可以——旅游可单独预订。通过 WhatsApp 联系我们或在线预订。"
+      }
+    }
+  },
+  "contact": {
+    "title": "联系我们",
+    "subtitle": "我们在营业时间内会在几小时内回复。",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram",
+    "email": "电子邮件",
+    "facebook": "Facebook"
+  },
+  "footer": {
+    "address": "泰国大城府 13000，Ho Ratthanachai 路 77/5 号",
+    "houseRules": "旅馆规定",
+    "privacy": "隐私政策",
+    "copyright": "© {year} UNIT 2 联合办公空间 & 青年旅馆",
+    "tagline": "位于大城府中心的联合办公空间与青旅",
+    "explore": "探索",
+    "maleDorm": "男生宿舍",
+    "femaleDorm": "女生宿舍",
+    "tours": "旅游",
+    "coWorking": "联合办公",
+    "faq": "常见问题",
+    "contact": "联系我们",
+    "stay": "住宿",
+    "visit": "参观",
+    "reachUs": "联系我们",
+    "selfCheckin": "自助入住",
+    "events": "活动",
+    "location": "位置",
+    "about": "关于我们",
+    "openHours": "住客：24小时 · 前台：09:00–21:00",
+    "changeLanguage": "语言"
+  },
+  "guest": {
+    "login": {
+      "title": "登录",
+      "subtitle": "输入您的邮箱 — 我们将发送一个魔法链接。无需密码。",
+      "emailLabel": "邮箱地址",
+      "sendLink": "发送登录链接",
+      "linkSent": "请查收您的邮件",
+      "linkSentSubtitle": "我们已将登录链接发送至您的邮箱，链接将在 1 小时后失效。"
+    },
+    "verify": {
+      "title": "正在登录…",
+      "success": "登录成功",
+      "expired": "此链接已过期或无效，请重新申请。"
+    },
+    "profile": {
+      "title": "我的主页",
+      "editInfo": "个人信息",
+      "savedFlights": "我的航班",
+      "pastBookings": "历史预订",
+      "noBookings": "暂无历史预订。",
+      "noFlights": "暂无保存的航班。请前往活动页面追踪航班。",
+      "save": "保存更改",
+      "saved": "已保存！",
+      "signOut": "退出登录",
+      "fullName": "姓名",
+      "phone": "电话",
+      "country": "国家",
+      "gender": "性别",
+      "genderMale": "男",
+      "genderFemale": "女",
+      "idLast4": "护照/身份证后4位",
+      "marketing": "我希望收到 UNIT 2 的最新资讯",
+      "addFlight": "在活动页面追踪航班"
+    },
+    "nav": {
+      "signIn": "登录",
+      "profile": "我的主页"
+    }
+  },
+  "calendar": {
+    "addToApple": "添加到 Apple Calendar",
+    "addToGoogle": "添加到 Google Calendar"
+  },
+  "common": {
+    "loading": "加载中…",
+    "error": "出现错误，请重试。",
+    "retry": "重试",
+    "back": "返回",
+    "close": "关闭",
+    "confirm": "确认",
+    "cancel": "取消",
+    "save": "保存",
+    "thb": "泰铢",
+    "perPerson": "/ 人",
+    "perNight": "/ 晚"
+  },
+  "events": {
+    "title": "活动 & 航班",
+    "subtitle": "大城府和曼谷附近即将举行的活动，以及最近抵达的航班。",
+    "eventsTab": "即将举行的活动",
+    "flightsTab": "抵达航班",
+    "noEvents": "[ZH: No upcoming events found. Check back soon.]",
+    "noFlights": "[ZH: No flight data available right now.]",
+    "getTickets": "购票",
+    "seeAll": "查看所有活动",
+    "sectionTitle": "探索 & 抵达",
+    "sectionSubtitle": "大城府和曼谷附近即将举行的活动。",
+    "airport": {
+      "DMK": "廊曼机场 (DMK)",
+      "BKK": "素万那普机场 (BKK)"
+    },
+    "filterAll": "全部",
+    "filterLocal": "泰国本地",
+    "filterInternational": "国际",
+    "category": {
+      "festival": "节日",
+      "market": "集市",
+      "concert": "音乐会",
+      "food": "美食",
+      "cultural": "文化",
+      "sports": "体育"
+    },
+    "scheduledArrivals": "即将到达航班（未来48小时）",
+    "recentArrivals": "近期到达记录",
+    "saveFlightPrompt": "登录以保存您的航班并获取日历提醒。",
+    "signInToSave": "登录"
+  },
+  "selfCheckin": {
+    "title": "自助入住指南",
+    "subtitle": "您入住所需的一切，全天候24小时",
+    "step1": {
+      "title": "抵达UNIT 2",
+      "body": "我们的地址是泰国大城77/5 Ho Ratthanachai。入住时间从14:00开始。旅馆距大城火车站和市中心寺庙步行即可抵达。"
+    },
+    "step2": {
+      "title": "找到钥匙箱",
+      "body": "电子密码箱安装在主入口门右侧。请寻找带有小LED指示灯的黑色键盘。"
+    },
+    "step3": {
+      "title": "输入您的密码",
+      "body": "入住前24小时，一个6位数访问密码将发送到您的电子邮件。在键盘上输入密码并按井号键(#)。密码箱将打开并释放您的门卡。"
+    },
+    "step4": {
+      "title": "找到您的床位",
+      "body": "您的预订确认单上注明了您的房间（男生宿舍或女生宿舍）和床位标签（A、B、C或D）。床位标签显示在每个床头板上。男生宿舍为双层床，女生宿舍为单人床。"
+    },
+    "step5": {
+      "title": "Wi-Fi和退房",
+      "body": "Wi-Fi名称：UNIT2_Hostel。密码在钥匙箱内的欢迎卡上。退房时间为中午12:00前。请将门卡归还至密码箱并按任意键锁定。"
+    },
+    "needHelp": "需要帮助？",
+    "helpBody": "如有任何问题，请通过LINE或WhatsApp联系我们：+66 990022486。我们通常在15分钟内回复。"
+  }
+}
