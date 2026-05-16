@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getDb } from '@/lib/db'
-import { reservations, guests, reservationBeds, beds, rooms } from '@db/schema'
-import { eq, and, gte, lte, inArray, sql } from 'drizzle-orm'
+import { reservations, guests, reservationBeds } from '@db/schema'
+import { eq, and, inArray, sql } from 'drizzle-orm'
 import { Badge } from '@/components/ui/badge'
-import { CalendarDays, Users, BedDouble, TrendingUp } from 'lucide-react'
+import { CalendarDays, BedDouble, TrendingUp } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Dashboard' }
 
@@ -149,7 +149,7 @@ export default async function AdminDashboardPage() {
       {todayArrivals.length > 0 && (
         <section>
           <h2 className="font-display text-lg text-brown mb-3">Today&apos;s Arrivals</h2>
-          <div className="rounded-xl border border-sand overflow-hidden bg-white">
+          <div className="rounded-xl border border-sand overflow-hidden bg-cream">
             <table className="w-full text-sm font-body">
               <thead className="bg-sand/30 border-b border-sand">
                 <tr>
@@ -196,7 +196,7 @@ export default async function AdminDashboardPage() {
             View all →
           </Link>
         </div>
-        <div className="rounded-xl border border-sand overflow-hidden bg-white">
+        <div className="rounded-xl border border-sand overflow-hidden bg-cream">
           <table className="w-full text-sm font-body">
             <thead className="bg-sand/30 border-b border-sand">
               <tr>
@@ -250,7 +250,7 @@ function StatCard({
   color: string
 }) {
   return (
-    <div className="p-5 rounded-xl bg-white border border-sand/50 shadow-card">
+    <div className="p-5 rounded-xl bg-cream border border-sand/50 shadow-card">
       <div className={`${color} mb-2`}>{icon}</div>
       <p className="font-display text-2xl text-charcoal">{value}</p>
       <p className="text-xs font-body text-charcoal/50 mt-1">{label}</p>

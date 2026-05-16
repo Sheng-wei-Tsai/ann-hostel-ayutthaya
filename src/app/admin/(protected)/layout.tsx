@@ -24,7 +24,7 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-[100dvh] bg-cream">
       <header className="bg-charcoal text-cream px-6 h-14 flex items-center justify-between sticky top-0 z-40">
         <span className="font-display text-lg tracking-wide">UNIT 2 Admin</span>
         <form

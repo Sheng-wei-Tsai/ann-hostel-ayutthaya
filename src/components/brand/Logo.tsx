@@ -11,7 +11,7 @@ export function Logo({ className, variant = 'dark' }: LogoProps) {
   return (
     <div className={cn('relative shrink-0', className)}>
       <Image
-        src="/brand/logo-1.jpg"
+        src="/brand/logo-transparent.webp"
         alt="UNIT 2 Co-working Space & Hostel"
         width={500}
         height={500}

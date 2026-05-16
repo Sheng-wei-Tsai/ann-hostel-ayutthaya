@@ -36,6 +36,62 @@
       "when": 1776487936812,
       "tag": "0004_mysterious_doctor_spectrum",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1777617264737,
+      "tag": "0005_awesome_randall",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1777731234817,
+      "tag": "0006_handy_vivisector",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1746518400000,
+      "tag": "0007_remove_stripe_add_owner_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1746604800000,
+      "tag": "0008_add_consumed_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1778223866708,
+      "tag": "0009_giant_pandemic",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1778310266708,
+      "tag": "0010_production_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1778396666708,
+      "tag": "0011_snapshot_nightly_rate",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1778483066708,
+      "tag": "0012_booking_hardening",
+      "breakpoints": true
     }
   ]
 }

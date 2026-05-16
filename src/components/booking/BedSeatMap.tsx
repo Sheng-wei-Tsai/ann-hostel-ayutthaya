@@ -6,6 +6,7 @@
 
 import * as React from 'react'
 import { useTranslations } from 'next-intl'
+import { Lock, Ban, Wrench } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { BedAvailability } from '@/lib/hooks/useAvailabilityStream'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -59,12 +60,12 @@ function resolveBedStatus(
 }
 
 const STATUS_STYLES: Record<BedStatus, string> = {
-  available:    'bg-success/10 border-success/40 text-success hover:bg-success/20 cursor-pointer',
-  selected:     'bg-brown border-brown text-cream shadow-float cursor-pointer',
-  booked:       'bg-sand/60 border-sand text-charcoal/30 cursor-not-allowed',
-  maintenance:  'bg-sand/40 border-sand text-charcoal/30 cursor-not-allowed',
-  blackout:     'bg-sand/40 border-sand text-charcoal/30 cursor-not-allowed',
-  'wrong-gender': 'bg-sand/30 border-sand/50 text-charcoal/20 cursor-not-allowed opacity-50',
+  available:    'border-charcoal/20 text-charcoal hover:border-brown hover:text-brown cursor-pointer',
+  selected:     'border-brown bg-brown text-cream cursor-pointer',
+  booked:       'border-charcoal/10 text-charcoal/25 cursor-not-allowed',
+  maintenance:  'border-charcoal/10 text-charcoal/25 cursor-not-allowed',
+  blackout:     'border-charcoal/10 text-charcoal/25 cursor-not-allowed',
+  'wrong-gender': 'border-charcoal/5 text-charcoal/15 cursor-not-allowed',
 }
 
 const STATUS_LABEL: Record<BedStatus, string> = {
@@ -91,13 +92,16 @@ export function BedSeatMap({
   const maleBeds = beds.filter((b) => b.gender === 'male')
   const femaleBeds = beds.filter((b) => b.gender === 'female')
 
-  function renderBedGroup(group: BedOption[], roomLabel: string) {
+  function renderBedGroup(group: BedOption[], roomLabel: string, roomNumeral: string) {
     return (
       <div>
-        <p className="text-xs font-body font-medium text-charcoal/50 uppercase tracking-wider mb-3">
-          {roomLabel}
-        </p>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="flex items-baseline justify-between mb-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-charcoal/50">
+            {roomLabel}
+          </p>
+          <span className="font-display text-xs lowercase text-charcoal/30 tabular-nums">— {roomNumeral}</span>
+        </div>
+        <div className="grid grid-cols-4 gap-px bg-charcoal/10">
           {group.map((bed) => {
             const status = resolveBedStatus(
               bed.id,
@@ -121,14 +125,24 @@ export function BedSeatMap({
                       aria-label={`${t('bedLabel', { label: bed.label })} — ${STATUS_LABEL[status]}`}
                       aria-pressed={status === 'selected'}
                       className={cn(
-                        'flex flex-col items-center justify-center rounded-xl border-2 p-3 gap-1',
-                        'transition-all duration-fast text-center',
+                        'relative aspect-square flex flex-col items-center justify-center bg-cream border',
+                        'transition-colors duration-fast',
                         STATUS_STYLES[status]
                       )}
                     >
-                      <span className="text-lg font-display leading-none">{bed.label}</span>
-                      <span className="text-[10px] font-body leading-none opacity-80">
-                        {t('bedLabel', { label: bed.label })}
+                      {(status === 'booked' || status === 'wrong-gender' || status === 'maintenance' || status === 'blackout') && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-2 right-2 opacity-60"
+                        >
+                          {status === 'booked' && <Lock size={10} strokeWidth={1.25} />}
+                          {status === 'wrong-gender' && <Ban size={10} strokeWidth={1.25} />}
+                          {(status === 'maintenance' || status === 'blackout') && <Wrench size={10} strokeWidth={1.25} />}
+                        </span>
+                      )}
+                      <span className="font-mono text-2xl font-light leading-none tabular-nums">{bed.label}</span>
+                      <span className="mt-2 font-mono text-[9px] uppercase tracking-wider opacity-60">
+                        bed
                       </span>
                     </button>
                   </TooltipTrigger>
@@ -143,29 +157,28 @@ export function BedSeatMap({
   }
 
   return (
-    <div className={cn('space-y-6 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-8', className)}>
-      {renderBedGroup(maleBeds, t('maleDorm') ?? 'Male Dorm')}
-      {renderBedGroup(femaleBeds, t('femaleDorm') ?? 'Female Dorm')}
+    <div className={cn('space-y-10 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-10', className)}>
+      {renderBedGroup(maleBeds, t('maleDorm') ?? 'Male Dorm', 'i')}
+      {renderBedGroup(femaleBeds, t('femaleDorm') ?? 'Female Dorm', 'ii')}
 
-      {/* Legend — spans both dorm columns on desktop */}
-      <div className="lg:col-span-2 flex flex-wrap gap-3 pt-2 border-t border-sand">
-        {([
-          ['available', 'Available'],
-          ['selected', 'Selected'],
-          ['booked', 'Booked'],
-        ] as const).map(([status, label]) => (
-          <div key={status} className="flex items-center gap-1.5 text-xs font-body text-charcoal/50">
-            <div
-              className={cn(
-                'h-3 w-3 rounded border',
-                status === 'available' && 'bg-success/20 border-success/40',
-                status === 'selected' && 'bg-brown border-brown',
-                status === 'booked' && 'bg-sand/60 border-sand',
-              )}
-            />
-            {label}
-          </div>
-        ))}
+      {/* Legend */}
+      <div className="lg:col-span-2 pt-6 border-t border-charcoal/10 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[10px] uppercase tracking-wider text-charcoal/50">
+        <span className="flex items-center gap-2">
+          <span aria-hidden className="inline-block h-2 w-2 border border-charcoal/30" />
+          {t('available')}
+        </span>
+        <span className="flex items-center gap-2">
+          <span aria-hidden className="inline-block h-2 w-2 bg-brown" />
+          {t('selected')}
+        </span>
+        <span className="flex items-center gap-2 text-charcoal/30">
+          <Lock size={9} strokeWidth={1.25} aria-hidden />
+          {t('booked')}
+        </span>
+        <span className="flex items-center gap-2 text-charcoal/30">
+          <Wrench size={9} strokeWidth={1.25} aria-hidden />
+          {t('unavailable')}
+        </span>
       </div>
     </div>
   )

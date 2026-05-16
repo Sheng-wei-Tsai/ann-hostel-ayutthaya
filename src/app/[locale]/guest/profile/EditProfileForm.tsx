@@ -33,8 +33,9 @@ export function EditProfileForm({ account }: Props) {
           name="fullName"
           type="text"
           required
+          aria-required="true"
           defaultValue={account.fullName}
-          className="w-full rounded-xl border border-sand px-4 py-2.5 text-sm font-body text-charcoal focus:outline-none focus:ring-2 focus:ring-brown/30 bg-white"
+          className="w-full rounded-xl border border-sand px-4 py-2.5 text-sm font-body text-charcoal focus:outline-none focus:ring-2 focus:ring-brown/30 bg-cream"
         />
       </div>
 
@@ -47,7 +48,7 @@ export function EditProfileForm({ account }: Props) {
             name="phone"
             type="tel"
             defaultValue={account.phone ?? ''}
-            className="w-full rounded-xl border border-sand px-4 py-2.5 text-sm font-body text-charcoal focus:outline-none focus:ring-2 focus:ring-brown/30 bg-white"
+            className="w-full rounded-xl border border-sand px-4 py-2.5 text-sm font-body text-charcoal focus:outline-none focus:ring-2 focus:ring-brown/30 bg-cream"
           />
         </div>
         <div>
@@ -58,7 +59,7 @@ export function EditProfileForm({ account }: Props) {
             name="country"
             type="text"
             defaultValue={account.country ?? ''}
-            className="w-full rounded-xl border border-sand px-4 py-2.5 text-sm font-body text-charcoal focus:outline-none focus:ring-2 focus:ring-brown/30 bg-white"
+            className="w-full rounded-xl border border-sand px-4 py-2.5 text-sm font-body text-charcoal focus:outline-none focus:ring-2 focus:ring-brown/30 bg-cream"
           />
         </div>
       </div>
@@ -71,7 +72,7 @@ export function EditProfileForm({ account }: Props) {
           <select
             name="gender"
             defaultValue={account.gender ?? ''}
-            className="w-full rounded-xl border border-sand px-4 py-2.5 text-sm font-body text-charcoal focus:outline-none focus:ring-2 focus:ring-brown/30 bg-white"
+            className="w-full rounded-xl border border-sand px-4 py-2.5 text-sm font-body text-charcoal focus:outline-none focus:ring-2 focus:ring-brown/30 bg-cream"
           >
             <option value="">—</option>
             <option value="male">{t('genderMale')}</option>
@@ -88,7 +89,7 @@ export function EditProfileForm({ account }: Props) {
             maxLength={4}
             pattern="[0-9A-Za-z]{4}"
             defaultValue={account.idDocumentLast4 ?? ''}
-            className="w-full rounded-xl border border-sand px-4 py-2.5 text-sm font-body text-charcoal focus:outline-none focus:ring-2 focus:ring-brown/30 bg-white"
+            className="w-full rounded-xl border border-sand px-4 py-2.5 text-sm font-body text-charcoal focus:outline-none focus:ring-2 focus:ring-brown/30 bg-cream"
           />
         </div>
       </div>

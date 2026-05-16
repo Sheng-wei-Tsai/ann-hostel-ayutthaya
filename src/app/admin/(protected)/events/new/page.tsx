@@ -20,7 +20,7 @@ export default function NewEventPage() {
         <h1 className="font-display text-2xl text-brown">New Event</h1>
       </div>
 
-      <div className="bg-white rounded-xl border border-sand p-6">
+      <div className="bg-cream rounded-xl border border-sand p-6">
         <EventForm action={createCuratedEvent} submitLabel="Create Event" />
       </div>
     </div>

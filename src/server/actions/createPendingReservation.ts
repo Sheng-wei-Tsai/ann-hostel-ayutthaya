@@ -1,20 +1,21 @@
 'use server'
 
-// Creates a pending reservation + Stripe Payment Intent for the deposit.
-// Guest locks the beds for up to 10 minutes while completing payment.
-// The UNIQUE(bed_id, night) constraint is the final arbiter — if two guests
-// race, only one INSERT succeeds; the other receives a typed conflict error.
+// Creates a pending-owner-approval reservation.
+// Beds are locked immediately via UNIQUE(bed_id, night); the owner then has
+// 48 hours to approve (→ confirmed) or reject (→ cancelled, beds freed).
 
 import { z } from 'zod'
-import { and, eq, inArray, gte, lte } from 'drizzle-orm'
+import { headers } from 'next/headers'
+import { and, eq, inArray, gte, lt } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
-import { beds, guests, reservations, reservationBeds, rooms } from '@db/schema'
-import { calculateNights, calculateTotal, calculateDeposit } from '@/lib/pricing'
+import { beds, blackouts, guests, reservations, reservationBeds, rooms } from '@db/schema'
+import { calculateNights, calculateEffectiveTotal } from '@/lib/pricing'
 import { generateConfirmationCode } from '@/lib/utils'
-import { createDepositPaymentIntent } from '@/lib/stripe'
+import { sendBookingRequestReceived, sendOwnerApprovalRequest } from '@/lib/email-tasks'
 import { logger } from '@/lib/logger'
+import { bookingLimiter } from '@/lib/ratelimit'
 
-const PENDING_TTL_MS = 10 * 60 * 1000  // 10 minutes
+const PENDING_TTL_MS = 48 * 60 * 60 * 1000  // 48 hours — owner response window
 
 // ─── Input schema ─────────────────────────────────────────────────────────────
 
@@ -31,13 +32,17 @@ const schema = z.object({
     idDocumentLast4: z.string().length(4).optional(),
     marketingOptIn: z.boolean().default(false),
   }),
-  locale: z.enum(['en', 'th', 'zh']).default('en'),
+  // zh-TW is accepted for backward compat but stored as zh (no TW translations yet)
+  locale: z.preprocess(
+    (v) => (v === 'zh-TW' ? 'zh' : v),
+    z.enum(['en', 'th', 'zh'])
+  ).default('en'),
 })
 
 export type CreatePendingReservationInput = z.infer<typeof schema>
 
 export type CreatePendingReservationResult =
-  | { ok: true; reservationCode: string; clientSecret: string; totalThb: number; depositThb: number }
+  | { ok: true; reservationCode: string; totalThb: number }
   | { ok: false; error: string }
 
 // ─── Action ───────────────────────────────────────────────────────────────────
@@ -59,6 +64,19 @@ export async function createPendingReservation(
   const nights = calculateNights(input.checkIn, input.checkOut)
   if (nights < 1 || nights > 30) {
     return { ok: false, error: 'Stay must be between 1 and 30 nights' }
+  }
+
+  const headerStore = await headers()
+  // x-vercel-forwarded-for is set by Vercel edge and is not client-spoofable.
+  // Fall back to x-forwarded-for only for non-Vercel environments.
+  const ip =
+    headerStore.get('x-vercel-forwarded-for') ??
+    headerStore.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    headerStore.get('x-real-ip') ??
+    'unknown'
+  const { success: withinLimit } = await bookingLimiter.limit(`booking:${ip}`)
+  if (!withinLimit) {
+    return { ok: false, error: 'Too many requests, try again later.' }
   }
 
   const db = getDb()
@@ -97,8 +115,7 @@ export async function createPendingReservation(
     }
   }
 
-  // 4. Check availability (advisory — DB constraint is the hard gate)
-  // Build the list of nights that will be occupied
+  // 4. Advisory availability check (DB constraint is the hard gate)
   const nightList = buildNightList(input.checkIn, input.checkOut)
 
   const conflictingRows = await db
@@ -109,8 +126,8 @@ export async function createPendingReservation(
       and(
         inArray(reservationBeds.bedId, input.bedIds),
         gte(reservationBeds.night, input.checkIn),
-        lte(reservationBeds.night, input.checkOut),
-        inArray(reservations.status, ['pending', 'confirmed', 'checkedin'])
+        lt(reservationBeds.night, input.checkOut),
+        inArray(reservations.status, ['pending', 'pending_owner_approval', 'confirmed', 'checkedin'])
       )
     )
 
@@ -118,19 +135,39 @@ export async function createPendingReservation(
     return { ok: false, error: 'One or more beds are already taken for the selected dates' }
   }
 
-  // 5. Pricing — all selected beds are in the same room (gender checked above),
-  //    so grab priceThb from the first room. All rooms are 350 THB currently.
+  // 4b. Blackout overlap check (date-range hold by admin or maintenance window).
+  // DB also enforces this via trigger in migration 0012 — this is the user-facing path.
+  const blackoutHits = await db
+    .select({ bedId: blackouts.bedId, startsOn: blackouts.startsOn, endsOn: blackouts.endsOn })
+    .from(blackouts)
+    .where(
+      and(
+        inArray(blackouts.bedId, input.bedIds),
+        // overlap test: blackout.startsOn < checkOut AND blackout.endsOn >= checkIn
+        lt(blackouts.startsOn, input.checkOut),
+        gte(blackouts.endsOn, input.checkIn),
+      )
+    )
+
+  if (blackoutHits.length > 0) {
+    return { ok: false, error: 'One or more beds are unavailable on those dates' }
+  }
+
+  // 5. Pricing — apply weekly discount server-side so stored totalThb matches UI.
   const pricePerNightThb = roomRows[0]?.priceThb ?? 350
-  const depositPercent = parseInt(process.env.STRIPE_DEPOSIT_PERCENT ?? '30', 10)
-  const totalThb = calculateTotal(input.bedIds.length, nights, pricePerNightThb)
-  const depositThb = calculateDeposit(totalThb, depositPercent)
+  const { effectiveRateThb, totalThb, weeklyApplied } = calculateEffectiveTotal(
+    input.bedIds.length,
+    nights,
+    pricePerNightThb,
+  )
   const code = generateConfirmationCode()
   const pendingExpiresAt = new Date(Date.now() + PENDING_TTL_MS)
 
   // 6. Write guest + reservation + bed rows in a transaction
   try {
     const reservationId = await db.transaction(async (tx) => {
-      // Upsert guest by email (same guest may book again)
+      // Upsert guest by email. UNIQUE(guests.email) added in migration 0012 means
+      // onConflictDoUpdate refreshes the latest contact details for returning guests.
       const [guest] = await tx
         .insert(guests)
         .values({
@@ -142,34 +179,33 @@ export async function createPendingReservation(
           idDocumentLast4: input.guest.idDocumentLast4,
           marketingOptIn: input.guest.marketingOptIn,
         })
-        .onConflictDoNothing()
+        .onConflictDoUpdate({
+          target: guests.email,
+          set: {
+            fullName: input.guest.fullName,
+            phone: input.guest.phone,
+            country: input.guest.country,
+            gender: input.guest.gender,
+            idDocumentLast4: input.guest.idDocumentLast4,
+            marketingOptIn: input.guest.marketingOptIn,
+          },
+        })
         .returning({ id: guests.id })
 
-      // If the email already existed, look up the existing guest
-      let guestId: number
-      if (guest) {
-        guestId = guest.id
-      } else {
-        const existing = await tx
-          .select({ id: guests.id })
-          .from(guests)
-          .where(eq(guests.email, input.guest.email))
-          .limit(1)
-        if (!existing[0]) throw new Error('Guest upsert failed')
-        guestId = existing[0].id
-      }
+      if (!guest) throw new Error('Guest upsert failed')
+      const guestId = guest.id
 
-      // Insert reservation
       const [reservation] = await tx
         .insert(reservations)
         .values({
           code,
           guestId,
-          status: 'pending',
+          status: 'pending_owner_approval',
           checkIn: input.checkIn,
           checkOut: input.checkOut,
+          nightlyRateThb: effectiveRateThb,
           totalThb,
-          depositThb,
+          depositThb: 0,
           locale: input.locale,
           pendingExpiresAt,
         })
@@ -190,34 +226,17 @@ export async function createPendingReservation(
       return reservation.id
     })
 
-    logger.info('reservation.pending_created', { code, reservationId, beds: input.bedIds, nights })
+    logger.info('reservation.request_created', { code, reservationId, beds: input.bedIds, nights, weeklyApplied, effectiveRateThb, totalThb })
 
-    // 7. Create Stripe Payment Intent (outside transaction — can be retried)
-    const pi = await createDepositPaymentIntent({
-      amountThb: depositThb,
-      reservationCode: code,
-      guestEmail: input.guest.email,
-      locale: input.locale,
-    })
+    // 7. Fire notification emails (outside transaction — non-fatal if they fail)
+    await Promise.allSettled([
+      sendBookingRequestReceived(code),
+      sendOwnerApprovalRequest(code),
+    ])
 
-    // Store the PI id on the reservation
-    await db
-      .update(reservations)
-      .set({ stripePaymentIntentId: pi.id, updatedAt: new Date() })
-      .where(eq(reservations.code, code))
-
-    logger.info('reservation.stripe_pi_created', { code, piId: pi.id })
-
-    return {
-      ok: true,
-      reservationCode: code,
-      clientSecret: pi.client_secret!,
-      totalThb,
-      depositThb,
-    }
+    return { ok: true, reservationCode: code, totalThb }
   } catch (err) {
     const message = String(err)
-    // Postgres unique constraint violation = double-booking race
     if (message.includes('reservation_beds_bed_night_unique')) {
       logger.warn('reservation.double_booking_blocked', { beds: input.bedIds, checkIn: input.checkIn })
       return { ok: false, error: 'A bed you selected was just taken. Please choose another.' }
@@ -229,10 +248,8 @@ export async function createPendingReservation(
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-/** Returns YYYY-MM-DD strings for each night from checkIn up to (not including) checkOut. */
 function buildNightList(checkIn: string, checkOut: string): string[] {
   const nights: string[] = []
-  // Use UTC noon to avoid local-timezone boundary issues (matches availability.ts)
   const cursor = new Date(`${checkIn}T12:00:00Z`)
   const end = new Date(`${checkOut}T12:00:00Z`)
   while (cursor < end) {

@@ -3,6 +3,7 @@
 // Returns null (graceful degradation) when EVENTPOP_API_KEY is absent.
 
 import type { NewCuratedEvent } from '@db/schema'
+import { logger } from '@/lib/logger'
 
 const EVENTPOP_BASE = 'https://www.eventpop.me/api/public'
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000 // 6 hours
@@ -111,7 +112,7 @@ export async function fetchEventpopEvents(): Promise<ParsedEventpopEvent[] | nul
     })
 
     if (!res.ok) {
-      console.error(`[eventpop] API error: ${res.status} ${res.statusText}`)
+      logger.error('eventpop.api_error', { status: res.status, statusText: res.statusText })
       return null
     }
 
@@ -128,7 +129,7 @@ export async function fetchEventpopEvents(): Promise<ParsedEventpopEvent[] | nul
 
     return parsed
   } catch (err) {
-    console.error('[eventpop] Fetch failed:', err)
+    logger.error('eventpop.fetch_failed', { error: String(err) })
     return null
   }
 }

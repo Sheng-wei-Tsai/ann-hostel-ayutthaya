@@ -16,21 +16,26 @@ import {
 
 interface NavDesktopProps {
   locale: string
+  scrolled?: boolean
 }
 
-export function NavDesktop({ locale }: NavDesktopProps) {
+export function NavDesktop({ locale, scrolled = true }: NavDesktopProps) {
   const t = useTranslations('nav')
   const pathname = usePathname()
+
+  const inactiveColor = scrolled ? 'text-charcoal/65' : 'text-cream/75'
+  const activeColor   = scrolled ? 'text-brown' : 'text-cream'
+  const hoverColor    = scrolled ? 'hover:text-brown' : 'hover:text-cream'
 
   const linkClass = (href: string) =>
     cn(
       'relative py-1 text-sm font-body transition-colors duration-fast',
       'after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-fast',
-      'hover:text-brown hover:after:scale-x-100',
+      `${hoverColor} hover:after:scale-x-100`,
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 rounded-sm',
       isActiveRoute(pathname, href)
-        ? 'text-brown font-medium after:scale-x-100'
-        : 'text-charcoal/65'
+        ? `${activeColor} font-medium after:scale-x-100`
+        : inactiveColor
     )
 
   const isRoomsActive = isActiveRoute(pathname, '/rooms/male-dorm') || isActiveRoute(pathname, '/rooms/female-dorm')
@@ -47,10 +52,10 @@ export function NavDesktop({ locale }: NavDesktopProps) {
               className={cn(
                 'flex items-center gap-1 py-1 text-sm font-body transition-colors duration-fast',
                 'relative after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:bg-gold after:transition-transform after:duration-fast',
-                'hover:text-brown focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 rounded-sm',
+                `${hoverColor} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 rounded-sm`,
                 isRoomsActive
-                  ? 'text-brown font-medium after:scale-x-100'
-                  : 'text-charcoal/65 after:scale-x-0 hover:after:scale-x-100'
+                  ? `${activeColor} font-medium after:scale-x-100`
+                  : `${inactiveColor} after:scale-x-0 hover:after:scale-x-100`
               )}
             >
               {t('rooms')}

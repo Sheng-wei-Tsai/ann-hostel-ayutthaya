@@ -10,7 +10,6 @@ import { GlobeHeroFallback } from './GlobeHeroFallback'
 import { useOverlayOpacity } from './useOverlayOpacity'
 import { MousePointer2, Hand } from 'lucide-react'
 
-// Phase text that fades in/out based on scroll progress
 function PhaseOverlay({
   progress,
   phase,
@@ -33,7 +32,6 @@ function PhaseOverlay({
   )
 }
 
-// "Drag to explore" hint — fades out once user interacts
 function InteractionHint({ isMobile }: { isMobile: boolean }) {
   const [visible, setVisible] = useState(true)
 
@@ -54,14 +52,11 @@ function InteractionHint({ isMobile }: { isMobile: boolean }) {
   const Icon = isMobile ? Hand : MousePointer2
 
   return (
-    <div
-      className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 pointer-events-none"
-      style={{ animation: 'fadeInUp 0.6s ease 1.5s both' }}
-    >
-      <div className="flex items-center gap-2 bg-charcoal/40 backdrop-blur-sm rounded-full px-4 py-2 border border-cream/20">
-        <Icon size={14} className="text-cream/70" />
-        <span className="text-xs font-body text-cream/70">
-          {isMobile ? 'Drag to spin · Pinch to zoom' : 'Drag to spin · Scroll to zoom in'}
+    <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 pointer-events-none globe-hint-fade">
+      <div className="flex items-center gap-3 backdrop-blur-sm px-4 py-2 border-t border-b border-cream/20">
+        <Icon size={11} strokeWidth={1.25} className="text-cream/60" />
+        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-cream/60">
+          {isMobile ? 'drag · pinch' : 'drag · scroll'}
         </span>
       </div>
     </div>
@@ -69,9 +64,9 @@ function InteractionHint({ isMobile }: { isMobile: boolean }) {
 }
 
 export default function GlobeHero() {
-  const containerRef       = useRef<HTMLDivElement>(null)
-  const progressRef        = useScrollProgress(containerRef)
-  const isUserInteracting  = useRef(false)
+  const containerRef      = useRef<HTMLDivElement>(null)
+  const progressRef       = useScrollProgress(containerRef)
+  const isUserInteracting = useRef(false)
   const { canRender3D, textureSize, sphereSegments, isMobile } = useDeviceCapability()
 
   const t     = useTranslations('home.globeHero')
@@ -82,59 +77,59 @@ export default function GlobeHero() {
   }
 
   return (
-    <>
-      {/* Inline style for the fade-in-up animation */}
-      <style>{`
-        @keyframes fadeInUp {
-          from { opacity: 0; transform: translate(-50%, 12px); }
-          to   { opacity: 1; transform: translate(-50%, 0); }
-        }
-      `}</style>
+    <div ref={containerRef} className="relative -mt-16 lg:-mt-20" style={{ height: '300vh' }}>
+      {/* Sticky viewport pinned for the full 300vh scroll */}
+      <div className="sticky top-0 min-h-[100dvh] w-full overflow-hidden bg-charcoal">
 
-      <div ref={containerRef} className="relative" style={{ height: '300vh' }}>
-        {/* Sticky viewport — pinned for the full 300vh scroll */}
-        <div className="sticky top-0 h-screen w-full overflow-hidden">
-
-          {/* 3D Globe canvas */}
-          <div className="absolute inset-0">
-            <GlobeScene
-              progress={progressRef}
-              isUserInteracting={isUserInteracting}
-              textureSize={textureSize}
-              sphereSegments={sphereSegments}
-            />
-          </div>
-
-          {/* Phase 1 overlay — Discover Ayutthaya */}
-          <PhaseOverlay progress={progressRef} phase={1}>
-            <h2 className="font-display text-4xl md:text-6xl text-cream leading-tight mb-4 drop-shadow-lg">
-              {t('discoverTitle')}
-            </h2>
-            <p className="font-body text-base md:text-lg text-cream/70 max-w-md drop-shadow-md">
-              {t('discoverSubtitle')}
-            </p>
-          </PhaseOverlay>
-
-          {/* Phase 2 overlay — Ancient Capital */}
-          <PhaseOverlay progress={progressRef} phase={2}>
-            <h2 className="font-display text-4xl md:text-6xl text-cream leading-tight mb-4 drop-shadow-lg">
-              {t('ancientTitle')}
-            </h2>
-            <p className="font-body text-base md:text-lg text-cream/70 max-w-md drop-shadow-md">
-              {t('ancientSubtitle')}
-            </p>
-          </PhaseOverlay>
-
-          {/* Phase 3 — Temple parallax layers (cross-fades over the 3D globe) */}
-          <TempleParallaxLayers
+        {/* Globe canvas
+            touch-action:pan-y lets vertical finger-swipe reach GSAP ScrollTrigger
+            while horizontal drag goes to OrbitControls rotation. */}
+        <div className="absolute inset-0" style={{ touchAction: 'pan-y' }} role="img" aria-label="Interactive 3D globe showing Thailand and Ayutthaya's location in Southeast Asia">
+          <GlobeScene
             progress={progressRef}
-            checkAvailabilityLabel={tHero('checkAvailability')}
+            isUserInteracting={isUserInteracting}
+            textureSize={textureSize}
+            sphereSegments={sphereSegments}
           />
-
-          {/* Drag / spin interaction hint */}
-          <InteractionHint isMobile={isMobile} />
         </div>
+
+        {/* Phase 1 — Discover Ayutthaya */}
+        <PhaseOverlay progress={progressRef} phase={1}>
+          <p className="font-mono text-[10px] uppercase tracking-[0.32em] text-cream/45 mb-6">
+            i · approach
+          </p>
+          <h2 className="font-display text-5xl md:text-7xl lowercase text-cream leading-[0.95] tracking-tight mb-6 max-w-3xl">
+            {t('discoverTitle').toLowerCase()}
+          </h2>
+          <div className="h-px w-12 bg-cream/30 mb-6" aria-hidden />
+          <p className="font-body text-sm md:text-base text-cream/55 max-w-sm leading-relaxed">
+            {t('discoverSubtitle')}
+          </p>
+        </PhaseOverlay>
+
+        {/* Phase 2 — Ancient Capital */}
+        <PhaseOverlay progress={progressRef} phase={2}>
+          <p className="font-mono text-[10px] uppercase tracking-[0.32em] text-cream/45 mb-6">
+            ii · descent
+          </p>
+          <h2 className="font-display text-5xl md:text-7xl lowercase text-cream leading-[0.95] tracking-tight mb-6 max-w-3xl">
+            {t('ancientTitle').toLowerCase()}
+          </h2>
+          <div className="h-px w-12 bg-cream/30 mb-6" aria-hidden />
+          <p className="font-body text-sm md:text-base text-cream/55 max-w-sm leading-relaxed">
+            {t('ancientSubtitle')}
+          </p>
+        </PhaseOverlay>
+
+        {/* Phase 3 — Temple parallax + building landing */}
+        <TempleParallaxLayers
+          progress={progressRef}
+          checkAvailabilityLabel={tHero('checkAvailability')}
+        />
+
+        {/* Interaction hint */}
+        <InteractionHint isMobile={isMobile} />
       </div>
-    </>
+    </div>
   )
 }

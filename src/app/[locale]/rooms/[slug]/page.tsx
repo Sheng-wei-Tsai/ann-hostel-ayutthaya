@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { getDb } from '@/lib/db'
 import { rooms, beds } from '@db/schema'
@@ -26,7 +25,6 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>
 }): Promise<Metadata> {
   const { locale, slug } = await params
-  const t = await getTranslations({ locale, namespace: 'rooms' })
   const label = slug === 'male-dorm'
     ? (locale === 'th' ? 'ห้องนอนรวมชาย' : locale === 'zh' ? '男生宿舍' : 'Male Dormitory')
     : (locale === 'th' ? 'ห้องนอนรวมหญิง' : locale === 'zh' ? '女生宿舍' : 'Female Dormitory')
@@ -106,7 +104,7 @@ export default async function RoomPage({
   }))
 
   return (
-    <main className="min-h-screen bg-cream">
+    <main className="min-h-[100dvh] bg-cream">
       {/* Hero */}
       <div className="aspect-[21/9] bg-sand relative overflow-hidden">
         <Image
@@ -141,11 +139,13 @@ export default async function RoomPage({
 
           <section>
             <h2 className="font-display text-2xl text-brown mb-5">{t('amenities')}</h2>
-            <ul className="grid grid-cols-2 gap-2">
-              {amenities.map((item) => (
-                <li key={item} className="flex items-start gap-2 text-sm font-body text-charcoal/70">
-                  <span className="text-celadon mt-0.5 shrink-0">✓</span>
-                  {item}
+            <ul className="grid grid-cols-2 gap-x-8 gap-y-3">
+              {amenities.map((item, i) => (
+                <li key={item} className="flex items-start gap-3">
+                  <span className="font-body text-[11px] font-medium text-gold/70 tabular-nums leading-5 shrink-0 w-5 text-right">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="text-sm font-body text-charcoal/70">{item}</span>
                 </li>
               ))}
             </ul>
@@ -166,7 +166,7 @@ export default async function RoomPage({
 
         {/* Right: booking panel */}
         <aside className="md:col-span-1">
-          <div className="sticky top-24 rounded-2xl border border-sand bg-white shadow-card p-6 space-y-4">
+          <div className="sticky top-24 rounded-2xl border border-sand bg-cream shadow-card p-6 space-y-4">
             <div>
               <p className="text-sm font-body font-medium text-charcoal/70 mb-3">{t('selectBed')}</p>
               <div className="grid grid-cols-4 gap-2">

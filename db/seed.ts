@@ -1,9 +1,10 @@
 import { drizzle } from 'drizzle-orm/neon-http'
 import { neon } from '@neondatabase/serverless'
+import { sql, eq } from 'drizzle-orm'
 import * as schema from './schema'
 
-const sql = neon(process.env.DATABASE_URL!)
-const db = drizzle(sql, { schema })
+const neonSql = neon(process.env.DATABASE_URL!)
+const db = drizzle(neonSql, { schema })
 
 async function seed() {
   console.log('🌱 Seeding database...')
@@ -93,6 +94,7 @@ async function seed() {
       priceThb: 450,
       maxPax: 6,
       includesEn: ['English-speaking guide', 'Bicycle rental', 'Temple entrance fees', 'Bottled water'],
+      coverBlobKey: 'city-culture-hero.jpg',
     },
     {
       slug: 'sunset-river-cruise',
@@ -109,6 +111,7 @@ async function seed() {
       priceThb: 350,
       maxPax: 8,
       includesEn: ['Private long-tail boat', 'Local snacks', 'Soft drinks', 'Life jackets'],
+      coverBlobKey: 'sunset-boat.jpg',
     },
     {
       slug: 'local-market-food-walk',
@@ -125,8 +128,25 @@ async function seed() {
       priceThb: 280,
       maxPax: 6,
       includesEn: ['English-speaking food guide', 'All tastings (8–10 dishes)', 'Recipe card'],
+      coverBlobKey: 'colors-baan-hollanda.jpg',
     },
-  ]).onConflictDoNothing()
+  ]).onConflictDoUpdate({
+    target: schema.tours.slug,
+    set: { coverBlobKey: sql`excluded.cover_blob_key` },
+  })
+
+  // Patch any existing rows that still have null coverBlobKey
+  const COVER_MAP: Record<string, string> = {
+    'ayutthaya-temple-morning': 'city-culture-hero.jpg',
+    'sunset-river-cruise': 'sunset-boat.jpg',
+    'local-market-food-walk': 'colors-baan-hollanda.jpg',
+  }
+  for (const [slug, coverBlobKey] of Object.entries(COVER_MAP)) {
+    await db
+      .update(schema.tours)
+      .set({ coverBlobKey })
+      .where(eq(schema.tours.slug, slug))
+  }
 
   console.log(`✓ Tours: 3 tours seeded`)
 

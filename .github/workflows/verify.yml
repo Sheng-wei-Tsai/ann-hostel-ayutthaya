@@ -1,0 +1,74 @@
+name: verify
+
+on:
+  pull_request:
+    branches: [master, main]
+  push:
+    branches: [master, main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/unit2_test?sslmode=disable
+      AUTH_SECRET: ci_test_auth_secret_thirty_two_chars_min
+      GUEST_AUTH_SECRET: ci_test_guest_secret_thirty_two_chars_min
+      ADMIN_EMAIL: ci@example.com
+      RESEND_API_KEY: re_ci_placeholder_key
+      NEXT_PUBLIC_URL: http://localhost:3000
+      CRON_SECRET: ci_test_cron_secret_thirty_two_chars_xx
+      OWNER_WHATSAPP_NUMBER: "+66990022486"
+      ANTHROPIC_API_KEY: sk-ant-ci-placeholder
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: unit2_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Translation key sync check
+        run: pnpm translate:check
+
+      - name: Unit + integration tests
+        run: pnpm test:run
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: E2E tests
+        run: pnpm test:e2e

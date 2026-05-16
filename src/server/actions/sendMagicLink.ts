@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { issueMagicLinkToken } from '@/server/auth'
 import { sendEmail } from '@/lib/resend'
 import { logger } from '@/lib/logger'
+import { env } from '@/lib/env'
 import React from 'react'
 
 const schema = z.object({
@@ -23,7 +24,7 @@ export async function sendMagicLink(
 
   try {
     const token = await issueMagicLinkToken(email)
-    const baseUrl = process.env.NEXT_PUBLIC_URL ?? 'http://localhost:3000'
+    const baseUrl = env.NEXT_PUBLIC_URL
     const link = `${baseUrl}/admin/verify?token=${encodeURIComponent(token)}`
 
     await sendEmail({

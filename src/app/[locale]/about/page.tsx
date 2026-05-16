@@ -2,10 +2,11 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
-import { Phone, Mail, Instagram } from 'lucide-react'
+import { Phone, Mail, Instagram, ArrowRight } from 'lucide-react'
 import { KranokDivider } from '@/components/brand/KranokDivider'
-import { COMMON_PHOTOS, ROOM_PHOTOS } from '@/lib/photos'
+import { COMMON_PHOTOS } from '@/lib/photos'
 import { Link } from '@/lib/i18n'
+import { RevealOnScroll } from '@/components/ui/reveal-on-scroll'
 
 export async function generateMetadata({
   params,
@@ -20,93 +21,210 @@ export async function generateMetadata({
 function AboutContent() {
   const t = useTranslations('about')
 
+  const stats = [
+    { value: '8', label: t('stat1Label') },
+    { value: '350', label: t('stat2Label') },
+    { value: t('stat3Value'), label: t('stat3Label') },
+    { value: t('stat4Value'), label: t('stat4Label') },
+  ]
+
+  const contacts = [
+    {
+      key: 'phone',
+      Icon: Phone,
+      href: `tel:${t('contact.phone')}`,
+      label: t('contact.title'),
+      value: t('contact.phone'),
+      external: false,
+    },
+    {
+      key: 'email',
+      Icon: Mail,
+      href: `mailto:${t('contact.email')}`,
+      label: 'Email',
+      value: t('contact.email'),
+      external: false,
+    },
+    {
+      key: 'instagram',
+      Icon: Instagram,
+      href: 'https://www.instagram.com/unit2hostel.ayutthaya',
+      label: 'Instagram',
+      value: t('contact.instagram'),
+      external: true,
+    },
+  ]
+
   return (
-    <main className="min-h-screen bg-cream">
-      <div className="max-w-content mx-auto px-5 py-16 space-y-12">
-        <header className="text-center max-w-2xl mx-auto">
-          <h1 className="font-display text-4xl md:text-5xl text-brown mb-6">{t('title')}</h1>
-        </header>
+    <main className="min-h-[100dvh]">
+      {/* ── Hero ─────────────────────────────────────────────────────── */}
+      <section className="relative bg-charcoal overflow-hidden">
+        {/* Temple silhouette bg */}
+        <div className="absolute inset-0 opacity-[0.06] pointer-events-none">
+          <svg viewBox="0 0 1440 400" className="absolute bottom-0 w-full h-full" fill="currentColor" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <path d="M0,400 L0,280 Q60,220 120,260 Q160,290 200,240 L220,160 L240,240 Q280,290 320,260 Q360,240 380,190 L400,100 L420,190 Q440,240 480,220 Q520,200 540,160 L560,80 L580,160 Q600,200 640,180 Q680,160 700,130 L720,60 L740,130 Q760,160 800,140 Q840,120 860,100 L880,40 L900,100 Q920,140 960,120 Q1000,100 1020,80 L1040,30 L1060,80 Q1080,120 1120,100 Q1160,80 1180,100 L1200,140 Q1220,180 1260,160 Q1300,140 1320,160 L1340,200 Q1380,240 1440,220 L1440,400 Z" />
+          </svg>
+        </div>
 
-        {/* Story — text left, photo right on desktop */}
-        <section className="lg:grid lg:grid-cols-2 lg:gap-12 lg:items-center">
-          <div>
-            <h2 className="font-display text-2xl text-brown mb-4">{t('storyTitle')}</h2>
-            <p className="font-body text-charcoal/70 leading-relaxed text-base">{t('story')}</p>
-          </div>
-          <div className="hidden lg:block relative aspect-[4/3] rounded-2xl overflow-hidden bg-sand shadow-card">
-            <Image
-              src={COMMON_PHOTOS.exteriorHero}
-              alt="UNIT 2 Hostel exterior"
-              fill
-              sizes="50vw"
-              className="object-cover"
-            />
-          </div>
-        </section>
+        {/* Warm radial glow */}
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 70% 80% at 30% 100%, rgba(200,155,74,0.10) 0%, transparent 65%)' }} />
 
-        <KranokDivider />
+        <div className="relative max-w-content mx-auto px-5 pt-28 pb-0">
+          <RevealOnScroll>
+            <div className="max-w-3xl">
+              <p className="eyebrow text-gold/60 mb-5">UNIT 2 · AYUTTHAYA · THAILAND</p>
+              <h1 className="font-display text-5xl md:text-7xl text-cream leading-[1.05] mb-6 text-balance">
+                {t('title')}
+              </h1>
+              <p className="font-body text-lg text-cream/50 max-w-xl leading-relaxed">
+                {t('tagline')}
+              </p>
+            </div>
+          </RevealOnScroll>
 
-        {/* Self check-in — photo left, text right on desktop */}
-        <section className="lg:grid lg:grid-cols-2 lg:gap-12 lg:items-center">
-          <div className="hidden lg:block relative aspect-[4/3] rounded-2xl overflow-hidden bg-sand shadow-card">
-            <Image
-              src={COMMON_PHOTOS.selfCheckinKeys}
-              alt="Self check-in key lockbox"
-              fill
-              sizes="50vw"
-              className="object-cover"
-            />
-          </div>
-          <div>
-            <h2 className="font-display text-2xl text-brown mb-4">{t('selfCheckinTitle')}</h2>
-            <p className="font-body text-charcoal/70 leading-relaxed">{t('selfCheckinText')}</p>
-            <Link
-              href="/self-checkin"
-              className="mt-4 inline-block text-sm font-body font-medium text-terracotta hover:underline"
-            >
-              {t('selfCheckinLink')} →
-            </Link>
-          </div>
-        </section>
+          {/* Stats strip — bleeds into next section */}
+          <RevealOnScroll delay={120}>
+            <div className="mt-16 grid grid-cols-2 md:grid-cols-4 border-t border-cream/10">
+              {stats.map(({ value, label }, i) => (
+                <div
+                  key={i}
+                  className="py-8 pr-6 border-r border-cream/10 last:border-r-0"
+                >
+                  <div className="font-display text-4xl text-gold leading-none mb-1">{value}</div>
+                  <div className="text-xs font-body text-cream/40 uppercase tracking-widest">{label}</div>
+                </div>
+              ))}
+            </div>
+          </RevealOnScroll>
+        </div>
+      </section>
 
-        <KranokDivider />
+      {/* ── Story ────────────────────────────────────────────────────── */}
+      <section className="bg-cream py-24 px-5">
+        <div className="max-w-content mx-auto">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <RevealOnScroll>
+              <div>
+                <div className="section-rule justify-start mb-4">
+                  <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
+                </div>
+                <h2 className="font-display text-4xl md:text-5xl text-brown mb-8 leading-tight text-balance">
+                  {t('storyTitle')}
+                </h2>
+                <p className="font-body text-charcoal/65 leading-relaxed text-lg">
+                  {t('story')}
+                </p>
+              </div>
+            </RevealOnScroll>
 
-        {/* Contact */}
-        <section className="max-w-md mx-auto">
-          <h2 className="font-display text-2xl text-brown mb-6 text-center">{t('contact.title')}</h2>
-          <div className="space-y-4">
-            <a
-              href={`tel:${t('contact.phone')}`}
-              className="flex items-center gap-3 p-4 rounded-xl bg-white border border-sand/50 shadow-card hover:shadow-float transition-shadow group"
-            >
-              <Phone size={18} className="text-celadon shrink-0" />
-              <span className="font-body text-charcoal group-hover:text-brown transition-colors">
-                {t('contact.phone')}
-              </span>
-            </a>
-            <a
-              href={`mailto:${t('contact.email')}`}
-              className="flex items-center gap-3 p-4 rounded-xl bg-white border border-sand/50 shadow-card hover:shadow-float transition-shadow group"
-            >
-              <Mail size={18} className="text-celadon shrink-0" />
-              <span className="font-body text-charcoal group-hover:text-brown transition-colors">
-                {t('contact.email')}
-              </span>
-            </a>
-            <a
-              href="https://www.instagram.com/unit2hostel.ayutthaya"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 p-4 rounded-xl bg-white border border-sand/50 shadow-card hover:shadow-float transition-shadow group"
-            >
-              <Instagram size={18} className="text-celadon shrink-0" />
-              <span className="font-body text-charcoal group-hover:text-brown transition-colors">
-                {t('contact.instagram')}
-              </span>
-            </a>
+            <RevealOnScroll delay={100}>
+              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-sand shadow-float">
+                <Image
+                  src={COMMON_PHOTOS.exteriorHero}
+                  alt="UNIT 2 Hostel exterior"
+                  fill
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="object-cover card-image-zoom"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-charcoal/20 to-transparent" />
+              </div>
+            </RevealOnScroll>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
+
+      {/* ── Pull-quote ───────────────────────────────────────────────── */}
+      <section className="relative bg-charcoal overflow-hidden py-24 px-5">
+        <div className="absolute inset-0 pointer-events-none opacity-[0.05]">
+          <svg viewBox="0 0 800 200" className="absolute top-0 right-0 w-1/2 h-full" fill="currentColor" aria-hidden="true">
+            <circle cx="400" cy="100" r="300" />
+          </svg>
+        </div>
+        <RevealOnScroll className="max-w-4xl mx-auto text-center relative">
+          <div className="text-gold/30 font-display text-8xl leading-none mb-4 select-none" aria-hidden="true">&ldquo;</div>
+          <blockquote className="font-display text-3xl md:text-5xl text-cream leading-tight text-balance -mt-8">
+            {t('pullQuote')}
+          </blockquote>
+          <div className="mt-10 w-12 h-px bg-gold/40 mx-auto" />
+          <p className="mt-4 eyebrow text-gold/40">UNIT 2 HOSTEL · AYUTTHAYA</p>
+        </RevealOnScroll>
+      </section>
+
+      {/* ── Self check-in ────────────────────────────────────────────── */}
+      <section className="bg-cream py-24 px-5">
+        <div className="max-w-content mx-auto">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <RevealOnScroll>
+              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-sand shadow-float order-last lg:order-first">
+                <Image
+                  src={COMMON_PHOTOS.selfCheckinKeys}
+                  alt="Self check-in key lockbox"
+                  fill
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="object-cover card-image-zoom"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-charcoal/20 to-transparent" />
+              </div>
+            </RevealOnScroll>
+
+            <RevealOnScroll delay={100}>
+              <div>
+                <div className="section-rule justify-start mb-4">
+                  <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
+                </div>
+                <h2 className="font-display text-4xl md:text-5xl text-brown mb-8 leading-tight text-balance">
+                  {t('selfCheckinTitle')}
+                </h2>
+                <p className="font-body text-charcoal/65 leading-relaxed text-lg mb-8">
+                  {t('selfCheckinText')}
+                </p>
+                <Link
+                  href="/self-checkin"
+                  className="inline-flex items-center gap-2 text-sm font-body font-semibold text-terracotta hover:gap-3 transition-all duration-fast"
+                >
+                  {t('selfCheckinLink')}
+                  <ArrowRight size={14} />
+                </Link>
+              </div>
+            </RevealOnScroll>
+          </div>
+        </div>
+      </section>
+
+      <KranokDivider />
+
+      {/* ── Contact strip ────────────────────────────────────────────── */}
+      <section className="bg-cream pb-24 px-5">
+        <div className="max-w-lg mx-auto">
+          <RevealOnScroll className="text-center mb-10">
+            <h2 className="font-display text-3xl text-brown">{t('contact.title')}</h2>
+          </RevealOnScroll>
+
+          <div className="space-y-3">
+            {contacts.map(({ key, Icon, href, label, value, external }, i) => (
+              <RevealOnScroll key={key} delay={i * 60}>
+                <a
+                  href={href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                  className="group flex items-center gap-4 p-5 rounded-2xl bg-cream border border-sand/60 shadow-card hover:shadow-float hover:border-brown/30 transition-all duration-base"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-sand/50 group-hover:bg-brown/10 flex items-center justify-center shrink-0 transition-colors duration-fast">
+                    <Icon size={18} className="text-celadon group-hover:text-brown transition-colors duration-fast" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs eyebrow text-charcoal/40 mb-0.5">{label}</p>
+                    <p className="font-body text-sm font-medium text-charcoal group-hover:text-brown transition-colors duration-fast truncate">
+                      {value}
+                    </p>
+                  </div>
+                  <ArrowRight size={14} className="text-charcoal/20 group-hover:text-brown/60 shrink-0 transition-colors duration-fast" />
+                </a>
+              </RevealOnScroll>
+            ))}
+          </div>
+        </div>
+      </section>
     </main>
   )
 }

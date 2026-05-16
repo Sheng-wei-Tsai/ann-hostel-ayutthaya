@@ -44,8 +44,9 @@ export default defineConfig({
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    env: {
-      NODE_ENV: 'test',
-    },
+    // Do not pass NODE_ENV=test — Next.js skips .env.local when NODE_ENV=test,
+    // causing the dev server's env validation to fail. Playwright assertions do
+    // not depend on NODE_ENV; keep the server in development mode so .env.local
+    // is loaded normally.
   },
 })

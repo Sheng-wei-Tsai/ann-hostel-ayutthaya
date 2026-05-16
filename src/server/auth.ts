@@ -1,39 +1,39 @@
 // Magic-link admin authentication.
-// The owner receives a one-time link via email. No passwords.
-// Tokens are stored in an HttpOnly cookie with a 24h expiry.
+// Magic-link tokens are single-use (jti stored in consumed_tokens on verify).
+// Link TTL: 15 minutes. Session TTL: 24 hours (separate cookie).
 // Only ADMIN_EMAIL (env) is allowed to authenticate.
 
 import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
 import { logger } from '@/lib/logger'
+import { env } from '@/lib/env'
+import { getDb } from '@/lib/db'
+import { consumedTokens } from '@db/schema'
 
 const COOKIE_NAME = 'unit2_admin_token'
-const TOKEN_TTL_SECONDS = 24 * 60 * 60  // 24 hours
+const MAGIC_LINK_TTL_SECONDS = 15 * 60         // 15 minutes — short-lived link
+const SESSION_TTL_SECONDS = 24 * 60 * 60       // 24 hours — session cookie
 
 function getSecret(): Uint8Array {
-  const secret = process.env.AUTH_SECRET
-  if (!secret || secret.length < 32) {
-    throw new Error('AUTH_SECRET must be at least 32 characters')
-  }
-  return new TextEncoder().encode(secret)
+  return new TextEncoder().encode(env.AUTH_SECRET)
 }
 
 // ─── Issue a magic-link token ─────────────────────────────────────────────────
 
 export async function issueMagicLinkToken(email: string): Promise<string> {
-  const adminEmail = process.env.ADMIN_EMAIL
-  if (!adminEmail || email.toLowerCase() !== adminEmail.toLowerCase()) {
+  if (email.toLowerCase() !== env.ADMIN_EMAIL.toLowerCase()) {
     throw new Error('Not an admin email')
   }
 
   return new SignJWT({ email, type: 'magic-link' })
     .setProtectedHeader({ alg: 'HS256' })
+    .setJti(crypto.randomUUID())
     .setIssuedAt()
-    .setExpirationTime(`${TOKEN_TTL_SECONDS}s`)
+    .setExpirationTime(`${MAGIC_LINK_TTL_SECONDS}s`)
     .sign(getSecret())
 }
 
-// ─── Verify + set session cookie ─────────────────────────────────────────────
+// ─── Verify + consume token + set session cookie ──────────────────────────────
 
 export async function verifyMagicLinkToken(token: string): Promise<boolean> {
   try {
@@ -41,26 +41,41 @@ export async function verifyMagicLinkToken(token: string): Promise<boolean> {
     if (payload.type !== 'magic-link') return false
 
     const email = payload.email as string
-    const adminEmail = process.env.ADMIN_EMAIL
-    if (!adminEmail || email.toLowerCase() !== adminEmail.toLowerCase()) return false
+    if (email.toLowerCase() !== env.ADMIN_EMAIL.toLowerCase()) return false
 
-    // Issue session cookie
+    const jti = payload.jti
+    const exp = payload.exp
+    if (!jti || !exp) return false
+
+    // Replay protection: consume the token (fails if already used)
+    try {
+      await getDb().insert(consumedTokens).values({
+        jti,
+        expiresAt: new Date(exp * 1000),
+      })
+    } catch {
+      logger.warn('admin.magic_link_replayed', { jti })
+      return false
+    }
+
+    // Issue a fresh session cookie (separate JWT, longer TTL)
     const sessionToken = await new SignJWT({ email, type: 'session' })
       .setProtectedHeader({ alg: 'HS256' })
+      .setJti(crypto.randomUUID())
       .setIssuedAt()
-      .setExpirationTime(`${TOKEN_TTL_SECONDS}s`)
+      .setExpirationTime(`${SESSION_TTL_SECONDS}s`)
       .sign(getSecret())
 
     const cookieStore = await cookies()
     cookieStore.set(COOKIE_NAME, sessionToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: TOKEN_TTL_SECONDS,
+      sameSite: 'strict',
+      maxAge: SESSION_TTL_SECONDS,
       path: '/',
     })
 
-    logger.info('admin.login', { email })
+    logger.info('admin.login', { emailHash: email.slice(0, 3) + '…' })
     return true
   } catch {
     return false

@@ -1,5 +1,5 @@
 // Integration test: confirmReservation server action.
-// Called by the Stripe webhook after payment_intent.succeeded.
+// Called by approveReservation (or admin panel) after owner approves a booking request.
 // Tests idempotency, status transitions, lockbox assignment, and audit log.
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
@@ -28,16 +28,15 @@ beforeEach(async () => {
   db = await createTestDb()
 })
 
-// ─── Helper: seed a pending reservation with a Stripe PI id ──────────────────
+// ─── Helper: seed a pending_owner_approval reservation ───────────────────────
 
-async function seedPendingReservation(piId: string) {
-  const bedId = await getBedIdByLabel(db, 'male-dorm', 'A')
+async function seedPendingReservation(label: string = 'A') {
+  const bedId = await getBedIdByLabel(db, 'male-dorm', label)
   const guest = await seedGuest(db, { gender: 'male' })
   const reservation = await seedReservation(db, guest.id, [bedId], {
     checkIn: '2027-09-01',
     checkOut: '2027-09-03',
-    status: 'pending',
-    stripePaymentIntentId: piId,
+    status: 'pending_owner_approval',
   })
   return reservation
 }
@@ -45,11 +44,10 @@ async function seedPendingReservation(piId: string) {
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
 describe('confirmReservation', () => {
-  it('transitions status from pending to confirmed', async () => {
-    const piId = 'pi_test_confirm_001'
-    const reservation = await seedPendingReservation(piId)
+  it('transitions status from pending_owner_approval to confirmed', async () => {
+    const reservation = await seedPendingReservation()
 
-    const result = await confirmReservation(piId)
+    const result = await confirmReservation(reservation.code)
 
     expect(result.ok).toBe(true)
     if (!result.ok) return
@@ -65,21 +63,19 @@ describe('confirmReservation', () => {
   })
 
   it('clears pendingExpiresAt after confirmation', async () => {
-    const piId = 'pi_test_confirm_002'
-    // Set a pendingExpiresAt value
-    await seedPendingReservation(piId)
+    const reservation = await seedPendingReservation()
 
     await db
       .update(schema.reservations)
       .set({ pendingExpiresAt: new Date(Date.now() + 10 * 60 * 1000) })
-      .where(eq(schema.reservations.stripePaymentIntentId, piId))
+      .where(eq(schema.reservations.code, reservation.code))
 
-    await confirmReservation(piId)
+    await confirmReservation(reservation.code)
 
     const [updated] = await db
       .select({ pendingExpiresAt: schema.reservations.pendingExpiresAt })
       .from(schema.reservations)
-      .where(eq(schema.reservations.stripePaymentIntentId, piId))
+      .where(eq(schema.reservations.code, reservation.code))
 
     expect(updated!.pendingExpiresAt).toBeNull()
   })
@@ -87,24 +83,21 @@ describe('confirmReservation', () => {
   it('is idempotent — confirming an already-confirmed reservation returns ok: true', async () => {
     const bedId = await getBedIdByLabel(db, 'male-dorm', 'B')
     const guest = await seedGuest(db, { gender: 'male', email: `idem-${Date.now()}@test.com` })
-    const piId = 'pi_test_confirm_idem'
-    await seedReservation(db, guest.id, [bedId], {
+    const reservation = await seedReservation(db, guest.id, [bedId], {
       checkIn: '2027-09-10',
       checkOut: '2027-09-12',
       status: 'confirmed',
-      stripePaymentIntentId: piId,
     })
 
-    // Call twice — both should succeed without error
-    const r1 = await confirmReservation(piId)
-    const r2 = await confirmReservation(piId)
+    const r1 = await confirmReservation(reservation.code)
+    const r2 = await confirmReservation(reservation.code)
 
     expect(r1.ok).toBe(true)
     expect(r2.ok).toBe(true)
   })
 
-  it('returns ok: false when no reservation found for the PI id', async () => {
-    const result = await confirmReservation('pi_does_not_exist')
+  it('returns ok: false when no reservation found for the code', async () => {
+    const result = await confirmReservation('CODE-DOES-NOT-EXIST')
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.error).toMatch(/not found/i)
   })
@@ -112,48 +105,41 @@ describe('confirmReservation', () => {
   it('returns ok: false for a cancelled reservation', async () => {
     const bedId = await getBedIdByLabel(db, 'male-dorm', 'C')
     const guest = await seedGuest(db, { gender: 'male', email: `cancelled-${Date.now()}@test.com` })
-    const piId = 'pi_test_cancelled'
-    await seedReservation(db, guest.id, [bedId], {
+    const reservation = await seedReservation(db, guest.id, [bedId], {
       checkIn: '2027-09-20',
       checkOut: '2027-09-22',
       status: 'cancelled',
-      stripePaymentIntentId: piId,
     })
 
-    const result = await confirmReservation(piId)
+    const result = await confirmReservation(reservation.code)
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.error).toMatch(/cancelled/i)
   })
 
   it('assigns a lockbox code from the pool to the reservation', async () => {
-    const piId = 'pi_test_lockbox'
-    const reservation = await seedPendingReservation(piId)
+    const reservation = await seedPendingReservation()
 
-    // Seed creates lockbox codes (one per bed), so there should be available codes
     const before = await db
       .select({ id: schema.lockboxCodes.id })
       .from(schema.lockboxCodes)
       .where(isNotNull(schema.lockboxCodes.reservationId))
 
-    await confirmReservation(piId)
+    await confirmReservation(reservation.code)
 
     const after = await db
       .select({ id: schema.lockboxCodes.id, reservationId: schema.lockboxCodes.reservationId })
       .from(schema.lockboxCodes)
       .where(isNotNull(schema.lockboxCodes.reservationId))
 
-    // One more code should now be assigned
     expect(after.length).toBe(before.length + 1)
-    // And it should point to our reservation
     const assigned = after.find((r) => r.reservationId === reservation.id)
     expect(assigned).toBeTruthy()
   })
 
   it('writes an audit log entry after confirmation', async () => {
-    const piId = 'pi_test_audit'
-    await seedPendingReservation(piId)
+    const reservation = await seedPendingReservation()
 
-    await confirmReservation(piId)
+    await confirmReservation(reservation.code, 'owner')
 
     const auditRows = await db
       .select({ action: schema.auditLog.action, actor: schema.auditLog.actor })
@@ -161,6 +147,6 @@ describe('confirmReservation', () => {
       .where(eq(schema.auditLog.action, 'reservation.confirmed'))
 
     expect(auditRows.length).toBeGreaterThan(0)
-    expect(auditRows[0]!.actor).toBe('stripe-webhook')
+    expect(auditRows[0]!.actor).toBe('owner')
   })
 })

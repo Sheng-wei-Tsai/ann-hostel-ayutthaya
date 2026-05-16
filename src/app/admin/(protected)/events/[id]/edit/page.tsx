@@ -91,7 +91,7 @@ export default async function EditEventPage({
         <DeleteButton id={event.id} action={deleteCuratedEvent} />
       </div>
 
-      <div className="bg-white rounded-xl border border-sand p-6">
+      <div className="bg-cream rounded-xl border border-sand p-6">
         <EventForm
           action={updateCuratedEvent}
           defaultValues={defaultValues}

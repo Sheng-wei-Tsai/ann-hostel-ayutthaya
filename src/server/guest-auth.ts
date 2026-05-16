@@ -1,24 +1,21 @@
 // Guest magic-link authentication.
+// Magic-link tokens are single-use (jti stored in consumed_tokens on verify).
 // Parallel to src/server/auth.ts (admin) — separate cookie, secret, and TTL.
-// Guests receive a one-time link via email; no passwords stored.
 
 import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
 import { getDb } from '@/lib/db'
-import { guestAccounts, guests } from '@db/schema'
+import { guestAccounts, guests, consumedTokens } from '@db/schema'
 import { eq, and, isNull } from 'drizzle-orm'
 import { logger } from '@/lib/logger'
+import { env } from '@/lib/env'
 
 const COOKIE_NAME = 'unit2_guest_token'
-const MAGIC_LINK_TTL = 60 * 60            // 1 hour (short — email links expire fast)
-const SESSION_TTL = 30 * 24 * 60 * 60    // 30 days (travelers book weeks ahead)
+const MAGIC_LINK_TTL = 60 * 60            // 1 hour — email links expire fast
+const SESSION_TTL = 30 * 24 * 60 * 60    // 30 days — travelers book weeks ahead
 
 function getSecret(): Uint8Array {
-  const secret = process.env.GUEST_AUTH_SECRET
-  if (!secret || secret.length < 32) {
-    throw new Error('GUEST_AUTH_SECRET must be at least 32 characters')
-  }
-  return new TextEncoder().encode(secret)
+  return new TextEncoder().encode(env.GUEST_AUTH_SECRET)
 }
 
 // ─── Issue a guest magic-link token ──────────────────────────────────────────
@@ -26,12 +23,13 @@ function getSecret(): Uint8Array {
 export async function issueGuestMagicLinkToken(email: string): Promise<string> {
   return new SignJWT({ email, type: 'guest-magic-link' })
     .setProtectedHeader({ alg: 'HS256' })
+    .setJti(crypto.randomUUID())
     .setIssuedAt()
     .setExpirationTime(`${MAGIC_LINK_TTL}s`)
     .sign(getSecret())
 }
 
-// ─── Verify token + upsert account + set session cookie ──────────────────────
+// ─── Verify token + consume jti + upsert account + set session cookie ────────
 
 export async function verifyGuestMagicLink(
   token: string
@@ -40,8 +38,20 @@ export async function verifyGuestMagicLink(
     const { payload } = await jwtVerify(token, getSecret())
     if (payload.type !== 'guest-magic-link') return null
 
+    const jti = payload.jti
+    const exp = payload.exp
+    if (!jti || !exp) return null
+
     const email = (payload.email as string).toLowerCase()
     const db = getDb()
+
+    // Replay protection: consume the token (fails if already used)
+    try {
+      await db.insert(consumedTokens).values({ jti, expiresAt: new Date(exp * 1000) })
+    } catch {
+      logger.warn('guest.magic_link_replayed', { jti })
+      return null
+    }
 
     // Upsert guest account — creates on first login, updates lastLoginAt on return
     const existing = await db
@@ -71,9 +81,10 @@ export async function verifyGuestMagicLink(
       .set({ accountId })
       .where(and(eq(guests.email, email), isNull(guests.accountId)))
 
-    // Issue 30-day session cookie
+    // Issue 30-day session cookie (separate JWT, not the link JWT)
     const sessionToken = await new SignJWT({ accountId, email, type: 'guest-session' })
       .setProtectedHeader({ alg: 'HS256' })
+      .setJti(crypto.randomUUID())
       .setIssuedAt()
       .setExpirationTime(`${SESSION_TTL}s`)
       .sign(getSecret())
@@ -82,12 +93,12 @@ export async function verifyGuestMagicLink(
     cookieStore.set(COOKIE_NAME, sessionToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      sameSite: 'strict',
       maxAge: SESSION_TTL,
       path: '/',
     })
 
-    logger.info('guest.login', { email })
+    logger.info('guest.login', { emailHash: email.slice(0, 3) + '…' })
     return { accountId, email }
   } catch {
     return null

@@ -25,14 +25,20 @@
     "socialInstagram": "UNIT 2 บน Instagram",
     "socialWhatsapp": "ติดต่อเราทาง WhatsApp",
     "socialEmail": "ส่งอีเมลหาเรา",
-    "socialPhone": "โทรหาเรา"
+    "socialPhone": "โทรหาเรา",
+    "planAround": "วางแผนท่องเที่ยว"
   },
   "home": {
+    "meta": {
+      "title": "UNIT 2 — โคเวิร์กกิ้งสเปซ & โฮสเทล อยุธยา",
+      "description": "โฮสเทลโคเวิร์กกิ้งแห่งเดียวในอยุธยา ห้องนอนรวม 4 เตียง (ชาย/หญิงล้วน) มีห้องน้ำในตัว เช็คอินด้วยตัวเอง ใกล้วัดมรดกโลก 350 บาท / คืน"
+    },
     "hero": {
       "tagline": "Co-working Space & Hostel",
       "headline": "นอน ทำงาน และสำรวจอยุธยา",
-      "subheadline": "ห้องนอนรวมสะอาด มินิมัล ใจกลางเมืองโบราณ 350 บาท / คืน",
+      "subheadline": "โฮสเทลร่วมทำงานแห่งเดียวในอยุธยา ใกล้วัดเก่าแก่ 350 บาท / คืน",
       "checkAvailability": "ตรวจสอบห้องว่าง",
+      "bookNow": "จองเลย",
       "selfCheckin": "เช็คอินด้วยตัวเอง",
       "openDaily": "เปิดทุกวัน"
     },
@@ -46,7 +52,9 @@
       "checkOut": "วันเช็คเอาท์",
       "nights": "{count} คืน",
       "nights_other": "{count} คืน",
-      "checkAvailability": "ตรวจสอบห้องว่าง"
+      "checkAvailability": "ตรวจสอบห้องว่าง",
+      "bookNow": "จองเลย",
+      "checking": "กำลังตรวจสอบห้องว่าง…"
     },
     "rooms": {
       "title": "ห้องของเรา",
@@ -107,13 +115,16 @@
     "available": "ว่าง",
     "booked": "จองแล้ว",
     "maintenance": "ปิดปรับปรุง",
+    "unavailable": "ไม่ว่าง",
+    "wrongGender": "ไม่ตรงเพศ",
     "houseRules": "กฎของโฮสเทล",
     "houseRulesList": {
       "silence": "เงียบหลัง 22:00 น.",
       "noSmoking": "ห้ามสูบบุหรี่ในอาคาร",
       "noPets": "ไม่อนุญาตให้นำสัตว์เลี้ยงเข้า",
       "shoes": "กรุณาถอดรองเท้าก่อนเข้า"
-    }
+    },
+    "selected": "เลือกแล้ว"
   },
   "book": {
     "title": "จองห้องพัก",
@@ -128,7 +139,10 @@
       "checkOut": "วันเช็คเอาท์",
       "nights": "{count} คืน",
       "nights_other": "{count} คืน",
-      "continue": "ถัดไป"
+      "continue": "ถัดไป",
+      "selectCheckout": "เลือกวันเช็คเอาท์",
+      "prevMonth": "เดือนก่อนหน้า",
+      "nextMonth": "เดือนถัดไป"
     },
     "beds": {
       "title": "เลือกเตียง",
@@ -148,18 +162,14 @@
       "female": "หญิง",
       "idLast4": "เลข 4 หลักสุดท้ายของพาสปอร์ต/บัตรประชาชน",
       "marketing": "ฉันต้องการรับข่าวสารจาก UNIT 2",
-      "continue": "ดำเนินการชำระเงิน"
-    },
-    "payment": {
-      "title": "ชำระเงิน",
-      "depositNotice": "ชำระมัดจำ {percent}% ({amount} บาท) ตอนนี้ ส่วนที่เหลือชำระตอนเช็คอิน",
-      "total": "ราคารวม",
-      "deposit": "มัดจำ (ชำระตอนนี้)",
-      "balanceDue": "ส่วนที่เหลือชำระตอนเช็คอิน",
-      "payDeposit": "ชำระมัดจำ — {amount} บาท",
-      "secure": "ปลอดภัยด้วย Stripe ข้อมูลบัตรไม่ผ่านระบบของเรา",
-      "applePay": "ชำระด้วย Apple Pay",
-      "googlePay": "ชำระด้วย Google Pay"
+      "cashNote": "ไม่ต้องวางมัดจำ ชำระ 350 บาท/คืน เป็นเงินสดเมื่อเช็คอิน",
+      "submit": "ส่งคำขอจอง",
+      "submitting": "กำลังส่งคำขอ…",
+      "continue": "ส่งคำขอจอง",
+      "errors": {
+        "fullNameRequired": "กรุณากรอกชื่อ-นามสกุล",
+        "emailInvalid": "กรุณากรอกอีเมลที่ถูกต้อง"
+      }
     },
     "summary": {
       "room": "ห้อง",
@@ -168,13 +178,25 @@
       "nights": "{count} คืน",
       "nights_other": "{count} คืน",
       "total": "ราคารวม",
-      "deposit": "มัดจำ",
-      "title": "สรุปการจอง"
+      "title": "สรุปการจอง",
+      "payOnArrival": "ชำระเมื่อเช็คอิน (เงินสด)",
+      "weeklySavings": "ประหยัด {amount} — เรทรายสัปดาห์",
+      "weeklyHintOne": "เพิ่มอีก 1 คืน รับเรทรายสัปดาห์ 7 คืน — ประหยัดได้ถึง {amount}",
+      "weeklyHintMore": "เพิ่มอีก {count} คืน รับเรทรายสัปดาห์ 7 คืน — ประหยัดได้ถึง {amount}"
+    },
+    "stepProgress": "ขั้นตอน {current} จาก {total} — {stepName}",
+    "goBack": "ย้อนกลับ",
+    "cta": {
+      "reserve": "จองเลย — ชำระเมื่อเช็คอิน"
     }
   },
   "confirmation": {
     "title": "จองสำเร็จแล้ว!",
+    "pendingTitle": "ส่งคำขอแล้ว!",
     "subtitle": "ส่งการยืนยันไปที่ {email} แล้ว",
+    "pendingBody": "เราได้รับคำขอของคุณแล้ว และจะยืนยันภายใน 24 ชั่วโมง คุณจะได้รับอีเมลเมื่ออนุมัติแล้ว",
+    "pendingCashNote": "ไม่ต้องชำระเงินตอนนี้ — ชำระ 350 บาท/คืน เป็นเงินสดเมื่อเช็คอิน",
+    "rejectionNote": "หมายเหตุจากเจ้าของ:",
     "code": "รหัสยืนยัน",
     "checkin": "เช็คอิน",
     "checkout": "เช็คเอาท์",
@@ -187,8 +209,20 @@
     "addToCalendar": "เพิ่มในปฏิทิน",
     "whatsapp": "ติดต่อผ่าน WhatsApp",
     "houseRules": "กฎของโฮสเทล",
-    "cancel": "ยกเลิกการจอง",
-    "cancelConfirm": "แน่ใจไหม? การยกเลิกภายใน 48 ชั่วโมงไม่ได้รับเงินคืน"
+    "cancel": "ยกเลิกคำขอ",
+    "cancelConfirm": "แน่ใจไหมว่าต้องการยกเลิกคำขอจองนี้?",
+    "total": "ยอดรวม",
+    "payOnArrival": "ชำระเมื่อเช็คอิน (เงินสด)",
+    "cancelKeep": "ไม่ยกเลิก",
+    "cancelConfirmButton": "ยืนยันยกเลิก",
+    "cancelTitle": "ยกเลิกการจอง",
+    "cancelTooLate": "ไม่สามารถยกเลิกได้ภายใน 48 ชั่วโมงก่อนเช็คอิน กรุณาติดต่อเราผ่าน WhatsApp",
+    "status": {
+      "confirmed": "ยืนยันแล้ว",
+      "pending": "รอดำเนินการ",
+      "pending_owner_approval": "รอการยืนยัน",
+      "cancelled": "ยกเลิกแล้ว"
+    }
   },
   "tours": {
     "title": "ทัวร์นำเที่ยว",
@@ -200,7 +234,16 @@
     "perPerson": "/ คน",
     "book": "จองทัวร์",
     "addToStay": "เพิ่มในการจองห้องพัก",
-    "bookStandalone": "จองโดยไม่ต้องจองห้อง"
+    "bookStandalone": "จองโดยไม่ต้องจองห้อง",
+    "highlights": "ไฮไลท์ทัวร์",
+    "bookWhatsapp": "จองผ่าน WhatsApp",
+    "feesIncluded": "รวมค่าธรรมเนียมและอุปกรณ์ทั้งหมด",
+    "departs": "ออกเดินทาง",
+    "difficulty": "ระดับความยาก",
+    "thbPerPerson": "บาท / คน",
+    "ctaTitle": "ไม่แน่ใจว่าจะเลือกทัวร์ไหน?",
+    "ctaBody": "ส่งข้อความหาเราทาง WhatsApp เราจะช่วยคุณหาทัวร์ที่เหมาะกับความสนใจ ขนาดกลุ่ม และตารางเวลาของคุณ",
+    "ctaWhatsapp": "แชทกับเราทาง WhatsApp"
   },
   "coworking": {
     "title": "พื้นที่ Co-working",
@@ -211,8 +254,16 @@
       "desk": "โต๊ะส่วนตัว",
       "coffee": "กาแฟและชา",
       "quiet": "บรรยากาศเงียบสงบ",
-      "ac": "เครื่องปรับอากาศ"
-    }
+      "ac": "เครื่องปรับอากาศ",
+      "smarttv": "Smart TV พร้อม Casting",
+      "whiteboard": "ไวท์บอร์ด"
+    },
+    "ctaText": "มีคำถาม? ส่งข้อความหาเราทาง WhatsApp",
+    "ctaPhone": "+66 990022486",
+    "featuredTitle": "โต๊ะทำงานของคุณในเมืองหลวงโบราณ",
+    "featuredSubtitle": "ทำงานท่ามกลางประวัติศาสตร์ ก้าวออกไปและคุณก็อยู่ห่างจากวัดมรดกโลก UNESCO เพียงไม่กี่นาที",
+    "price": "69 บาท / คน / ชั่วโมง",
+    "capacity": "8–10 คน"
   },
   "location": {
     "title": "ที่ตั้งและสถานที่ท่องเที่ยว",
@@ -232,7 +283,15 @@
       "email": "unittwo.ayu@gmail.com",
       "instagram": "Unit2 Hostel Ayutthaya"
     },
-    "selfCheckinLink": "ดูคู่มือฉบับเต็ม →"
+    "selfCheckinLink": "ดูคู่มือฉบับเต็ม →",
+    "tagline": "เมืองโบราณ พักผ่อนสมัยใหม่",
+    "stat1Label": "เตียง",
+    "stat2Label": "บาท / คืน",
+    "stat3Label": "มรดกโลก UNESCO",
+    "stat3Value": "อยุธยา",
+    "stat4Label": "กม. จากวัด",
+    "stat4Value": "0.8",
+    "pullQuote": "ทำงานได้. นอนหลับพักผ่อน. ท่องเที่ยวซากโบราณสถาน."
   },
   "faq": {
     "title": "คำถามที่พบบ่อย",
@@ -261,7 +320,8 @@
         "q": "จองทัวร์ได้โดยไม่จองห้องพักไหม?",
         "a": "ได้ — สามารถจองทัวร์แยกต่างหากได้ ติดต่อผ่าน WhatsApp หรือจองออนไลน์"
       }
-    }
+    },
+    "subtitle": "ทุกสิ่งที่คุณต้องรู้ก่อนมาถึง"
   },
   "contact": {
     "title": "ติดต่อเรา",
@@ -269,7 +329,12 @@
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",
     "email": "อีเมล",
-    "facebook": "Facebook"
+    "facebook": "Facebook",
+    "addressLabel": "ที่อยู่",
+    "hoursLabel": "เปิดทำการ",
+    "address": "77/5 โฮ รัตนาชัย อยุธยา 13000",
+    "hours": "ทุกวัน · เช็คอินด้วยตัวเองตลอด 24 ชั่วโมง",
+    "line": "LINE"
   },
   "footer": {
     "address": "77/5 ถ.โฮรัตนาคาร อยุธยา 13000",
@@ -292,7 +357,10 @@
     "location": "ที่ตั้ง",
     "about": "เกี่ยวกับเรา",
     "openHours": "แขก: ตลอด 24 ชม. · พนักงาน: 09:00–21:00",
-    "changeLanguage": "ภาษา"
+    "changeLanguage": "ภาษา",
+    "terms": "เงื่อนไขการจอง",
+    "cookies": "คุกกี้",
+    "refund": "นโยบายการคืนเงิน"
   },
   "guest": {
     "login": {
@@ -306,7 +374,8 @@
     "verify": {
       "title": "กำลังเข้าสู่ระบบ…",
       "success": "เข้าสู่ระบบสำเร็จ",
-      "expired": "ลิงค์นี้หมดอายุหรือไม่ถูกต้อง กรุณาขอลิงค์ใหม่"
+      "expired": "ลิงค์นี้หมดอายุหรือไม่ถูกต้อง กรุณาขอลิงค์ใหม่",
+      "backToLogin": "ขอลิงค์ใหม่"
     },
     "profile": {
       "title": "โปรไฟล์ของฉัน",
@@ -326,7 +395,17 @@
       "genderFemale": "หญิง",
       "idLast4": "เลขพาสปอร์ต/บัตรประชาชน 4 ตัวท้าย",
       "marketing": "ฉันต้องการรับข่าวสารจาก UNIT 2",
-      "addFlight": "ติดตามเที่ยวบินในหน้ากิจกรรม"
+      "addFlight": "ติดตามเที่ยวบินในหน้ากิจกรรม",
+      "subscribeCalendar": "ติดตามปฏิทิน",
+      "subscribeCalendarHint": "อัปเดตอัตโนมัติบน iOS, macOS และ Google Calendar",
+      "downloadAll": "ดาวน์โหลดทั้งหมดเป็น .ics",
+      "subscribe": {
+        "apple": "Apple Calendar",
+        "google": "Google Calendar",
+        "copy": "คัดลอก URL",
+        "copied": "คัดลอกแล้ว!",
+        "googleHowTo": "วาง URL ใน Google Calendar → + ปฏิทินอื่นๆ → จาก URL"
+      }
     },
     "nav": {
       "signIn": "เข้าสู่ระบบ",
@@ -379,7 +458,26 @@
     "scheduledArrivals": "เที่ยวบินที่กำลังจะมาถึง (48 ชั่วโมงข้างหน้า)",
     "recentArrivals": "เที่ยวบินที่มาถึงล่าสุด",
     "saveFlightPrompt": "ลงชื่อเข้าใช้เพื่อบันทึกเที่ยวบินและรับการแจ้งเตือนปฏิทิน",
-    "signInToSave": "ลงชื่อเข้าใช้"
+    "signInToSave": "ลงชื่อเข้าใช้",
+    "saveFlight": {
+      "title": "ติดตามเที่ยวบิน",
+      "flightNumber": "หมายเลขเที่ยวบิน (เช่น TG203)",
+      "arrivalDate": "วันที่มาถึง",
+      "airport": "สนามบินที่มาถึง",
+      "submit": "บันทึกเที่ยวบิน",
+      "success": "บันทึกเที่ยวบินแล้ว! ดูลิงก์ปฏิทินในโปรไฟล์ของคุณ",
+      "errorInvalid": "หมายเลขเที่ยวบินไม่ถูกต้อง ใช้รูปแบบ เช่น TG203",
+      "notes": "หมายเหตุ (ไม่บังคับ)"
+    },
+    "searchPlaceholder": "ค้นหากิจกรรมตามชื่อ สถานที่ หรือเมือง...",
+    "searchResults": "ผลลัพธ์ที่พบ",
+    "gridView": "มุมมองตาราง",
+    "timelineView": "มุมมองเส้นเวลา",
+    "bookStayForEvent": "จองที่พักสำหรับงานนี้",
+    "ctaBannerTitle": "พร้อมสัมผัสประสบการณ์อยุธยาแล้วหรือยัง?",
+    "ctaBannerSubtitle": "จองเตียงที่ UNIT 2 แล้วเราจะดูแลส่วนที่เหลือ",
+    "ctaBook": "จองเตียง →",
+    "ctaTours": "ดูทัวร์"
   },
   "selfCheckin": {
     "title": "คู่มือเช็คอินด้วยตัวเอง",
@@ -405,6 +503,90 @@
       "body": "ชื่อ Wi-Fi: UNIT2_Hostel รหัสผ่านอยู่บนบัตรต้อนรับในกล่องกุญแจ เช็คเอาต์ภายใน 12:00 น. คืนบัตรกุญแจไว้ในกล่องล็อคและกดปุ่มใดก็ได้เพื่อล็อค"
     },
     "needHelp": "ต้องการความช่วยเหลือ?",
-    "helpBody": "หากคุณมีปัญหาใดๆ ติดต่อเราทาง LINE หรือ WhatsApp ที่ +66 990022486 เราตอบกลับภายใน 15 นาทีโดยปกติ"
+    "helpBody": "หากคุณมีปัญหาใดๆ ติดต่อเราทาง LINE หรือ WhatsApp ที่ +66 990022486 เราตอบกลับภายใน 15 นาทีโดยปกติ",
+    "stepLabel": "ขั้นตอนที่ {n}",
+    "stepsPill": "ขั้นตอนง่ายๆ",
+    "whatsappCta": "ส่งข้อความทาง WhatsApp"
+  },
+  "errors": {
+    "title": "เกิดข้อผิดพลาด",
+    "body": "เกิดข้อผิดพลาดที่ไม่คาดคิด กรุณาลองใหม่อีกครั้ง หรือติดต่อเราหากปัญหายังคงอยู่",
+    "retry": "ลองอีกครั้ง",
+    "home": "กลับหน้าแรก",
+    "notFound": {
+      "body": "ไม่พบหน้านี้",
+      "home": "กลับหน้าแรก"
+    }
+  },
+  "plan": {
+    "title": "วางแผนรอบ UNIT 2",
+    "subtitle": "สถานที่แนะนำในอยุธยา — เลือกตามเวลาที่มี",
+    "duration": {
+      "3hr": "3 ชั่วโมง",
+      "6hr": "ครึ่งวัน",
+      "1d": "1 วัน",
+      "2d": "2 วัน",
+      "3d": "3 วัน"
+    },
+    "pace": {
+      "easy": "ผ่อนคลาย",
+      "moderate": "ปานกลาง",
+      "packed": "เต็มที่"
+    },
+    "transport": {
+      "walk": "เดินเท้า",
+      "bike": "ขี่จักรยาน",
+      "mixed": "เดิน + จักรยาน"
+    },
+    "summary": "{stops} จุด · ประมาณ {totalMins} นาที",
+    "fromHostel": "{mins} นาที {mode} จาก UNIT 2",
+    "entry": {
+      "free": "ไม่มีค่าเข้า",
+      "thb": "ค่าเข้า {fee} บาท"
+    },
+    "openHours": "เปิด {hours}",
+    "tip": "เคล็ดลับจากคนท้องถิ่น",
+    "ctaBook": "จองห้องพัก",
+    "ctaWhatsapp": "สอบถามเช่าจักรยาน",
+    "mapLegend": "แผนที่จุดท่องเที่ยว",
+    "mapHostelNote": "ทุกจุดเดินทางสะดวกจาก UNIT 2 โฮสเทล อยุธยา",
+    "ctaHeadline": "พร้อมสำรวจหรือยัง?",
+    "ctaBody": "จองเตียงที่ UNIT 2 แล้วใช้แผนนี้เป็นไกด์ เราอยู่ใกล้วัดแรกแค่ไม่กี่ก้าว",
+    "minutesAbbr": "รวม",
+    "stopsLabel": "จุด",
+    "homePlanTitle": "คุณจะพักกี่คืน?",
+    "homePlanSubtitle": "เลือกระยะเวลา เราจะแนะนำสิ่งที่ควรทำ"
+  },
+  "cookieBanner": {
+    "title": "การตั้งค่าคุกกี้",
+    "body": "เราใช้คุกกี้สำหรับการทำงานพื้นฐานของเว็บไซต์ คุกกี้วิเคราะห์เป็นตัวเลือก — ยอมรับเพื่อช่วยเราปรับปรุงประสบการณ์ของคุณ",
+    "accept": "ยอมรับทั้งหมด",
+    "reject": "ปฏิเสธ",
+    "learnMore": "นโยบายคุกกี้"
+  },
+  "legal": {
+    "privacyTitle": "นโยบายความเป็นส่วนตัว",
+    "termsTitle": "เงื่อนไขการจองและข้อกำหนด",
+    "cookiesTitle": "นโยบายคุกกี้",
+    "refundTitle": "นโยบายการคืนเงินและยกเลิก"
+  },
+  "reviews": {
+    "title": "สิ่งที่แขกพูดถึง",
+    "subtitle": "รีวิวจริงจากผู้เข้าพักจริง",
+    "source": "จากผู้เข้าพักของเรา",
+    "sourceGoogle": "รีวิวจาก Google Maps",
+    "items": {
+      "r1": "The best hostel in Ayutthaya. Clean, peaceful, and the self check-in is seamless. Walked to three temples in the morning.",
+      "r2": "Perfect base for exploring the ruins. The beds are comfortable and the co-working space saved my remote day. Will come back.",
+      "r3": "Very clean and quiet. The lockbox system made late arrival stress-free. Staff responsive via WhatsApp.",
+      "r4": "Loved the vibe — minimal and honest. 350 baht for this quality is exceptional. Booked a bike tour from here too.",
+      "r5": "Great location and spotless dorm. Air-con was strong. Would appreciate a common kitchen but overall excellent value.",
+      "r6": "Exactly what a hostel should be. Friendly, clean, well-located. Sat in the co-working area for two days straight."
+    }
+  },
+  "gallery": {
+    "title": "ดูพื้นที่",
+    "subtitle": "ห้องพักและพื้นที่ส่วนกลาง",
+    "viewAll": "ดูรูปภาพทั้งหมด"
   }
 }

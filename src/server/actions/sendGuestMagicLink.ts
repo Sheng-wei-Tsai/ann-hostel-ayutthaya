@@ -1,9 +1,12 @@
 'use server'
 
 import { z } from 'zod'
+import { headers } from 'next/headers'
 import { issueGuestMagicLinkToken } from '@/server/guest-auth'
 import { sendEmail } from '@/lib/resend'
 import { logger } from '@/lib/logger'
+import { env } from '@/lib/env'
+import { magicLinkLimiter } from '@/lib/ratelimit'
 import { GuestMagicLink } from '@/emails/GuestMagicLink'
 import React from 'react'
 
@@ -26,9 +29,16 @@ export async function sendGuestMagicLink(
 
   const { email, locale } = parsed.data
 
+  const headerStore = await headers()
+  const ip = headerStore.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+  const { success } = await magicLinkLimiter.limit(`guest-magic-link:${ip}:${email.toLowerCase()}`)
+  if (!success) {
+    return { ok: false, error: 'Too many requests, try again later.' }
+  }
+
   try {
     const token = await issueGuestMagicLinkToken(email)
-    const baseUrl = process.env.NEXT_PUBLIC_URL ?? 'http://localhost:3000'
+    const baseUrl = env.NEXT_PUBLIC_URL
     const magicUrl = `${baseUrl}/${locale}/guest/verify?token=${encodeURIComponent(token)}`
 
     const subjectByLocale: Record<string, string> = {

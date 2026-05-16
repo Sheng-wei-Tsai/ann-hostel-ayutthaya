@@ -1,10 +1,10 @@
 'use client'
 
 import * as React from 'react'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react'
-import { useTranslations } from 'next-intl'
-import { cn } from '@/lib/utils'
+import { useTranslations, useLocale } from 'next-intl'
+import { cn, formatDate } from '@/lib/utils'
 import { calculateNights } from '@/lib/pricing'
 
 interface DateRangePickerProps {
@@ -18,11 +18,7 @@ interface DateRangePickerProps {
   className?: string
 }
 
-const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-] as const
+// Day/month labels derived at runtime via Intl — see MonthGrid
 
 function toYMD(date: Date): string {
   return date.toISOString().slice(0, 10)
@@ -71,9 +67,22 @@ function MonthGrid({
   onDayClick, onDayHover,
   isInRange, isDisabled,
 }: MonthGridProps) {
+  const t = useTranslations('book.dates')
+  const locale = useLocale()
   const today = toYMD(new Date())
   const daysInMonth = getDaysInMonth(year, month)
   const firstDay = getFirstDayOfWeek(year, month)
+
+  // Locale-aware day/month labels via Intl
+  const dayNames = useMemo(() => {
+    const fmt = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+    // Jan 7 2024 was a Sunday — iterate Sun→Sat
+    return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2024, 0, 7 + i)))
+  }, [locale])
+  const monthLabel = useMemo(() =>
+    new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(year, month)),
+    [locale, year, month]
+  )
 
   const cells: Array<string | null> = [
     ...Array(firstDay).fill(null),
@@ -87,47 +96,47 @@ function MonthGrid({
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-6">
         <button
           type="button"
           onClick={onPrev}
           className={cn(
-            'p-1.5 rounded-lg hover:bg-sand/50 text-charcoal/60 hover:text-brown transition-colors',
+            'text-charcoal/40 hover:text-brown transition-colors',
             !showPrev && 'invisible'
           )}
-          aria-label="Previous month"
+          aria-label={t('prevMonth')}
         >
-          <ChevronLeft size={16} />
+          <ChevronLeft size={18} strokeWidth={1.25} />
         </button>
-        <span className="font-display text-base text-brown">
-          {MONTHS[month]} {year}
+        <span className="font-display text-xl lowercase text-brown tracking-tight">
+          {monthLabel}
         </span>
         <button
           type="button"
           onClick={onNext}
           className={cn(
-            'p-1.5 rounded-lg hover:bg-sand/50 text-charcoal/60 hover:text-brown transition-colors',
+            'text-charcoal/40 hover:text-brown transition-colors',
             !showNext && 'invisible'
           )}
-          aria-label="Next month"
+          aria-label={t('nextMonth')}
         >
-          <ChevronRight size={16} />
+          <ChevronRight size={18} strokeWidth={1.25} />
         </button>
       </div>
 
       {/* Day-of-week labels */}
-      <div className="grid grid-cols-7 mb-1">
-        {DAYS.map((d) => (
-          <div key={d} className="text-center text-xs font-body font-medium text-charcoal/40 py-1">
-            {d}
+      <div className="grid grid-cols-7 mb-2 border-b border-charcoal/10 pb-2">
+        {dayNames.map((d) => (
+          <div key={d} className="text-center font-mono text-[10px] uppercase tracking-wider text-charcoal/35 py-1">
+            {d.slice(0, 2)}
           </div>
         ))}
       </div>
 
       {/* Calendar cells */}
-      <div className="grid grid-cols-7 gap-y-0.5">
+      <div className="grid grid-cols-7">
         {cells.map((day, i) => {
-          if (!day) return <div key={`empty-${i}`} />
+          if (!day) return <div key={`empty-${i}`} className="min-h-[44px]" />
 
           const isCheckIn = day === checkIn
           const isCheckOut = day === checkOut
@@ -135,6 +144,7 @@ function MonthGrid({
           const disabled = isDisabled(day)
           const isToday = day === today
           const isHovered = day === hovered && checkIn && !checkOut
+          const isEndpoint = isCheckIn || isCheckOut
 
           return (
             <button
@@ -142,21 +152,24 @@ function MonthGrid({
               type="button"
               disabled={disabled}
               aria-label={day}
-              aria-pressed={isCheckIn || isCheckOut}
+              aria-pressed={isEndpoint}
               onClick={() => onDayClick(day)}
               onMouseEnter={() => onDayHover(day)}
               onMouseLeave={() => onDayHover(null)}
               className={cn(
-                'relative h-9 w-full flex items-center justify-center text-sm font-body rounded-lg',
+                'relative min-h-[44px] w-full flex items-center justify-center font-mono text-sm tabular-nums',
                 'transition-colors duration-fast',
-                disabled && 'opacity-30 cursor-not-allowed',
-                !disabled && !isCheckIn && !isCheckOut && 'hover:bg-sand/50 cursor-pointer',
-                inRange && 'bg-sand/60 rounded-none',
-                isToday && !isCheckIn && !isCheckOut && 'font-semibold text-brown',
-                (isCheckIn || isCheckOut) && 'bg-brown text-cream rounded-lg font-medium z-10',
-                isHovered && !disabled && 'bg-sand/50',
+                disabled && 'text-charcoal/15 cursor-not-allowed',
+                !disabled && !isEndpoint && 'text-charcoal/70 hover:text-brown cursor-pointer',
+                inRange && 'bg-sand/40 text-charcoal',
+                isToday && !isEndpoint && 'text-brown',
+                isEndpoint && 'bg-brown text-cream font-semibold z-10',
+                isHovered && !disabled && !isEndpoint && 'bg-sand/30',
               )}
             >
+              {isToday && !isEndpoint && (
+                <span aria-hidden className="absolute bottom-1 h-px w-3 bg-brown" />
+              )}
               {parseInt(day.slice(8), 10)}
             </button>
           )
@@ -178,6 +191,7 @@ export function DateRangePicker({
   className,
 }: DateRangePickerProps) {
   const t = useTranslations('book.dates')
+  const locale = useLocale()
   const today = toYMD(new Date())
   const min = minDate ?? today
 
@@ -277,17 +291,30 @@ export function DateRangePicker({
 
       {/* Summary */}
       {checkIn && (
-        <div className="mt-4 flex items-center gap-2 text-sm font-body text-charcoal/60">
-          <CalendarDays size={14} className="text-celadon shrink-0" />
+        <div className="mt-8 pt-6 border-t border-charcoal/10">
           {checkOut ? (
-            <span>
-              {checkIn} → {checkOut}
-              {' · '}
-              <strong className="text-brown">{nights}</strong>{' '}
-              {nights === 1 ? t('nights', { count: nights }) : t('nights_other', { count: nights })}
-            </span>
+            <div className="flex items-baseline justify-between font-body">
+              <div className="flex items-baseline gap-3 text-sm text-charcoal/70">
+                <span className="font-mono tabular-nums">
+                  {formatDate(checkIn, locale, { day: 'numeric', month: 'short' })}
+                </span>
+                <span className="text-charcoal/30">→</span>
+                <span className="font-mono tabular-nums">
+                  {formatDate(checkOut, locale, { day: 'numeric', month: 'short' })}
+                </span>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="font-display text-3xl text-brown leading-none tabular-nums">{nights}</span>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-charcoal/40">
+                  {nights === 1 ? t('nights', { count: nights }) : t('nights_other', { count: nights })}
+                </span>
+              </div>
+            </div>
           ) : (
-            <span className="text-charcoal/40">Select check-out date</span>
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-charcoal/40">
+              <CalendarDays size={12} strokeWidth={1.25} />
+              <span>{t('selectCheckout')}</span>
+            </div>
           )}
         </div>
       )}

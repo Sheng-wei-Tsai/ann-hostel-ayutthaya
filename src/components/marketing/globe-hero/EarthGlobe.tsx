@@ -17,14 +17,12 @@ const GLOBE_RADIUS = 1
 
 interface EarthGlobeProps {
   progress: React.RefObject<number>
-  isUserInteracting: React.RefObject<boolean>
   textureSize: '1k' | '2k' | '4k'
   sphereSegments: number
 }
 
 export function EarthGlobe({
   progress,
-  isUserInteracting,
   textureSize,
   sphereSegments,
 }: EarthGlobeProps) {

@@ -30,7 +30,8 @@ export function SiteNav({ locale, guestSession }: SiteNavProps) {
       return
     }
     function onScroll() {
-      setScrolled(window.scrollY > 24)
+      // Globe hero occupies 300vh — stay transparent through the full scroll experience
+      setScrolled(window.scrollY > window.innerHeight * 2.8)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -38,12 +39,13 @@ export function SiteNav({ locale, guestSession }: SiteNavProps) {
   }, [isHome])
 
   return (
+    <>
     <header
       className={cn(
         'fixed top-0 inset-x-0 z-50 transition-all duration-base',
         scrolled
-          ? 'bg-cream/92 backdrop-blur-md border-b border-sand/60 shadow-card'
-          : 'bg-transparent border-b border-transparent'
+          ? 'bg-cream/95 backdrop-blur-md shadow-card'
+          : 'bg-charcoal'
       )}
     >
       <nav
@@ -56,12 +58,12 @@ export function SiteNav({ locale, guestSession }: SiteNavProps) {
           aria-label={t('homeLabel')}
           className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 rounded-lg"
         >
-          <Logo className="w-10 h-10 lg:w-12 lg:h-12 rounded-sm overflow-hidden" />
+          <Logo className="w-10 h-10 lg:w-12 lg:h-12" variant={scrolled ? 'dark' : 'light'} />
         </Link>
 
         {/* Desktop nav — hidden on mobile */}
         <div className="hidden lg:block">
-          <NavDesktop locale={locale} />
+          <NavDesktop locale={locale} scrolled={scrolled} />
         </div>
 
         {/* Desktop right cluster */}
@@ -80,8 +82,10 @@ export function SiteNav({ locale, guestSession }: SiteNavProps) {
             <Link
               href={`/${locale}/guest/login`}
               className={cn(
-                'text-sm font-body transition-colors duration-fast',
-                scrolled ? 'text-charcoal/60 hover:text-brown' : 'text-cream/80 hover:text-cream'
+                'rounded-full px-4 py-1.5 text-sm font-body font-medium border transition-all duration-fast',
+                scrolled
+                  ? 'border-brown/30 text-brown/80 hover:border-brown hover:text-brown hover:bg-brown/6'
+                  : 'border-cream/40 text-cream/85 hover:border-cream hover:text-cream hover:bg-cream/10'
               )}
             >
               {t('signIn')}
@@ -103,9 +107,10 @@ export function SiteNav({ locale, guestSession }: SiteNavProps) {
 
         {/* Mobile hamburger — hidden on desktop */}
         <div className="lg:hidden">
-          <NavMobile locale={locale} guestSession={guestSession} />
+          <NavMobile locale={locale} guestSession={guestSession} scrolled={scrolled} />
         </div>
       </nav>
     </header>
+    </>
   )
 }

@@ -3,6 +3,7 @@ import {
   pgEnum,
   text,
   integer,
+  real,
   boolean,
   timestamp,
   date,
@@ -22,6 +23,7 @@ export const bedStatusEnum = pgEnum('bed_status', ['active', 'maintenance'])
 
 export const reservationStatusEnum = pgEnum('reservation_status', [
   'pending',
+  'pending_owner_approval',
   'confirmed',
   'cancelled',
   'noshow',
@@ -86,6 +88,7 @@ export const guestAccounts = pgTable('guest_accounts', {
   marketingOptIn: boolean('marketing_opt_in').notNull().default(false),
   lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  calendarToken: text('calendar_token').unique(),   // webcal subscription token
 })
 
 // ─── Guests ───────────────────────────────────────────────────────────────────
@@ -102,7 +105,7 @@ export const guests = pgTable('guests', {
   marketingOptIn: boolean('marketing_opt_in').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
-  index('guests_email_idx').on(t.email),
+  uniqueIndex('guests_email_unique').on(t.email),
   index('guests_account_idx').on(t.accountId),
 ])
 
@@ -115,6 +118,10 @@ export const savedFlights = pgTable('saved_flights', {
   arrivalAirport: text('arrival_airport').notNull(),  // 'BKK' | 'DMK'
   arrivalDate: date('arrival_date').notNull(),
   notes: text('notes'),
+  // Enriched via flight lookup API at save time
+  airlineName: text('airline_name'),
+  departureCity: text('departure_city'),
+  scheduledArrival: timestamp('scheduled_arrival', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   uniqueIndex('saved_flights_unique').on(t.accountId, t.flightNumber, t.arrivalDate),
@@ -130,10 +137,11 @@ export const reservations = pgTable('reservations', {
   status: reservationStatusEnum('status').notNull().default('pending'),
   checkIn: date('check_in').notNull(),
   checkOut: date('check_out').notNull(),
+  nightlyRateThb: integer('nightly_rate_thb').notNull().default(350),
   totalThb: integer('total_thb').notNull(),
-  depositThb: integer('deposit_thb').notNull(),
-  stripePaymentIntentId: text('stripe_payment_intent_id').unique(),
-  emailStatus: emailStatusEnum('email_status').notNull().default('pending'),
+  depositThb: integer('deposit_thb').notNull().default(0),
+  emailStatus: emailStatusEnum('email_status').notNull().default('pending'),           // guest-facing email
+  ownerEmailStatus: emailStatusEnum('owner_email_status').notNull().default('pending'), // owner approval request email
   locale: localeEnum('locale').notNull().default('en'),
   notes: text('notes'),
   pendingExpiresAt: timestamp('pending_expires_at', { withTimezone: true }),
@@ -141,14 +149,18 @@ export const reservations = pgTable('reservations', {
   cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
   checkedInAt: timestamp('checked_in_at', { withTimezone: true }),
   checkedOutAt: timestamp('checked_out_at', { withTimezone: true }),
+  ownerDecisionAt: timestamp('owner_decision_at', { withTimezone: true }),
+  ownerDecisionNote: text('owner_decision_note'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   index('reservations_status_idx').on(t.status),
   index('reservations_check_in_idx').on(t.checkIn),
   index('reservations_guest_idx').on(t.guestId),
+  index('reservations_pending_expires_idx').on(t.pendingExpiresAt),
   check('check_out_after_check_in', sql`${t.checkOut} > ${t.checkIn}`),
   check('deposit_le_total', sql`${t.depositThb} <= ${t.totalThb}`),
+
 ])
 
 // ─── Reservation Beds (one row per bed × night) ───────────────────────────────
@@ -227,6 +239,10 @@ export const tourBookings = pgTable('tour_bookings', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   index('tour_bookings_tour_date_idx').on(t.tourId, t.tourDate),
+  // Prevent same guest booking same tour on same date (partial — allows rebooking after cancel)
+  uniqueIndex('tour_bookings_guest_tour_date_unique')
+    .on(t.guestId, t.tourId, t.tourDate)
+    .where(sql`${t.status} != 'cancelled'`),
 ])
 
 // ─── Admin Users ──────────────────────────────────────────────────────────────
@@ -243,7 +259,7 @@ export const adminUsers = pgTable('admin_users', {
 
 export const auditLog = pgTable('audit_log', {
   id: serial('id').primaryKey(),
-  actor: text('actor').notNull(),                  // 'system' | 'admin' | 'stripe-webhook'
+  actor: text('actor').notNull(),                  // 'system' | 'admin' | 'owner-link' | 'guest'
   action: text('action').notNull(),                // e.g. 'reservation.confirmed'
   entity: text('entity').notNull(),                // table name
   entityId: integer('entity_id'),
@@ -272,8 +288,8 @@ export const curatedEvents = pgTable('curated_events', {
   ticketUrl: text('ticket_url'),
   priceMin: integer('price_min_thb'),
   category: text('category'),                                             // 'festival' | 'market' | 'concert' | 'food' | 'cultural' | 'sports'
-  source: text('source').notNull().default('admin'),                      // 'admin' | 'eventpop'
-  externalId: text('external_id').unique(),                               // Eventpop event ID if API-sourced
+  source: text('source').notNull().default('admin'),                      // 'admin' | 'eventpop' | 'tat'
+  externalId: text('external_id').unique(),                               // External event ID if API-sourced
   active: boolean('active').notNull().default(true),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -342,6 +358,70 @@ export const scheduledFlights = pgTable('scheduled_flights', {
   index('scheduled_flights_expires_idx').on(t.expiresAt),
 ])
 
+// ─── Cached Place Details (Google Places API New) ─────────────────────────────
+// One row per Google Place ID. Covers both the hostel and nearby attractions.
+// localId links back to the PLACES array id in src/lib/places.ts (e.g. 'wat-mahathat').
+
+export const cachedPlaceDetails = pgTable('cached_place_details', {
+  placeId: text('place_id').primaryKey(),      // Google Place ID (ChIJ...)
+  localId: text('local_id'),                   // Our static Place id, nullable
+  displayName: text('display_name').notNull().default(''),
+  formattedAddress: text('formatted_address').notNull().default(''),
+  lat: real('lat'),
+  lng: real('lng'),
+  rating: real('rating'),
+  userRatingCount: integer('user_rating_count'),
+  weekdayDescriptions: text('weekday_descriptions').array(),
+  googleMapsUri: text('google_maps_uri'),
+  websiteUri: text('website_uri'),
+  fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+}, (t) => [
+  index('cached_place_details_local_idx').on(t.localId),
+  index('cached_place_details_expires_idx').on(t.expiresAt),
+])
+
+// ─── Cached Place Reviews (from hostel Google Place) ──────────────────────────
+
+export const cachedPlaceReviews = pgTable('cached_place_reviews', {
+  reviewName: text('review_name').primaryKey(), // Google resource name (places/.../reviews/...)
+  placeId: text('place_id').notNull(),
+  authorName: text('author_name').notNull().default(''),
+  authorPhotoUri: text('author_photo_uri'),
+  rating: integer('rating').notNull().default(5),
+  textContent: text('text_content').notNull().default(''),
+  languageCode: text('language_code').notNull().default('en'),
+  publishTime: timestamp('publish_time', { withTimezone: true }),
+  relativeTime: text('relative_time'),
+  fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index('cached_place_reviews_place_idx').on(t.placeId),
+])
+
+// ─── Cached Place Photos (from Google Places API New) ─────────────────────────
+
+export const cachedPlacePhotos = pgTable('cached_place_photos', {
+  id: serial('id').primaryKey(),
+  placeId: text('place_id').notNull(),         // Google Place ID
+  photoName: text('photo_name').notNull().unique(), // e.g. places/.../photos/...
+  widthPx: integer('width_px').notNull().default(0),
+  heightPx: integer('height_px').notNull().default(0),
+  attributions: jsonb('attributions').notNull().default(sql`'[]'::jsonb`),
+  position: integer('position').notNull().default(0),
+  fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index('cached_place_photos_place_position_idx').on(t.placeId, t.position),
+])
+
+// ─── Cached Walking Distances (hostel → each PLACES attraction) ───────────────
+
+export const cachedDistance = pgTable('cached_distance', {
+  localId: text('local_id').primaryKey(), // PLACES array id (e.g. 'wat-mahathat')
+  walkingMeters: integer('walking_meters').notNull().default(0),
+  walkingSeconds: integer('walking_seconds').notNull().default(0),
+  fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
 // ─── Relations ────────────────────────────────────────────────────────────────
 
 export const roomsRelations = relations(rooms, ({ many }) => ({
@@ -392,6 +472,17 @@ export const tourBookingsRelations = relations(tourBookings, ({ one }) => ({
   tour: one(tours, { fields: [tourBookings.tourId], references: [tours.id] }),
 }))
 
+// ─── Consumed Tokens (replay protection) ─────────────────────────────────────
+// One row per used magic-link / approval JWT. JTI is the PK — duplicate insert
+// fails with a unique-constraint error, which we catch to reject replays.
+// Housekeeping cron deletes rows where expiresAt < NOW().
+
+export const consumedTokens = pgTable('consumed_tokens', {
+  jti: text('jti').primaryKey(),
+  consumedAt: timestamp('consumed_at', { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+})
+
 // ─── Type exports ─────────────────────────────────────────────────────────────
 
 export type Room = typeof rooms.$inferSelect
@@ -400,7 +491,7 @@ export type Bed = typeof beds.$inferSelect
 export type NewBed = typeof beds.$inferInsert
 export type Guest = typeof guests.$inferSelect
 export type NewGuest = typeof guests.$inferInsert
-export type Reservation = typeof reservations.$inferSelect
+export type Reservation = typeof reservations.$inferSelect  // includes ownerEmailStatus
 export type NewReservation = typeof reservations.$inferInsert
 export type ReservationBed = typeof reservationBeds.$inferSelect
 export type Blackout = typeof blackouts.$inferSelect
@@ -410,6 +501,7 @@ export type AuditLogEntry = typeof auditLog.$inferSelect
 export type CachedEvent = typeof cachedEvents.$inferSelect
 export type CachedFlight = typeof cachedFlights.$inferSelect
 export type GuestAccount = typeof guestAccounts.$inferSelect
+export type ConsumedToken = typeof consumedTokens.$inferSelect
 export type NewGuestAccount = typeof guestAccounts.$inferInsert
 export type SavedFlight = typeof savedFlights.$inferSelect
 export type NewSavedFlight = typeof savedFlights.$inferInsert
@@ -417,3 +509,7 @@ export type CuratedEvent = typeof curatedEvents.$inferSelect
 export type NewCuratedEvent = typeof curatedEvents.$inferInsert
 export type ScheduledFlight = typeof scheduledFlights.$inferSelect
 export type NewScheduledFlight = typeof scheduledFlights.$inferInsert
+export type CachedPlaceDetail = typeof cachedPlaceDetails.$inferSelect
+export type CachedPlaceReview = typeof cachedPlaceReviews.$inferSelect
+export type CachedPlacePhoto = typeof cachedPlacePhotos.$inferSelect
+export type CachedDistance = typeof cachedDistance.$inferSelect

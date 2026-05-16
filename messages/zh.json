@@ -25,14 +25,20 @@
     "socialInstagram": "UNIT 2 Instagram",
     "socialWhatsapp": "WhatsApp 联系我们",
     "socialEmail": "发邮件给我们",
-    "socialPhone": "致电我们"
+    "socialPhone": "致电我们",
+    "planAround": "行程规划"
   },
   "home": {
+    "meta": {
+      "title": "UNIT 2 — 大城联合办公空间 & 青年旅馆",
+      "description": "大城唯一联合办公青年旅馆。4床男/女宿舍，独立卫浴，自助入住，世界遗产古庙步行可达，350泰铢/晚。"
+    },
     "hero": {
       "tagline": "联合办公空间 & 青年旅馆",
       "headline": "在大城，安睡、办公、探索",
-      "subheadline": "位于古都核心的简约青年旅馆，350泰铢/晚。",
+      "subheadline": "大城唯一联合办公青旅，古庙步行可达，350泰铢/晚。",
       "checkAvailability": "查看空余床位",
+      "bookNow": "立即预订",
       "selfCheckin": "自助入住",
       "openDaily": "全天开放"
     },
@@ -46,7 +52,9 @@
       "checkOut": "退房日期",
       "nights": "{count} 晚",
       "nights_other": "{count} 晚",
-      "checkAvailability": "查看空位"
+      "checkAvailability": "查看空位",
+      "bookNow": "立即预订",
+      "checking": "正在查询空位…"
     },
     "rooms": {
       "title": "我们的客房",
@@ -107,13 +115,16 @@
     "available": "空闲",
     "booked": "已预订",
     "maintenance": "维修中",
+    "unavailable": "不可用",
+    "wrongGender": "性别不符",
     "houseRules": "旅馆规定",
     "houseRulesList": {
       "silence": "22:00 后请保持安静",
       "noSmoking": "室内禁止吸烟",
       "noPets": "不允许携带宠物",
       "shoes": "请在入口处脱鞋"
-    }
+    },
+    "selected": "已选择"
   },
   "book": {
     "title": "预订住宿",
@@ -128,7 +139,10 @@
       "checkOut": "退房日期",
       "nights": "{count} 晚",
       "nights_other": "{count} 晚",
-      "continue": "继续"
+      "continue": "继续",
+      "selectCheckout": "选择退房日期",
+      "prevMonth": "上个月",
+      "nextMonth": "下个月"
     },
     "beds": {
       "title": "选择床位",
@@ -148,18 +162,14 @@
       "female": "女",
       "idLast4": "护照/身份证后4位",
       "marketing": "我希望收到 UNIT 2 的最新资讯",
-      "continue": "继续付款"
-    },
-    "payment": {
-      "title": "付款",
-      "depositNotice": "现在支付 {percent}% 定金（{amount} 泰铢），余款在入住时结清。",
-      "total": "总价",
-      "deposit": "定金（现在支付）",
-      "balanceDue": "入住时结清",
-      "payDeposit": "支付定金 — {amount} 泰铢",
-      "secure": "由 Stripe 保障安全，您的卡号不会经过我们的服务器。",
-      "applePay": "Apple Pay 支付",
-      "googlePay": "Google Pay 支付"
+      "cashNote": "无需押金。入住时以现金支付 350 泰铢/晚。",
+      "submit": "提交预订申请",
+      "submitting": "正在提交…",
+      "continue": "提交预订申请",
+      "errors": {
+        "fullNameRequired": "请填写您的全名",
+        "emailInvalid": "请填写有效的电子邮件地址"
+      }
     },
     "summary": {
       "room": "房间",
@@ -168,13 +178,25 @@
       "nights": "{count} 晚",
       "nights_other": "{count} 晚",
       "total": "总价",
-      "deposit": "定金",
-      "title": "预订摘要"
+      "title": "预订摘要",
+      "payOnArrival": "到店付款（现金）",
+      "weeklySavings": "节省 {amount} — 周租优惠价",
+      "weeklyHintOne": "再加 1 晚即享 7 晚周租优惠价 — 最多省 {amount}",
+      "weeklyHintMore": "再加 {count} 晚即享 7 晚周租优惠价 — 最多省 {amount}"
+    },
+    "stepProgress": "第 {current} 步，共 {total} 步 — {stepName}",
+    "goBack": "返回",
+    "cta": {
+      "reserve": "立即预订 — 到店付款"
     }
   },
   "confirmation": {
     "title": "预订成功！",
+    "pendingTitle": "申请已发送！",
     "subtitle": "确认信已发送至 {email}",
+    "pendingBody": "我们已收到您的申请，将在 24 小时内确认。审核通过后您将收到邮件通知。",
+    "pendingCashNote": "无需现在付款 — 入住时以现金支付 350 泰铢/晚。",
+    "rejectionNote": "房主留言：",
     "code": "预订编号",
     "checkin": "入住",
     "checkout": "退房",
@@ -187,8 +209,20 @@
     "addToCalendar": "添加到日历",
     "whatsapp": "通过 WhatsApp 联系",
     "houseRules": "旅馆规定",
-    "cancel": "取消预订",
-    "cancelConfirm": "确认取消吗？入住前 48 小时内取消不予退款。"
+    "cancel": "取消申请",
+    "cancelConfirm": "确认要取消此预订申请吗？",
+    "total": "总计",
+    "payOnArrival": "到店付款（现金）",
+    "cancelKeep": "保留预订",
+    "cancelConfirmButton": "确认取消",
+    "cancelTitle": "取消预订",
+    "cancelTooLate": "入住前 48 小时内不允许取消。如需帮助，请通过 WhatsApp 联系我们。",
+    "status": {
+      "confirmed": "已确认",
+      "pending": "待处理",
+      "pending_owner_approval": "等待确认",
+      "cancelled": "已取消"
+    }
   },
   "tours": {
     "title": "导游旅游",
@@ -200,7 +234,16 @@
     "perPerson": "/ 人",
     "book": "预订旅游",
     "addToStay": "添加到住宿预订",
-    "bookStandalone": "单独预订旅游"
+    "bookStandalone": "单独预订旅游",
+    "highlights": "行程亮点",
+    "bookWhatsapp": "通过 WhatsApp 预订",
+    "feesIncluded": "含全部费用及装备",
+    "departs": "出发",
+    "difficulty": "难度",
+    "thbPerPerson": "泰铢 / 人",
+    "ctaTitle": "不确定选哪个行程？",
+    "ctaBody": "通过 WhatsApp 联系我们，我们将根据您的兴趣、团队规模和行程安排为您推荐最合适的骑行路线。",
+    "ctaWhatsapp": "通过 WhatsApp 咨询"
   },
   "coworking": {
     "title": "联合办公区",
@@ -211,8 +254,16 @@
       "desk": "专属办公桌",
       "coffee": "咖啡与茶",
       "quiet": "安静环境",
-      "ac": "空调"
-    }
+      "ac": "空调",
+      "smarttv": "智能电视（支持投屏）",
+      "whiteboard": "白板"
+    },
+    "ctaText": "有问题？通过WhatsApp联系我们",
+    "ctaPhone": "+66 990022486",
+    "featuredTitle": "古都中的办公桌",
+    "featuredSubtitle": "在历史的环绕中工作，走出门便是UNESCO世界遗产寺庙。",
+    "price": "69 泰铢 / 人 / 小时",
+    "capacity": "8–10 人"
   },
   "location": {
     "title": "位置与景点",
@@ -232,7 +283,15 @@
       "email": "unittwo.ayu@gmail.com",
       "instagram": "Unit2 Hostel Ayutthaya"
     },
-    "selfCheckinLink": "查看完整指南 →"
+    "selfCheckinLink": "查看完整指南 →",
+    "tagline": "古都。现代休憩。",
+    "stat1Label": "张床位",
+    "stat2Label": "泰铢 / 晚",
+    "stat3Label": "UNESCO遗址",
+    "stat3Value": "大城",
+    "stat4Label": "公里至寺庙",
+    "stat4Value": "0.8",
+    "pullQuote": "保持高效。安心休息。探索古迹遗址。"
   },
   "faq": {
     "title": "常见问题",
@@ -261,7 +320,8 @@
         "q": "不住宿也能预订旅游吗？",
         "a": "可以——旅游可单独预订。通过 WhatsApp 联系我们或在线预订。"
       }
-    }
+    },
+    "subtitle": "到达前您需要了解的一切。"
   },
   "contact": {
     "title": "联系我们",
@@ -269,7 +329,12 @@
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",
     "email": "电子邮件",
-    "facebook": "Facebook"
+    "facebook": "Facebook",
+    "addressLabel": "地址",
+    "hoursLabel": "营业时间",
+    "address": "77/5 Ho Ratthanachai, 大城 13000",
+    "hours": "每日开放 · 24小时自助入住",
+    "line": "LINE"
   },
   "footer": {
     "address": "泰国大城府 13000，Ho Ratthanachai 路 77/5 号",
@@ -292,7 +357,10 @@
     "location": "位置",
     "about": "关于我们",
     "openHours": "住客：24小时 · 前台：09:00–21:00",
-    "changeLanguage": "语言"
+    "changeLanguage": "语言",
+    "terms": "预订条款",
+    "cookies": "Cookie政策",
+    "refund": "退款政策"
   },
   "guest": {
     "login": {
@@ -306,7 +374,8 @@
     "verify": {
       "title": "正在登录…",
       "success": "登录成功",
-      "expired": "此链接已过期或无效，请重新申请。"
+      "expired": "此链接已过期或无效，请重新申请。",
+      "backToLogin": "重新申请链接"
     },
     "profile": {
       "title": "我的主页",
@@ -326,7 +395,17 @@
       "genderFemale": "女",
       "idLast4": "护照/身份证后4位",
       "marketing": "我希望收到 UNIT 2 的最新资讯",
-      "addFlight": "在活动页面追踪航班"
+      "addFlight": "在活动页面追踪航班",
+      "subscribeCalendar": "订阅日历",
+      "subscribeCalendarHint": "自动同步至 iOS、macOS 和 Google 日历",
+      "downloadAll": "下载全部 .ics 文件",
+      "subscribe": {
+        "apple": "Apple 日历",
+        "google": "Google 日历",
+        "copy": "复制链接",
+        "copied": "已复制！",
+        "googleHowTo": "粘贴到 Google 日历 → + 其他日历 → 通过网址"
+      }
     },
     "nav": {
       "signIn": "登录",
@@ -379,7 +458,26 @@
     "scheduledArrivals": "即将到达航班（未来48小时）",
     "recentArrivals": "近期到达记录",
     "saveFlightPrompt": "登录以保存您的航班并获取日历提醒。",
-    "signInToSave": "登录"
+    "signInToSave": "登录",
+    "saveFlight": {
+      "title": "追踪航班",
+      "flightNumber": "航班号（如 TG203）",
+      "arrivalDate": "到达日期",
+      "airport": "到达机场",
+      "submit": "保存航班",
+      "success": "航班已保存！请在个人主页查看日历链接。",
+      "errorInvalid": "航班号无效，请使用如 TG203 的格式。",
+      "notes": "备注（可选）"
+    },
+    "searchPlaceholder": "按名称、场地或城市搜索活动...",
+    "searchResults": "个结果",
+    "gridView": "网格视图",
+    "timelineView": "时间轴视图",
+    "bookStayForEvent": "预订此活动期间的住宿",
+    "ctaBannerTitle": "准备好体验大城了吗？",
+    "ctaBannerSubtitle": "在 UNIT 2 预订床位，其余的交给我们。",
+    "ctaBook": "预订床位 →",
+    "ctaTours": "浏览旅游项目"
   },
   "selfCheckin": {
     "title": "自助入住指南",
@@ -405,6 +503,90 @@
       "body": "Wi-Fi名称：UNIT2_Hostel。密码在钥匙箱内的欢迎卡上。退房时间为中午12:00前。请将门卡归还至密码箱并按任意键锁定。"
     },
     "needHelp": "需要帮助？",
-    "helpBody": "如有任何问题，请通过LINE或WhatsApp联系我们：+66 990022486。我们通常在15分钟内回复。"
+    "helpBody": "如有任何问题，请通过LINE或WhatsApp联系我们：+66 990022486。我们通常在15分钟内回复。",
+    "stepLabel": "步骤 {n}",
+    "stepsPill": "简单步骤",
+    "whatsappCta": "通过WhatsApp联系我们"
+  },
+  "errors": {
+    "title": "出错了",
+    "body": "发生了意外错误。请重试，如果问题持续存在，请联系我们。",
+    "retry": "重试",
+    "home": "返回首页",
+    "notFound": {
+      "body": "未找到该页面。",
+      "home": "返回首页"
+    }
+  },
+  "plan": {
+    "title": "围绕UNIT 2规划行程",
+    "subtitle": "精选大城周边景点推荐——按您的停留时间量身定制。",
+    "duration": {
+      "3hr": "3小时",
+      "6hr": "半天",
+      "1d": "1天",
+      "2d": "2天",
+      "3d": "3天"
+    },
+    "pace": {
+      "easy": "轻松节奏",
+      "moderate": "适中节奏",
+      "packed": "紧凑行程"
+    },
+    "transport": {
+      "walk": "步行",
+      "bike": "骑自行车",
+      "mixed": "步行+自行车"
+    },
+    "summary": "{stops}个景点 · 约{totalMins}分钟",
+    "fromHostel": "距UNIT 2 {mins}分钟{mode}",
+    "entry": {
+      "free": "免费入场",
+      "thb": "门票{fee}铢"
+    },
+    "openHours": "开放时间 {hours}",
+    "tip": "本地小贴士",
+    "ctaBook": "预订床位",
+    "ctaWhatsapp": "咨询自行车租赁",
+    "mapLegend": "景点地图",
+    "mapHostelNote": "所有景点均可从UNIT 2大城青年旅馆轻松抵达。",
+    "ctaHeadline": "准备好出发了吗？",
+    "ctaBody": "在UNIT 2预订床位，以此作为探索指南。我们离第一座寺庙仅几步之遥。",
+    "minutesAbbr": "合计",
+    "stopsLabel": "个景点",
+    "homePlanTitle": "您计划停留多久？",
+    "homePlanSubtitle": "选择时长，我们为您推荐最佳行程。"
+  },
+  "cookieBanner": {
+    "title": "Cookie 设置",
+    "body": "我们使用 Cookie 确保网站基本功能正常运行。分析类 Cookie 为可选项——接受以帮助我们改善您的体验。",
+    "accept": "全部接受",
+    "reject": "拒绝",
+    "learnMore": "Cookie 政策"
+  },
+  "legal": {
+    "privacyTitle": "隐私政策",
+    "termsTitle": "预订条款与条件",
+    "cookiesTitle": "Cookie 政策",
+    "refundTitle": "退款与取消政策"
+  },
+  "reviews": {
+    "title": "住客评价",
+    "subtitle": "真实入住，真实反馈。",
+    "source": "来自我们的住客",
+    "sourceGoogle": "来自 Google Maps 的评价",
+    "items": {
+      "r1": "The best hostel in Ayutthaya. Clean, peaceful, and the self check-in is seamless. Walked to three temples in the morning.",
+      "r2": "Perfect base for exploring the ruins. The beds are comfortable and the co-working space saved my remote day. Will come back.",
+      "r3": "Very clean and quiet. The lockbox system made late arrival stress-free. Staff responsive via WhatsApp.",
+      "r4": "Loved the vibe — minimal and honest. 350 baht for this quality is exceptional. Booked a bike tour from here too.",
+      "r5": "Great location and spotless dorm. Air-con was strong. Would appreciate a common kitchen but overall excellent value.",
+      "r6": "Exactly what a hostel should be. Friendly, clean, well-located. Sat in the co-working area for two days straight."
+    }
+  },
+  "gallery": {
+    "title": "看看空间",
+    "subtitle": "客房与公共区域",
+    "viewAll": "查看全部照片"
   }
 }

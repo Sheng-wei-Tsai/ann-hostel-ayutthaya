@@ -11,7 +11,7 @@ export function LoginForm() {
 
   if (state?.ok) {
     return (
-      <div className="text-center p-8 rounded-2xl bg-white border border-sand/50 shadow-card">
+      <div className="text-center p-8 rounded-2xl bg-cream border border-sand/50 shadow-card">
         <CheckCircle size={40} className="text-celadon mx-auto mb-4" />
         <h2 className="font-display text-xl text-brown mb-2">Check your email</h2>
         <p className="font-body text-sm text-charcoal/60">
@@ -24,7 +24,7 @@ export function LoginForm() {
   return (
     <form
       action={action}
-      className="p-8 rounded-2xl bg-white border border-sand/50 shadow-card space-y-4"
+      className="p-8 rounded-2xl bg-cream border border-sand/50 shadow-card space-y-4"
     >
       <div className="relative">
         <label htmlFor="email" className="sr-only">Email address</label>

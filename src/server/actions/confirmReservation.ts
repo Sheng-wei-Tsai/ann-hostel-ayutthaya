@@ -1,10 +1,11 @@
 'use server'
 
-// Called by the Stripe webhook handler after payment_intent.succeeded.
-// Idempotent on stripePaymentIntentId — safe to retry.
-// AGENT.md §Booking Confirmation Agent
+// Confirms a reservation after owner approval.
+// Idempotent on reservationCode — safe to retry.
+// FOR UPDATE on reservation row prevents concurrent double-confirm.
+// FOR UPDATE SKIP LOCKED on lockbox prevents double-assignment.
 
-import { eq, isNull } from 'drizzle-orm'
+import { eq, isNull, and } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
 import { reservations, lockboxCodes, auditLog } from '@db/schema'
 import { logger } from '@/lib/logger'
@@ -14,38 +15,34 @@ export type ConfirmReservationResult =
   | { ok: false; error: string; alreadyConfirmed?: boolean }
 
 export async function confirmReservation(
-  stripePaymentIntentId: string
+  reservationCode: string,
+  actor: string = 'system'
 ): Promise<ConfirmReservationResult> {
   const db = getDb()
 
-  // 1. Find reservation by PI id
-  const [reservation] = await db
-    .select()
-    .from(reservations)
-    .where(eq(reservations.stripePaymentIntentId, stripePaymentIntentId))
-    .limit(1)
-
-  if (!reservation) {
-    logger.error('confirm.reservation_not_found', { piId: stripePaymentIntentId })
-    return { ok: false, error: 'Reservation not found for this payment' }
-  }
-
-  // 2. Idempotency guard — already confirmed is not an error
-  if (reservation.status === 'confirmed') {
-    logger.info('confirm.already_confirmed', { code: reservation.code })
-    return { ok: true, reservationCode: reservation.code }
-  }
-
-  if (['cancelled', 'noshow'].includes(reservation.status)) {
-    logger.warn('confirm.invalid_status', { code: reservation.code, status: reservation.status })
-    return { ok: false, error: `Reservation is ${reservation.status} — cannot confirm` }
-  }
-
-  // 3. Assign a lockbox code from the pool for each bed in the reservation
-  // (Lock code assignment is best-effort; missing codes page the admin)
   try {
+    let alreadyConfirmed = false
+
     await db.transaction(async (tx) => {
-      // Mark reservation confirmed
+      // Lock the row for this transaction — prevents concurrent confirms from racing
+      const [reservation] = await tx
+        .select({ id: reservations.id, status: reservations.status })
+        .from(reservations)
+        .where(eq(reservations.code, reservationCode))
+        .for('update')
+        .limit(1)
+
+      if (!reservation) throw new Error('RESERVATION_NOT_FOUND')
+
+      if (reservation.status === 'confirmed') {
+        alreadyConfirmed = true
+        return
+      }
+
+      if (!['pending', 'pending_owner_approval'].includes(reservation.status)) {
+        throw new Error(`INVALID_STATUS:${reservation.status}`)
+      }
+
       await tx
         .update(reservations)
         .set({
@@ -56,39 +53,57 @@ export async function confirmReservation(
         })
         .where(eq(reservations.id, reservation.id))
 
-      // Assign available lockbox codes to this reservation
-      // We don't strictly need them at confirmation time — they're revealed T-24h.
-      // But we pre-assign now so we can detect shortages early.
-      const available = await tx
+      // FOR UPDATE + IS NULL guard in the UPDATE prevents double-assignment under concurrency.
+      // If another transaction claims the lockbox between our SELECT and UPDATE, the UPDATE
+      // affects 0 rows and we fall through to the EXHAUSTED alert.
+      const [available] = await tx
         .select({ id: lockboxCodes.id })
         .from(lockboxCodes)
         .where(isNull(lockboxCodes.reservationId))
-        .limit(1)  // One code per reservation (guests share if multiple beds)
+        .for('update')
+        .limit(1)
 
-      if (available[0]) {
-        await tx
+      if (available) {
+        const assigned = await tx
           .update(lockboxCodes)
           .set({ reservationId: reservation.id, assignedAt: new Date() })
-          .where(eq(lockboxCodes.id, available[0].id))
+          .where(and(eq(lockboxCodes.id, available.id), isNull(lockboxCodes.reservationId)))
+          .returning({ id: lockboxCodes.id })
+        if (!assigned[0]) {
+          logger.alert('LOCKBOX_CODES_EXHAUSTED', { reservationId: reservation.id, code: reservationCode })
+        }
       } else {
-        // No codes available — alert the admin, but don't fail the confirmation
-        logger.alert('LOCKBOX_CODES_EXHAUSTED', { reservationId: reservation.id, code: reservation.code })
+        logger.alert('LOCKBOX_CODES_EXHAUSTED', { reservationId: reservation.id, code: reservationCode })
       }
 
-      // Audit trail
       await tx.insert(auditLog).values({
-        actor: 'stripe-webhook',
+        actor,
         action: 'reservation.confirmed',
         entity: 'reservations',
         entityId: reservation.id,
-        diff: { from: reservation.status, to: 'confirmed', piId: stripePaymentIntentId },
+        diff: { from: reservation.status, to: 'confirmed' },
       })
     })
 
-    logger.info('confirm.success', { code: reservation.code })
-    return { ok: true, reservationCode: reservation.code }
+    if (alreadyConfirmed) {
+      logger.info('confirm.already_confirmed', { code: reservationCode })
+      return { ok: true, reservationCode }
+    }
+
+    logger.info('confirm.success', { code: reservationCode })
+    return { ok: true, reservationCode }
   } catch (err) {
-    logger.error('confirm.transaction_failed', { code: reservation.code, error: String(err) })
+    const message = String(err)
+    if (message === 'Error: RESERVATION_NOT_FOUND') {
+      logger.error('confirm.reservation_not_found', { code: reservationCode })
+      return { ok: false, error: 'Reservation not found' }
+    }
+    if (message.startsWith('Error: INVALID_STATUS:')) {
+      const status = message.split(':')[2] ?? 'unknown'
+      logger.warn('confirm.invalid_status', { code: reservationCode, status })
+      return { ok: false, error: `Reservation is ${status} — cannot confirm` }
+    }
+    logger.error('confirm.transaction_failed', { code: reservationCode, error: message })
     return { ok: false, error: 'Confirmation transaction failed' }
   }
 }

@@ -25,14 +25,20 @@
     "socialInstagram": "UNIT 2 on Instagram",
     "socialWhatsapp": "Contact us on WhatsApp",
     "socialEmail": "Email us",
-    "socialPhone": "Call us"
+    "socialPhone": "Call us",
+    "planAround": "Plan Around"
   },
   "home": {
+    "meta": {
+      "title": "UNIT 2 — Co-working Space & Hostel, Ayutthaya",
+      "description": "Ayutthaya's only co-working hostel. 4-bed male & female-only dorms with en-suite bathroom, self check-in, steps from UNESCO temples. 350 THB / night."
+    },
     "hero": {
       "tagline": "Co-working Space & Hostel",
       "headline": "Sleep, Work & Explore Ayutthaya",
-      "subheadline": "Clean, minimal beds in the heart of the ancient capital. 350 THB / night.",
+      "subheadline": "Ayutthaya's only co-working hostel. Steps from ancient temples. 350 THB / night.",
       "checkAvailability": "Check Availability",
+      "bookNow": "Book Now",
       "selfCheckin": "Self Check-in",
       "openDaily": "Open Daily"
     },
@@ -46,7 +52,9 @@
       "checkOut": "Check-out",
       "nights": "{count} night",
       "nights_other": "{count} nights",
-      "checkAvailability": "Check Availability"
+      "checkAvailability": "Check Availability",
+      "bookNow": "Book Now",
+      "checking": "Checking availability…"
     },
     "rooms": {
       "title": "Our Rooms",
@@ -107,13 +115,16 @@
     "available": "Available",
     "booked": "Booked",
     "maintenance": "Maintenance",
+    "unavailable": "Unavailable",
+    "wrongGender": "Wrong gender",
     "houseRules": "House Rules",
     "houseRulesList": {
       "silence": "Keep silence after 22:00",
       "noSmoking": "No smoking indoors",
       "noPets": "No pets",
       "shoes": "Please remove shoes at the entrance"
-    }
+    },
+    "selected": "Selected"
   },
   "book": {
     "title": "Book Your Stay",
@@ -128,7 +139,10 @@
       "checkOut": "Check-out Date",
       "nights": "{count} night",
       "nights_other": "{count} nights",
-      "continue": "Continue"
+      "continue": "Continue",
+      "selectCheckout": "Select check-out date",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month"
     },
     "beds": {
       "title": "Choose Your Bed",
@@ -148,18 +162,14 @@
       "female": "Female",
       "idLast4": "Passport / ID last 4 digits",
       "marketing": "I'd like to receive news about UNIT 2",
-      "continue": "Continue to Payment"
-    },
-    "payment": {
-      "title": "Payment",
-      "depositNotice": "A {percent}% deposit ({amount} THB) is charged now. Balance due at check-in.",
-      "total": "Total",
-      "deposit": "Deposit (due now)",
-      "balanceDue": "Balance due at check-in",
-      "payDeposit": "Pay Deposit — {amount} THB",
-      "secure": "Secured by Stripe. Your card data never touches our server.",
-      "applePay": "Pay with Apple Pay",
-      "googlePay": "Pay with Google Pay"
+      "cashNote": "No deposit required. Pay 350 THB / night in cash when you check in.",
+      "submit": "Send Booking Request",
+      "submitting": "Sending request…",
+      "continue": "Send Booking Request",
+      "errors": {
+        "fullNameRequired": "Please enter your full name",
+        "emailInvalid": "Please enter a valid email address"
+      }
     },
     "summary": {
       "room": "Room",
@@ -168,13 +178,25 @@
       "nights": "{count} night",
       "nights_other": "{count} nights",
       "total": "Total",
-      "deposit": "Deposit",
-      "title": "Booking Summary"
+      "title": "Booking Summary",
+      "payOnArrival": "Pay on arrival (cash)",
+      "weeklySavings": "Save {amount} — weekly rate",
+      "weeklyHintOne": "Add 1 night for the 7-night weekly rate — save up to {amount}",
+      "weeklyHintMore": "Add {count} nights for the 7-night weekly rate — save up to {amount}"
+    },
+    "stepProgress": "Step {current} of {total} — {stepName}",
+    "goBack": "Go back",
+    "cta": {
+      "reserve": "Reserve — pay on arrival"
     }
   },
   "confirmation": {
     "title": "You're booked!",
+    "pendingTitle": "Request Sent!",
     "subtitle": "Confirmation sent to {email}",
+    "pendingBody": "We've received your request and will confirm within 24 hours. You'll get an email once approved.",
+    "pendingCashNote": "No payment now — you pay 350 THB / night in cash when you check in.",
+    "rejectionNote": "Owner's note:",
     "code": "Confirmation Code",
     "checkin": "Check-in",
     "checkout": "Check-out",
@@ -187,8 +209,20 @@
     "addToCalendar": "Add to Calendar",
     "whatsapp": "Contact via WhatsApp",
     "houseRules": "House Rules",
-    "cancel": "Cancel Reservation",
-    "cancelConfirm": "Are you sure? Cancelling within 48h of check-in is non-refundable."
+    "cancel": "Cancel Request",
+    "cancelConfirm": "Are you sure you want to cancel this booking request?",
+    "total": "Total",
+    "payOnArrival": "Pay on arrival (cash)",
+    "cancelKeep": "Keep booking",
+    "cancelConfirmButton": "Yes, cancel",
+    "cancelTitle": "Cancel reservation",
+    "cancelTooLate": "Cancellations are not allowed within 48 hours of check-in. Please contact us via WhatsApp for assistance.",
+    "status": {
+      "confirmed": "Confirmed",
+      "pending": "Pending",
+      "pending_owner_approval": "Awaiting Confirmation",
+      "cancelled": "Cancelled"
+    }
   },
   "tours": {
     "title": "Guided Tours",
@@ -200,7 +234,16 @@
     "perPerson": "/ person",
     "book": "Book This Tour",
     "addToStay": "Add to my hostel booking",
-    "bookStandalone": "Book without a room"
+    "bookStandalone": "Book without a room",
+    "highlights": "Tour Highlights",
+    "bookWhatsapp": "Book via WhatsApp",
+    "feesIncluded": "Includes all fees & equipment",
+    "departs": "Departs",
+    "difficulty": "Difficulty",
+    "thbPerPerson": "THB / person",
+    "ctaTitle": "Not sure which tour to pick?",
+    "ctaBody": "Message us on WhatsApp and we'll help you find the perfect ride based on your interests, group size, and schedule.",
+    "ctaWhatsapp": "Chat with us on WhatsApp"
   },
   "coworking": {
     "title": "Co-working Space",
@@ -211,8 +254,16 @@
       "desk": "Dedicated desks",
       "coffee": "Coffee & tea",
       "quiet": "Quiet environment",
-      "ac": "Air conditioned"
-    }
+      "ac": "Air conditioned",
+      "smarttv": "Smart TV with casting",
+      "whiteboard": "Whiteboard"
+    },
+    "ctaText": "Questions? Message us on WhatsApp",
+    "ctaPhone": "+66 990022486",
+    "featuredTitle": "Your desk in the ancient capital",
+    "featuredSubtitle": "Work surrounded by history. Step outside and you're minutes from UNESCO World Heritage temples.",
+    "price": "69 THB / person / hour",
+    "capacity": "8–10 people"
   },
   "location": {
     "title": "Location & Attractions",
@@ -232,7 +283,15 @@
       "email": "unittwo.ayu@gmail.com",
       "instagram": "Unit2 Hostel Ayutthaya"
     },
-    "selfCheckinLink": "View full guide →"
+    "selfCheckinLink": "View full guide →",
+    "tagline": "Ancient city. Modern rest.",
+    "stat1Label": "beds",
+    "stat2Label": "THB / night",
+    "stat3Label": "UNESCO site",
+    "stat3Value": "Ayutthaya",
+    "stat4Label": "km to temples",
+    "stat4Value": "0.8",
+    "pullQuote": "Stay productive. Sleep well. Explore ancient ruins."
   },
   "faq": {
     "title": "Frequently Asked Questions",
@@ -261,7 +320,8 @@
         "q": "Can I book tours without a room?",
         "a": "Yes — tour bookings are available independently. Contact us via WhatsApp or book online."
       }
-    }
+    },
+    "subtitle": "Everything you need to know before you arrive."
   },
   "contact": {
     "title": "Contact Us",
@@ -269,7 +329,12 @@
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",
     "email": "Email",
-    "facebook": "Facebook"
+    "facebook": "Facebook",
+    "addressLabel": "Find us",
+    "hoursLabel": "Open",
+    "address": "77/5 Ho Ratthanachai, Ayutthaya 13000",
+    "hours": "Every day · 24-hour self check-in",
+    "line": "LINE"
   },
   "footer": {
     "tagline": "Co-working Space & Hostel in the heart of Ayutthaya.",
@@ -292,7 +357,10 @@
     "location": "Location",
     "about": "About",
     "openHours": "Guests: 24/7 · Reception: 09:00–21:00",
-    "changeLanguage": "Language"
+    "changeLanguage": "Language",
+    "terms": "Terms",
+    "cookies": "Cookies",
+    "refund": "Refund Policy"
   },
   "guest": {
     "login": {
@@ -306,7 +374,8 @@
     "verify": {
       "title": "Signing you in…",
       "success": "Signed in successfully",
-      "expired": "This link has expired or is invalid. Please request a new one."
+      "expired": "This link has expired or is invalid. Please request a new one.",
+      "backToLogin": "Request a new link"
     },
     "profile": {
       "title": "My Profile",
@@ -326,7 +395,17 @@
       "genderFemale": "Female",
       "idLast4": "Passport / ID last 4",
       "marketing": "I'd like to receive news about UNIT 2",
-      "addFlight": "Track a flight on the Events page"
+      "addFlight": "Track a flight on the Events page",
+      "subscribeCalendar": "Subscribe to calendar",
+      "subscribeCalendarHint": "Updates automatically on iOS, macOS and Google Calendar.",
+      "downloadAll": "Download all as .ics",
+      "subscribe": {
+        "apple": "Apple Calendar",
+        "google": "Google Calendar",
+        "copy": "Copy URL",
+        "copied": "Copied!",
+        "googleHowTo": "Paste into Google Calendar → + Other calendars → From URL"
+      }
     },
     "nav": {
       "signIn": "Sign In",
@@ -379,7 +458,26 @@
     "scheduledArrivals": "Scheduled Arrivals (Next 48h)",
     "recentArrivals": "Recent Arrivals",
     "saveFlightPrompt": "Sign in to save your flight and get calendar reminders.",
-    "signInToSave": "Sign In"
+    "signInToSave": "Sign In",
+    "saveFlight": {
+      "title": "Track Your Flight",
+      "flightNumber": "Flight number (e.g. TG203)",
+      "arrivalDate": "Arrival date",
+      "airport": "Arrival airport",
+      "submit": "Save flight",
+      "success": "Flight saved! Check your profile for calendar links.",
+      "errorInvalid": "Invalid flight number. Use format like TG203.",
+      "notes": "Notes (optional)"
+    },
+    "searchPlaceholder": "Search events by name, venue, or city...",
+    "searchResults": "results found",
+    "gridView": "Grid view",
+    "timelineView": "Timeline view",
+    "bookStayForEvent": "Book a stay for this event",
+    "ctaBannerTitle": "Ready to experience Ayutthaya?",
+    "ctaBannerSubtitle": "Book your bed at UNIT 2 and we'll handle the rest.",
+    "ctaBook": "Book a bed →",
+    "ctaTours": "Browse tours"
   },
   "selfCheckin": {
     "title": "Self Check-In Guide",
@@ -404,7 +502,91 @@
       "title": "Wi-Fi & Checkout",
       "body": "Wi-Fi network: UNIT2_Hostel. Password is on the welcome card inside the key box. Checkout is by 12:00 noon. Return the key card to the lockbox and press any key to lock it."
     },
+    "stepLabel": "STEP {n}",
+    "stepsPill": "simple steps",
     "needHelp": "Need Help?",
-    "helpBody": "If you have any trouble, contact us via LINE or WhatsApp at +66 990022486. We typically respond within 15 minutes."
+    "helpBody": "If you have any trouble, contact us via LINE or WhatsApp at +66 990022486. We typically respond within 15 minutes.",
+    "whatsappCta": "Message us on WhatsApp"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "body": "An unexpected error occurred. Please try again or contact us if the problem continues.",
+    "retry": "Try again",
+    "home": "Go home",
+    "notFound": {
+      "body": "Page not found.",
+      "home": "Back to Home"
+    }
+  },
+  "plan": {
+    "title": "Plan around UNIT 2",
+    "subtitle": "Hand-picked places to explore in Ayutthaya — sized to your stay.",
+    "duration": {
+      "3hr": "3 hours",
+      "6hr": "Half day",
+      "1d": "1 day",
+      "2d": "2 days",
+      "3d": "3 days"
+    },
+    "pace": {
+      "easy": "Easy pace",
+      "moderate": "Moderate",
+      "packed": "Packed"
+    },
+    "transport": {
+      "walk": "On foot",
+      "bike": "By bicycle",
+      "mixed": "Walk + bicycle"
+    },
+    "summary": "{stops} stops · about {totalMins} min",
+    "fromHostel": "{mins} min {mode} from UNIT 2",
+    "entry": {
+      "free": "Free entry",
+      "thb": "Entry {fee} THB"
+    },
+    "openHours": "Open {hours}",
+    "tip": "Insider tip",
+    "ctaBook": "Reserve a bed",
+    "ctaWhatsapp": "Ask about bike rental",
+    "mapLegend": "Map of stops",
+    "mapHostelNote": "All stops within easy reach of UNIT 2 Hostel, Ayutthaya.",
+    "ctaHeadline": "Ready to explore?",
+    "ctaBody": "Book a bed at UNIT 2 and use this as your guide. We're steps from the first temple.",
+    "minutesAbbr": "total",
+    "stopsLabel": "stops",
+    "homePlanTitle": "How long are you staying?",
+    "homePlanSubtitle": "Pick your duration and we'll show you exactly what to do."
+  },
+  "cookieBanner": {
+    "title": "Cookie Settings",
+    "body": "We use cookies for essential site functionality. Analytics cookies are optional — accept to help us improve your experience.",
+    "accept": "Accept all",
+    "reject": "Reject",
+    "learnMore": "Cookie policy"
+  },
+  "legal": {
+    "privacyTitle": "Privacy Policy",
+    "termsTitle": "Booking Terms & Conditions",
+    "cookiesTitle": "Cookie Policy",
+    "refundTitle": "Refund & Cancellation Policy"
+  },
+  "reviews": {
+    "title": "What Guests Say",
+    "subtitle": "Real stays, real feedback.",
+    "source": "From our guests",
+    "sourceGoogle": "Reviews from Google Maps",
+    "items": {
+      "r1": "The best hostel in Ayutthaya. Clean, peaceful, and the self check-in is seamless. Walked to three temples in the morning.",
+      "r2": "Perfect base for exploring the ruins. The beds are comfortable and the co-working space saved my remote day. Will come back.",
+      "r3": "Very clean and quiet. The lockbox system made late arrival stress-free. Staff responsive via WhatsApp.",
+      "r4": "Loved the vibe — minimal and honest. 350 baht for this quality is exceptional. Booked a bike tour from here too.",
+      "r5": "Great location and spotless dorm. Air-con was strong. Would appreciate a common kitchen but overall excellent value.",
+      "r6": "Exactly what a hostel should be. Friendly, clean, well-located. Sat in the co-working area for two days straight."
+    }
+  },
+  "gallery": {
+    "title": "See the Space",
+    "subtitle": "Our rooms and common areas",
+    "viewAll": "View all photos"
   }
 }

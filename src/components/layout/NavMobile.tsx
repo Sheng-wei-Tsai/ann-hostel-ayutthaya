@@ -28,9 +28,10 @@ import {
 interface NavMobileProps {
   locale: string
   guestSession?: { accountId: number; email: string } | null
+  scrolled?: boolean
 }
 
-export function NavMobile({ locale, guestSession }: NavMobileProps) {
+export function NavMobile({ locale, guestSession, scrolled = true }: NavMobileProps) {
   const t = useTranslations('nav')
   const pathname = usePathname()
 
@@ -58,7 +59,10 @@ export function NavMobile({ locale, guestSession }: NavMobileProps) {
         <button
           type="button"
           aria-label={t('openMenu')}
-          className="p-2 text-brown rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+          className={cn(
+            'p-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 transition-colors duration-fast',
+            scrolled ? 'text-brown' : 'text-cream/90 hover:text-cream'
+          )}
         >
           <Menu size={22} aria-hidden="true" />
         </button>
@@ -68,8 +72,7 @@ export function NavMobile({ locale, guestSession }: NavMobileProps) {
         <SheetHeader>
           <SheetClose asChild>
             <Link href={`/${locale}`} aria-label={t('homeLabel')} className="flex items-center gap-2.5">
-              <Logo className="w-9 h-9 rounded-sm overflow-hidden" />
-              <span className="font-display text-lg text-brown">UNIT 2</span>
+              <Logo className="w-12 h-12" />
             </Link>
           </SheetClose>
         </SheetHeader>

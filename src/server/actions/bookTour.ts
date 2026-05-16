@@ -2,9 +2,11 @@
 
 import { z } from 'zod'
 import { eq } from 'drizzle-orm'
+import { headers } from 'next/headers'
 import { getDb } from '@/lib/db'
 import { tours, tourBookings, guests, auditLog } from '@db/schema'
 import { logger } from '@/lib/logger'
+import { bookingLimiter } from '@/lib/ratelimit'
 
 const schema = z.object({
   tourSlug: z.string().min(1),
@@ -31,6 +33,16 @@ export async function bookTour(raw: unknown): Promise<BookTourResult> {
     return { ok: false, error: parsed.error.errors[0]?.message ?? 'Invalid input' }
   }
   const input = parsed.data
+
+  const headerStore = await headers()
+  const ip =
+    headerStore.get('x-vercel-forwarded-for') ??
+    headerStore.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    'unknown'
+  const { success: withinLimit } = await bookingLimiter.limit(`tour-booking:${ip}`)
+  if (!withinLimit) {
+    return { ok: false, error: 'Too many requests, try again later.' }
+  }
 
   const db = getDb()
 

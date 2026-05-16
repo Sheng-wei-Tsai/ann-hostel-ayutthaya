@@ -16,7 +16,7 @@
 | **Instagram** | Unit2 Hostel Ayutthaya |
 | **Capacity** | 8 beds — 4-Bed Male Dorm (bunk, beds A–D) + 4-Bed Female Dorm (single, beds A–D) |
 | **Price** | 350 THB / person / night |
-| **Stack** | Next.js 16 App Router · Tailwind v4 · shadcn/ui · Drizzle + Neon · Stripe · Resend · Vercel Fluid Compute |
+| **Stack** | Next.js 15.3 App Router · Tailwind v4 · shadcn/ui · Drizzle + Neon · Resend · Vercel Fluid Compute |
 | **Languages** | EN (`/en`) · TH (`/th`) · zh-CN (`/zh`) |
 | **Repo root** | `ann_hostel_in_ayutthaya/` |
 
@@ -30,9 +30,8 @@ pnpm install
 
 # 2. Environment
 cp .env.example .env.local
-# Fill: NEON_DATABASE_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
-#       STRIPE_PUBLISHABLE_KEY, RESEND_API_KEY, ADMIN_EMAIL,
-#       NEXT_PUBLIC_URL, AUTH_SECRET
+# Fill: DATABASE_URL, AUTH_SECRET, GUEST_AUTH_SECRET, ADMIN_EMAIL,
+#       RESEND_API_KEY, NEXT_PUBLIC_URL, CRON_SECRET, OWNER_WHATSAPP_NUMBER
 
 # 3. Database
 pnpm db:generate    # generate migration files from schema
@@ -241,7 +240,7 @@ Server Component
 |---|---|
 | SSE connection drops immediately | Check `NEXT_PUBLIC_URL` is set; ensure route is not cached (`no-store`) |
 | Double-booking in test | Check `UNIQUE(bed_id, night)` constraint is applied; run `pnpm db:migrate` |
-| Stripe webhook 400 | Verify `STRIPE_WEBHOOK_SECRET` matches CLI output; check raw body not parsed |
+| Owner approval link expired | Tokens are 48h; re-issue by having the owner log into admin panel and approve manually |
 | Email not sending | Check Resend API key; run `pnpm emails:dev` to preview template |
 | Translation key missing | Run `pnpm translate:check` — shows which keys are absent in which locale |
 | Neon branch stale | `pnpm db:reset` on dev branch, or create a fresh Neon branch from Vercel |
@@ -254,27 +253,42 @@ Server Component
 
 ```bash
 # Database
-NEON_DATABASE_URL=             # postgres://... (Neon connection pooling URL)
+DATABASE_URL=                  # postgres://... (Neon pooled connection string)
 
 # Auth
 AUTH_SECRET=                   # Random 32-char secret (openssl rand -hex 16)
+GUEST_AUTH_SECRET=             # Separate 32-char secret for guest sessions
 ADMIN_EMAIL=                   # unittwo.ayu@gmail.com
-
-# Stripe
-STRIPE_SECRET_KEY=             # sk_test_... or sk_live_...
-STRIPE_PUBLISHABLE_KEY=        # pk_test_... or pk_live_...
-STRIPE_WEBHOOK_SECRET=         # whsec_... from stripe listen or dashboard
-STRIPE_DEPOSIT_PERCENT=30      # Deposit percentage (default 30)
 
 # Email
 RESEND_API_KEY=                # re_...
 
 # App
 NEXT_PUBLIC_URL=               # https://unit2.co (or http://localhost:3000)
-NEXT_PUBLIC_STRIPE_PK=         # Same as STRIPE_PUBLISHABLE_KEY (exposed to client)
 
-# Optional
+# Booking approval (cash on arrival — no Stripe)
+OWNER_WHATSAPP_NUMBER=         # E.164 format, e.g. +66990022486
+CRON_SECRET=                   # 32-char bearer token for /api/cron/* routes
+
+# AI (admin chat assistant — optional)
+ANTHROPIC_API_KEY=             # sk-ant-...
+
+# Optional observability
 AXIOM_DATASET=                 # For structured logging
 AXIOM_TOKEN=                   # For structured logging
-NEXT_PUBLIC_GA_MEASUREMENT_ID= # Google Analytics
+NEXT_PUBLIC_GA_MEASUREMENT_ID= # Google Analytics (G-...)
+SENTRY_DSN=                    # Sentry error tracking
+
+# Rate limiting (optional — graceful no-op if unset)
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+
+# Event data sources (graceful degradation — app works without these)
+TICKETMASTER_API_KEY=          # 5K calls/day free
+PREDICTHQ_API_KEY=             # 1000 calls/month free
+OPENSKY_USERNAME=              # Optional — higher rate limits with account
+OPENSKY_PASSWORD=
+EVENTPOP_API_KEY=
+AVIATIONSTACK_API_KEY=         # 100 req/month free
+RAPIDAPI_KEY=                  # ONE key for all RapidAPI subscriptions (AeroDataBox, etc.)
 ```

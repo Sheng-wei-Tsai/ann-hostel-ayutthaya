@@ -12,9 +12,11 @@ export function formatDate(
   locale: string,
   options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }
 ): string {
-  return new Intl.DateTimeFormat(localeToIntl(locale), options).format(
-    new Date(`${dateStr}T00:00:00`)
-  )
+  // Use noon UTC to avoid day-shift when displaying in any timezone (including Asia/Bangkok UTC+7)
+  return new Intl.DateTimeFormat(localeToIntl(locale), {
+    timeZone: 'Asia/Bangkok',
+    ...options,
+  }).format(new Date(`${dateStr}T12:00:00Z`))
 }
 
 /** Format currency in THB with optional USD/CNY hint. */
@@ -22,10 +24,18 @@ export function formatThb(amount: number): string {
   return `${amount.toLocaleString('en')} THB`
 }
 
-/** Generate a random alphanumeric confirmation code. */
-export function generateConfirmationCode(length = 8): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // no ambiguous chars
-  return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
+/** Generate a cryptographically random alphanumeric confirmation code. */
+export function generateConfirmationCode(length = 12): string {
+  // 32-char alphabet (2^5 = 32): byte & 0x1f gives 0-31 with zero modulo bias
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  const bytes = new Uint8Array(length * 2)
+  globalThis.crypto.getRandomValues(bytes)
+  let code = ''
+  for (const byte of bytes) {
+    if (code.length >= length) break
+    code += chars[byte & 0x1f]!
+  }
+  return code
 }
 
 /** Map our locale codes to Intl locale strings. */
@@ -41,7 +51,7 @@ export function buddhistYearToGregorian(buddhistYear: number): number {
 
 /** Format a date with Thai Buddhist calendar annotation for TH locale. */
 export function formatDateWithBuddhistEra(dateStr: string): { gregorian: string; buddhist: string } {
-  const date = new Date(`${dateStr}T00:00:00`)
+  const date = new Date(`${dateStr}T12:00:00Z`)
   const gregorian = new Intl.DateTimeFormat('en-US', {
     day: 'numeric',
     month: 'short',

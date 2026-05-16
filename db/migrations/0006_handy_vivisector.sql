@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "tour_bookings_guest_tour_date_unique" ON "tour_bookings" USING btree ("guest_id","tour_id","tour_date") WHERE "tour_bookings"."status" != 'cancelled';

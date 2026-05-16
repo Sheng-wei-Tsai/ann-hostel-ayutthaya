@@ -3,13 +3,12 @@ import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { getDb } from '@/lib/db'
 import { reservations, guests, reservationBeds, beds, lockboxCodes } from '@db/schema'
-import { eq, and, isNotNull, lte } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { formatDate, formatThb } from '@/lib/utils'
+import { CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { KranokDivider } from '@/components/brand/KranokDivider'
-import { cancelReservation } from '@/server/actions/cancelReservation'
-import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from '@/components/ui/alert-dialog'
+import { CancelButton } from './CancelButton'
 import { AddToCalendarButtons } from '@/components/booking/AddToCalendarButtons'
 import { generateGoogleCalendarUrl } from '@/lib/calendar'
 
@@ -43,7 +42,6 @@ export default async function ConfirmationPage({
 
   const { reservation, guest } = row
 
-  // Beds assigned to this reservation
   const reservedBeds = await db
     .select({ label: beds.label })
     .from(reservationBeds)
@@ -52,7 +50,6 @@ export default async function ConfirmationPage({
 
   const uniqueBedLabels = [...new Set(reservedBeds.map((b) => b.label))].join(', ')
 
-  // Lockbox code — only show if check-in is within 24h
   const now = new Date()
   const checkInDate = new Date(`${reservation.checkIn}T14:00:00+07:00`)
   const hoursUntilCheckin = (checkInDate.getTime() - now.getTime()) / 3_600_000
@@ -64,14 +61,16 @@ export default async function ConfirmationPage({
     .where(eq(lockboxCodes.reservationId, reservation.id))
     .limit(1)
 
-  const statusVariant =
-    reservation.status === 'confirmed'
-      ? 'success'
-      : reservation.status === 'pending'
-        ? 'pending'
-        : 'error'
+  const isPendingApproval = reservation.status === 'pending_owner_approval'
+  const isConfirmed = reservation.status === 'confirmed'
+  const isCancelled = reservation.status === 'cancelled'
 
-  // Calendar URLs — pre-computed server-side
+  const statusVariant =
+    isConfirmed ? 'success'
+    : isPendingApproval ? 'pending'
+    : isCancelled ? 'error'
+    : 'pending'
+
   const tCal = await getTranslations({ locale, namespace: 'calendar' })
   const calCheckIn = new Date(`${reservation.checkIn}T14:00:00+07:00`)
   const calCheckOut = new Date(`${reservation.checkOut}T12:00:00+07:00`)
@@ -84,25 +83,53 @@ export default async function ConfirmationPage({
     description: `Confirmation: ${code}\nhttps://wa.me/66990022486`,
   })
 
+  const ownerWhatsapp = process.env.OWNER_WHATSAPP_NUMBER ?? '+66990022486'
+  const waNumber = ownerWhatsapp.replace(/[^0-9]/g, '')
+
   return (
-    <main className="min-h-screen bg-cream px-5 py-16">
+    <main className="min-h-[100dvh] bg-cream px-5 py-16">
       <div className="max-w-lg mx-auto space-y-8">
         {/* Header */}
         <div className="text-center">
-          <div className="text-5xl mb-4" aria-hidden="true">
-            {reservation.status === 'confirmed' ? '🎉' : reservation.status === 'pending' ? '⏳' : '❌'}
+          <div className="flex justify-center mb-4" aria-hidden="true">
+            {isConfirmed
+              ? <CheckCircle2 className="w-14 h-14 text-success" strokeWidth={1.5} />
+              : isPendingApproval
+                ? <Clock className="w-14 h-14 text-gold" strokeWidth={1.5} />
+                : <XCircle className="w-14 h-14 text-error" strokeWidth={1.5} />
+            }
           </div>
-          <h1 className="font-display text-3xl text-brown mb-2">{t('title')}</h1>
+          <h1 className="font-display text-3xl text-brown mb-2">
+            {isPendingApproval ? t('pendingTitle') : t('title')}
+          </h1>
           <p className="font-body text-charcoal/60">{t('subtitle', { email: guest.email })}</p>
           <Badge variant={statusVariant} className="mt-3">
-            {reservation.status}
+            {isPendingApproval
+              ? t('status.pending_owner_approval')
+              : t(`status.${reservation.status}` as 'status.confirmed' | 'status.pending' | 'status.cancelled')}
           </Badge>
         </div>
 
         <KranokDivider />
 
+        {/* Pending owner approval — special messaging */}
+        {isPendingApproval && (
+          <div className="bg-gold/10 border border-gold/30 rounded-2xl p-5 space-y-2 text-sm font-body">
+            <p className="text-charcoal/80 leading-relaxed">{t('pendingBody')}</p>
+            <p className="text-charcoal/60">{t('pendingCashNote')}</p>
+          </div>
+        )}
+
+        {/* Cancelled with owner rejection note */}
+        {isCancelled && reservation.ownerDecisionNote && (
+          <div className="bg-error/5 border border-error/20 rounded-2xl p-5 text-sm font-body">
+            <p className="text-error/80 font-medium mb-1">{t('rejectionNote')}</p>
+            <p className="text-charcoal/70">{reservation.ownerDecisionNote}</p>
+          </div>
+        )}
+
         {/* Reservation details */}
-        <div className="bg-white rounded-2xl border border-sand/50 shadow-card p-6 space-y-4">
+        <div className="bg-cream rounded-2xl border border-sand/50 shadow-card p-6 space-y-4">
           <div className="flex justify-between items-start">
             <span className="text-sm font-body text-charcoal/50">{t('code')}</span>
             <span className="font-mono text-lg font-bold text-brown tracking-widest">{code}</span>
@@ -121,39 +148,37 @@ export default async function ConfirmationPage({
 
           <div className="text-sm font-body">
             <p className="text-charcoal/50 mb-0.5">{t('beds')}</p>
-            <p className="font-medium text-charcoal">Beds {uniqueBedLabels}</p>
+            <p className="font-medium text-charcoal">{uniqueBedLabels}</p>
           </div>
 
           <div className="pt-3 border-t border-sand flex justify-between text-sm font-body">
-            <span className="text-charcoal/50">Total</span>
+            <span className="text-charcoal/50">{t('total')}</span>
             <span className="font-medium text-charcoal">{formatThb(reservation.totalThb)}</span>
           </div>
           <div className="flex justify-between text-sm font-body">
-            <span className="text-charcoal/50">Deposit paid</span>
-            <span className="text-success font-medium">{formatThb(reservation.depositThb)}</span>
-          </div>
-          <div className="flex justify-between text-sm font-body">
-            <span className="text-charcoal/50">Balance at check-in</span>
-            <span className="text-charcoal">{formatThb(reservation.totalThb - reservation.depositThb)}</span>
+            <span className="text-charcoal/50">{t('payOnArrival')}</span>
+            <span className="text-terracotta font-medium">{formatThb(reservation.totalThb)}</span>
           </div>
         </div>
 
-        {/* Lockbox */}
-        <div className="bg-gold/10 border border-gold/30 rounded-2xl p-5">
-          <h2 className="font-display text-lg text-brown mb-2">{t('lockbox.title')}</h2>
-          {showLockbox && lockbox ? (
-            <p className="font-mono text-2xl text-brown font-bold tracking-widest">
-              {t('lockbox.reveal', { code: lockbox.code })}
-            </p>
-          ) : (
-            <p className="text-sm font-body text-charcoal/60">{t('lockbox.available')}</p>
-          )}
-        </div>
+        {/* Lockbox — only shown on confirmed reservations */}
+        {isConfirmed && (
+          <div className="bg-gold/10 border border-gold/30 rounded-2xl p-5">
+            <h2 className="font-display text-lg text-brown mb-2">{t('lockbox.title')}</h2>
+            {showLockbox && lockbox ? (
+              <p className="font-mono text-2xl text-brown font-bold tracking-widest">
+                {t('lockbox.reveal', { code: lockbox.code })}
+              </p>
+            ) : (
+              <p className="text-sm font-body text-charcoal/60">{t('lockbox.available')}</p>
+            )}
+          </div>
+        )}
 
         {/* Actions */}
         <div className="flex flex-col gap-3">
           <a
-            href={`https://wa.me/66990022486?text=${encodeURIComponent(`Hi, my booking code is ${code}`)}`}
+            href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Hi, my booking code is ${code}`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-body font-medium"
@@ -161,15 +186,25 @@ export default async function ConfirmationPage({
             {t('whatsapp')}
           </a>
 
-          <AddToCalendarButtons
-            icsUrl={`${baseUrl}/api/calendar/booking/${code}`}
-            googleUrl={googleCalendarUrl}
-            appleLabel={tCal('addToApple')}
-            googleLabel={tCal('addToGoogle')}
-          />
+          {isConfirmed && (
+            <AddToCalendarButtons
+              icsUrl={`${baseUrl}/api/calendar/booking/${code}`}
+              googleUrl={googleCalendarUrl}
+              appleLabel={tCal('addToApple')}
+              googleLabel={tCal('addToGoogle')}
+            />
+          )}
 
-          {['confirmed', 'pending'].includes(reservation.status) && (
-            <CancelButton code={code} cancelLabel={t('cancel')} confirmLabel={t('cancelConfirm')} />
+          {['confirmed', 'pending', 'pending_owner_approval'].includes(reservation.status) && (
+            <CancelButton
+              code={code}
+              cancelLabel={t('cancel')}
+              confirmLabel={t('cancelConfirm')}
+              titleLabel={t('cancelTitle')}
+              keepLabel={t('cancelKeep')}
+              confirmButtonLabel={t('cancelConfirmButton')}
+              tooLateLabel={t('cancelTooLate')}
+            />
           )}
         </div>
       </div>
@@ -177,41 +212,3 @@ export default async function ConfirmationPage({
   )
 }
 
-function CancelButton({
-  code,
-  cancelLabel,
-  confirmLabel,
-}: {
-  code: string
-  cancelLabel: string
-  confirmLabel: string
-}) {
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="outline" size="md" className="w-full">
-          {cancelLabel}
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Cancel reservation</AlertDialogTitle>
-          <AlertDialogDescription>{confirmLabel}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Keep booking</AlertDialogCancel>
-          <form
-            action={async () => {
-              'use server'
-              await cancelReservation(code, 'guest')
-            }}
-          >
-            <AlertDialogAction type="submit" className="bg-error hover:bg-error/90 border-0">
-              Yes, cancel
-            </AlertDialogAction>
-          </form>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  )
-}

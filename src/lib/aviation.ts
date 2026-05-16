@@ -4,6 +4,7 @@
 // https://aviationstack.com/documentation
 
 import type { NewScheduledFlight } from '@db/schema'
+import { logger } from '@/lib/logger'
 
 const AVIATIONSTACK_BASE = 'http://api.aviationstack.com/v1'
 const EXPIRES_IN_MS = 48 * 60 * 60 * 1000  // 48h TTL
@@ -89,14 +90,14 @@ export async function fetchScheduledArrivals(
     })
 
     if (!res.ok) {
-      console.error(`[aviation] API error: ${res.status} ${res.statusText}`)
+      logger.error('aviation.api_error', { status: res.status, statusText: res.statusText })
       return null
     }
 
     const body = (await res.json()) as AviationStackResponse
 
     if (body.error) {
-      console.error('[aviation] API error response:', body.error)
+      logger.error('aviation.api_error_response', { error: body.error })
       return null
     }
 
@@ -113,7 +114,7 @@ export async function fetchScheduledArrivals(
 
     return parsed
   } catch (err) {
-    console.error('[aviation] Fetch failed:', err)
+    logger.error('aviation.fetch_failed', { error: String(err) })
     return null
   }
 }

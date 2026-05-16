@@ -11,9 +11,9 @@ export interface SocialItem {
 
 // Primary navigation (desktop top bar + mobile drawer)
 export const primaryNav: NavItem[] = [
+  { href: '/plan-around', labelKey: 'planAround' },
   { href: '/tours', labelKey: 'tours' },
   { href: '/events', labelKey: 'events' },
-  { href: '/coworking', labelKey: 'coworking' },
   { href: '/location', labelKey: 'location' },
   { href: '/about', labelKey: 'about' },
 ]

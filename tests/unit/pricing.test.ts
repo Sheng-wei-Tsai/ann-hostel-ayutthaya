@@ -4,6 +4,7 @@ import {
   calculateTotal,
   calculateDeposit,
   calculateCancellationPolicy,
+  weeklyRateForNights,
 } from '@/lib/pricing'
 
 describe('calculateNights', () => {
@@ -65,6 +66,34 @@ describe('calculateDeposit', () => {
 
   it('returns full amount at 100%', () => {
     expect(calculateDeposit(1000, 100)).toBe(1000)
+  })
+})
+
+describe('weeklyRateForNights', () => {
+  it('returns null for stays under 7 nights', () => {
+    expect(weeklyRateForNights(6, 350)).toBeNull()
+  })
+
+  it('returns discount info for exactly 7 nights', () => {
+    const result = weeklyRateForNights(7, 350)
+    expect(result).not.toBeNull()
+    expect(result!.ratePerNight).toBe(300)
+    expect(result!.totalThb).toBe(2100)
+    expect(result!.savingsThb).toBe(350)
+  })
+
+  it('applies discount for stays over 7 nights', () => {
+    const result = weeklyRateForNights(14, 350)
+    expect(result).not.toBeNull()
+    expect(result!.ratePerNight).toBe(300)
+    expect(result!.totalThb).toBe(4200)
+    expect(result!.savingsThb).toBe(700)
+  })
+
+  it('totalThb equals ratePerNight × nights', () => {
+    const nights = 10
+    const result = weeklyRateForNights(nights, 350)!
+    expect(result.totalThb).toBe(result.ratePerNight * nights)
   })
 })
 

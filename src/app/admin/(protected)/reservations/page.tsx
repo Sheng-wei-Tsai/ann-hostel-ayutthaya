@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getDb } from '@/lib/db'
 import { reservations, guests } from '@db/schema'
-import { eq, desc, ilike, sql } from 'drizzle-orm'
+import { eq, desc } from 'drizzle-orm'
 import { Badge } from '@/components/ui/badge'
 
 export const metadata: Metadata = { title: 'Reservations' }
@@ -21,7 +21,7 @@ export default async function AdminReservationsPage({
 }: {
   searchParams: Promise<{ q?: string; status?: string; page?: string }>
 }) {
-  const { q, status, page } = await searchParams
+  const { page } = await searchParams
   const pageNum = Math.max(1, parseInt(page ?? '1', 10))
   const limit = 20
   const offset = (pageNum - 1) * limit
@@ -54,7 +54,7 @@ export default async function AdminReservationsPage({
         <h1 className="font-display text-2xl text-brown">Reservations</h1>
       </div>
 
-      <div className="rounded-xl border border-sand overflow-hidden bg-white">
+      <div className="rounded-xl border border-sand overflow-hidden bg-cream">
         <div className="overflow-x-auto">
           <table className="w-full text-sm font-body">
             <thead className="bg-sand/30 border-b border-sand">

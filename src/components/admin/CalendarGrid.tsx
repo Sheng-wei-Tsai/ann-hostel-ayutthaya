@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { BlackoutDialog } from './BlackoutDialog'
 
 export interface CalendarReservation {
@@ -95,7 +94,7 @@ export function CalendarGrid({ reservations, blackouts, beds }: Props) {
 
   return (
     <>
-      <div className="bg-white rounded-xl border border-sand overflow-hidden">
+      <div className="bg-cream rounded-xl border border-sand overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-sand">
           <h2 className="font-display text-lg text-brown">
@@ -138,7 +137,7 @@ export function CalendarGrid({ reservations, blackouts, beds }: Props) {
             <tbody>
               {beds.map((bed) => (
                 <tr key={bed.id} className="border-t border-sand/50">
-                  <td className="sticky left-0 z-10 bg-white px-3 py-1.5 text-charcoal/70 whitespace-nowrap">
+                  <td className="sticky left-0 z-10 bg-cream px-3 py-1.5 text-charcoal/70 whitespace-nowrap">
                     {bed.roomCode === 'male-dorm' ? '♂' : '♀'} {bed.label}
                   </td>
                   {Array.from({ length: days }, (_, i) => {

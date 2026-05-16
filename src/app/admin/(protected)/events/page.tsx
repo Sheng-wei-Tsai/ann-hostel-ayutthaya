@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getDb } from '@/lib/db'
 import { curatedEvents } from '@db/schema'
-import { desc, sql } from 'drizzle-orm'
+import { desc } from 'drizzle-orm'
 import { Plus } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Curated Events' }
@@ -56,7 +56,7 @@ export default async function AdminEventsPage({
         </Link>
       </div>
 
-      <div className="rounded-xl border border-sand overflow-hidden bg-white">
+      <div className="rounded-xl border border-sand overflow-hidden bg-cream">
         <div className="overflow-x-auto">
           <table className="w-full text-sm font-body">
             <thead className="bg-sand/30 border-b border-sand">

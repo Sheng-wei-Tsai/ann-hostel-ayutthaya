@@ -12,9 +12,9 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 const locales = [
-  { code: 'en', label: 'English', short: 'EN' },
+  { code: 'en', label: 'English',  short: 'EN' },
   { code: 'th', label: 'ภาษาไทย', short: 'TH' },
-  { code: 'zh', label: '中文', short: '中' },
+  { code: 'zh', label: '中文',     short: 'ZH' },
 ] as const
 
 interface LocaleSwitcherProps {

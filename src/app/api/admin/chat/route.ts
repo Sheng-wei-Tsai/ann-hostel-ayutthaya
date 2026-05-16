@@ -1,9 +1,23 @@
 import { streamText } from 'ai'
 import { createAnthropic } from '@ai-sdk/anthropic'
+import { z } from 'zod'
 import { getAdminSession } from '@/server/auth'
 import { getDb } from '@/lib/db'
-import { reservations, guests, reservationBeds } from '@db/schema'
-import { eq, and, gte, lte, inArray, sql } from 'drizzle-orm'
+import { env } from '@/lib/env'
+import { reservations } from '@db/schema'
+import { sql } from 'drizzle-orm'
+import { chatLimiter } from '@/lib/ratelimit'
+
+const bodySchema = z.object({
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'assistant']),
+        content: z.string().max(4000),
+      })
+    )
+    .max(50),
+})
 
 const SYSTEM_PROMPT = `You are the operations assistant for UNIT 2 Co-working Space & Hostel in Ayutthaya, Thailand.
 
@@ -24,19 +38,25 @@ Your role:
 Today is ${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' })}.`
 
 export async function POST(req: Request) {
-  // Auth gate — only signed-in admins can use this endpoint
   const session = await getAdminSession()
   if (!session) {
     return new Response('Unauthorized', { status: 401 })
   }
 
-  const { messages } = await req.json()
+  const { success } = await chatLimiter.limit(`chat:${session.email}`)
+  if (!success) {
+    return new Response('Too many requests', { status: 429 })
+  }
 
-  const anthropic = createAnthropic({
-    apiKey: process.env.ANTHROPIC_API_KEY,
-  })
+  const rawBody = await req.json().catch(() => null)
+  const parsed = bodySchema.safeParse(rawBody)
+  if (!parsed.success) {
+    return new Response('Invalid request body', { status: 400 })
+  }
+  const { messages } = parsed.data
 
-  // Optionally enrich the last user message with live DB context
+  const anthropic = createAnthropic({ apiKey: env.ANTHROPIC_API_KEY })
+
   let contextNote = ''
   try {
     const db = getDb()
@@ -58,13 +78,9 @@ export async function POST(req: Request) {
     // DB unavailable — proceed without context
   }
 
-  const systemWithContext = contextNote
-    ? SYSTEM_PROMPT + contextNote
-    : SYSTEM_PROMPT
-
   const result = await streamText({
     model: anthropic('claude-haiku-4-5-20251001'),
-    system: systemWithContext,
+    system: contextNote ? SYSTEM_PROMPT + contextNote : SYSTEM_PROMPT,
     messages,
     maxTokens: 1024,
   })

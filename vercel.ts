@@ -9,16 +9,20 @@ export const config: VercelConfig = {
 
   crons: [
     {
-      // Release pending reservation holds older than 10 minutes.
-      // Runs every 5 minutes — short enough that beds are rarely blocked > 15 min.
+      // Hobby plan: once daily at 03:00 UTC (10:00 Bangkok).
+      // Upgrade to Pro for 5-minute frequency (faster bed release).
       path: '/api/cron/housekeeping',
-      schedule: '*/5 * * * *',
+      schedule: '0 3 * * *',
     },
     {
-      // Refresh Ticketmaster events (upsert) and OpenSky flight arrivals (replace).
-      // Every 6 hours — well within Ticketmaster's 5K/day free tier.
+      // Refresh events + flights once daily at 04:00 UTC.
       path: '/api/cron/events-flights',
-      schedule: '0 */6 * * *',
+      schedule: '0 4 * * *',
+    },
+    {
+      // Refresh Google Places data (hostel details, reviews, photos, distances) at 05:00 UTC.
+      path: '/api/cron/places',
+      schedule: '0 5 * * *',
     },
   ],
 

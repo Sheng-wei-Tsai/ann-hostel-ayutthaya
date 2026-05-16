@@ -6,6 +6,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { issueMagicLinkToken, verifyMagicLinkToken } from '@/server/auth'
 import { sendEmail } from '@/lib/resend'
 import { logger } from '@/lib/logger'
+import { env } from '@/lib/env'
+import { magicLinkLimiter } from '@/lib/ratelimit'
 import { createElement } from 'react'
 
 export const dynamic = 'force-dynamic'
@@ -19,9 +21,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid email' }, { status: 400 })
   }
 
+  // Key on IP to prevent email-enumeration timing attack (email-keyed limit reveals admin email)
+  const ip = request.headers.get('x-vercel-forwarded-for')
+    ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+    ?? 'unknown'
+  const { success } = await magicLinkLimiter.limit(`admin-magic-link:${ip}`)
+  if (!success) {
+    return NextResponse.json({ error: 'Too many requests, try again later.' }, { status: 429 })
+  }
+
   try {
     const token = await issueMagicLinkToken(email)
-    const magicUrl = `${process.env.NEXT_PUBLIC_URL}/api/admin/auth?token=${token}`
+    const magicUrl = `${env.NEXT_PUBLIC_URL}/api/admin/auth?token=${token}`
 
     const { AdminMagicLink } = await import('@/emails/AdminMagicLink')
     await sendEmail({
@@ -43,16 +54,16 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   const token = new URL(request.url).searchParams.get('token')
   if (!token) {
-    return NextResponse.redirect(new URL('/admin/login', process.env.NEXT_PUBLIC_URL))
+    return NextResponse.redirect(new URL('/admin/login', env.NEXT_PUBLIC_URL))
   }
 
   const valid = await verifyMagicLinkToken(token)
   if (!valid) {
     logger.warn('admin.magic_link_invalid', {})
     return NextResponse.redirect(
-      new URL('/admin/login?error=invalid_token', process.env.NEXT_PUBLIC_URL)
+      new URL('/admin/login?error=invalid_token', env.NEXT_PUBLIC_URL)
     )
   }
 
-  return NextResponse.redirect(new URL('/admin', process.env.NEXT_PUBLIC_URL))
+  return NextResponse.redirect(new URL('/admin', env.NEXT_PUBLIC_URL))
 }

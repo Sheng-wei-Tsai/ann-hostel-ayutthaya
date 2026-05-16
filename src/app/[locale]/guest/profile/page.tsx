@@ -4,13 +4,18 @@ import { getTranslations } from 'next-intl/server'
 import { getGuestSession, guestSignOut } from '@/server/guest-auth'
 import { getDb } from '@/lib/db'
 import { guestAccounts, guests, reservations, savedFlights } from '@db/schema'
-import { eq, desc } from 'drizzle-orm'
+import { eq, desc, inArray } from 'drizzle-orm'
+import { CalendarDays } from 'lucide-react'
 import { KranokDivider } from '@/components/brand/KranokDivider'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/utils'
 import { EditProfileForm } from './EditProfileForm'
 import { Link } from '@/lib/i18n'
+import { generateGoogleCalendarUrl } from '@/lib/calendar'
+import { randomBytes } from 'crypto'
+import { SaveFlightForm } from '@/components/marketing/SaveFlightForm'
+import { SubscribeCalendarBlock } from '@/components/marketing/SubscribeCalendarBlock'
 
 export async function generateMetadata({
   params,
@@ -42,6 +47,20 @@ export default async function GuestProfilePage({
 
   if (!account) redirect(`/${locale}/guest/login`)
 
+  // Ensure calendar token exists — generate lazily on first profile visit
+  if (!account.calendarToken) {
+    const token = randomBytes(32).toString('hex')
+    await db
+      .update(guestAccounts)
+      .set({ calendarToken: token })
+      .where(eq(guestAccounts.id, session.accountId))
+    account.calendarToken = token
+  }
+
+  const baseUrl = process.env.NEXT_PUBLIC_URL ?? 'https://unit2.co'
+  const webcalUrl = `webcal://${baseUrl.replace(/^https?:\/\//, '')}/api/calendar/saved-flights/${account.calendarToken}`
+  const httpsCalUrl = `${baseUrl}/api/calendar/saved-flights/${account.calendarToken}`
+
   // Past bookings (via guest rows linked to this account)
   const guestRows = await db
     .select({ id: guests.id })
@@ -53,7 +72,7 @@ export default async function GuestProfilePage({
     ? await db
         .select()
         .from(reservations)
-        .where(eq(reservations.guestId, guestIds[0]!))  // show latest linked guest's bookings
+        .where(inArray(reservations.guestId, guestIds))
         .orderBy(desc(reservations.createdAt))
         .limit(5)
     : []
@@ -66,7 +85,7 @@ export default async function GuestProfilePage({
     .orderBy(desc(savedFlights.arrivalDate))
 
   return (
-    <main className="min-h-screen bg-cream px-5 py-16">
+    <main className="min-h-[100dvh] bg-cream px-5 py-16">
       <div className="max-w-2xl mx-auto space-y-10">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -86,7 +105,7 @@ export default async function GuestProfilePage({
         {/* Edit profile */}
         <section>
           <h2 className="font-display text-xl text-brown mb-5">{t('editInfo')}</h2>
-          <div className="bg-white rounded-2xl border border-sand shadow-card p-6">
+          <div className="bg-cream rounded-2xl border border-sand shadow-card p-6">
             <EditProfileForm account={account} />
           </div>
         </section>
@@ -94,31 +113,104 @@ export default async function GuestProfilePage({
         {/* Saved flights */}
         <section>
           <h2 className="font-display text-xl text-brown mb-5">{t('savedFlights')}</h2>
+
+          {/* Track a new flight */}
+          <div className="mb-5">
+            <SaveFlightForm />
+          </div>
+
           {myFlights.length === 0 ? (
             <p className="text-sm font-body text-charcoal/50">{t('noFlights')}</p>
           ) : (
             <ul className="space-y-3">
-              {myFlights.map((flight) => (
-                <li key={flight.id} className="bg-white rounded-2xl border border-sand shadow-card p-4 flex items-center justify-between gap-4">
-                  <div>
-                    <p className="font-mono font-bold text-brown">{flight.flightNumber}</p>
-                    <p className="text-xs font-body text-charcoal/50">
-                      {flight.arrivalAirport} · {formatDate(flight.arrivalDate, locale)}
-                    </p>
-                    {flight.notes && (
-                      <p className="text-xs font-body text-charcoal/40 mt-0.5">{flight.notes}</p>
-                    )}
-                  </div>
-                  <Badge variant="celadon">{flight.arrivalAirport}</Badge>
-                </li>
-              ))}
+              {myFlights.map((flight) => {
+                const arrivalDate = flight.scheduledArrival
+                  ? new Date(flight.scheduledArrival)
+                  : null
+
+                const icsUrl = arrivalDate
+                  ? `/api/calendar/flight?flight=${encodeURIComponent(flight.flightNumber)}&airport=${flight.arrivalAirport}&arrival=${encodeURIComponent(arrivalDate.toISOString())}&from=${encodeURIComponent(flight.departureCity ?? '')}`
+                  : null
+
+                const googleUrl = arrivalDate
+                  ? generateGoogleCalendarUrl({
+                      title: `Flight ${flight.flightNumber} arrives ${flight.arrivalAirport}`,
+                      start: arrivalDate,
+                      end: new Date(arrivalDate.getTime() + 60 * 60 * 1000),
+                      location: flight.arrivalAirport === 'BKK'
+                        ? 'Suvarnabhumi Airport, Bangkok, Thailand'
+                        : 'Don Mueang Airport, Bangkok, Thailand',
+                      description: `Flight: ${flight.flightNumber}${flight.departureCity ? `\\nFrom: ${flight.departureCity}` : ''}`,
+                    })
+                  : null
+
+                return (
+                  <li key={flight.id} className="bg-cream rounded-2xl border border-sand shadow-card p-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1 min-w-0">
+                        <p className="font-mono font-bold text-brown">{flight.flightNumber}</p>
+                        {flight.airlineName && (
+                          <p className="text-xs font-body text-charcoal/60 truncate">{flight.airlineName}</p>
+                        )}
+                        <p className="text-xs font-body text-charcoal/50 mt-0.5">
+                          {flight.arrivalAirport} · {formatDate(flight.arrivalDate, locale)}
+                          {flight.departureCity && ` · from ${flight.departureCity}`}
+                        </p>
+                        {flight.notes && (
+                          <p className="text-xs font-body text-charcoal/40 mt-0.5">{flight.notes}</p>
+                        )}
+                      </div>
+                      <div className="shrink-0 flex flex-col items-end gap-2">
+                        <Badge variant="celadon">{flight.arrivalAirport}</Badge>
+                        {(icsUrl || googleUrl) && (
+                          <div className="flex gap-1.5">
+                            {icsUrl && (
+                              <a
+                                href={icsUrl}
+                                download={`flight-${flight.flightNumber}.ics`}
+                                aria-label={t('subscribe.apple')}
+                                className="inline-flex items-center gap-1 text-[10px] font-body text-charcoal/50 hover:text-brown px-1.5 py-0.5 rounded border border-sand hover:border-brown/30 transition-colors"
+                              >
+                                <CalendarDays className="w-2.5 h-2.5" aria-hidden="true" />
+                                Apple
+                              </a>
+                            )}
+                            {googleUrl && (
+                              <a
+                                href={googleUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={t('subscribe.google')}
+                                className="inline-flex items-center gap-1 text-[10px] font-body text-charcoal/50 hover:text-brown px-1.5 py-0.5 rounded border border-sand hover:border-brown/30 transition-colors"
+                              >
+                                <CalendarDays className="w-2.5 h-2.5" aria-hidden="true" />
+                                Google
+                              </a>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
             </ul>
           )}
-          <p className="text-xs font-body text-charcoal/40 mt-3">
-            <Link href="/events" className="hover:underline text-brown">
-              {t('addFlight')} →
-            </Link>
-          </p>
+          {myFlights.length > 0 && (
+            <>
+              <SubscribeCalendarBlock webcalUrl={webcalUrl} httpsUrl={httpsCalUrl} />
+              <p className="text-xs font-body text-charcoal/40 mt-3">
+                {t('subscribeCalendarHint')}{' '}
+                <a
+                  href={httpsCalUrl}
+                  className="text-brown hover:underline"
+                  download="my-flights.ics"
+                >
+                  {t('downloadAll')}
+                </a>
+              </p>
+            </>
+          )}
         </section>
 
         {/* Past bookings */}
@@ -129,7 +221,7 @@ export default async function GuestProfilePage({
           ) : (
             <ul className="space-y-3">
               {pastBookings.map((res) => (
-                <li key={res.id} className="bg-white rounded-2xl border border-sand shadow-card p-4">
+                <li key={res.id} className="bg-cream rounded-2xl border border-sand shadow-card p-4">
                   <div className="flex items-center justify-between gap-4">
                     <div>
                       <p className="font-mono font-bold text-brown tracking-widest">{res.code}</p>

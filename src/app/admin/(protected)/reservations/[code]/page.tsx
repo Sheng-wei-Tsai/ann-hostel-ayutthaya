@@ -8,9 +8,8 @@ import {
   reservationBeds,
   beds,
   rooms,
-  lockboxCodes,
 } from '@db/schema'
-import { eq, and } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { Badge } from '@/components/ui/badge'
 import { ReservationActions } from './ReservationActions'
 
@@ -61,6 +60,7 @@ export default async function AdminReservationDetailPage({
 
   const STATUS_BADGE: Record<string, React.ComponentProps<typeof Badge>['variant']> = {
     pending: 'pending',
+    pending_owner_approval: 'pending',
     confirmed: 'success',
     cancelled: 'error',
     noshow: 'error',
@@ -106,10 +106,12 @@ export default async function AdminReservationDetailPage({
         <Row label="Check-in" value={res.checkIn} />
         <Row label="Check-out" value={res.checkOut} />
         <Row label="Beds" value={uniqueBeds.map((b) => `${b.roomCode} ${b.label}`).join(', ')} />
-        <Row label="Total" value={`฿${res.totalThb.toLocaleString()}`} />
-        <Row label="Deposit" value={`฿${res.depositThb.toLocaleString()}`} />
-        {res.stripePaymentIntentId && (
-          <Row label="Stripe PI" value={res.stripePaymentIntentId} mono />
+        <Row label="Total" value={`฿${res.totalThb.toLocaleString()} (cash on arrival)`} />
+        {res.ownerDecisionAt && (
+          <Row label="Decision at" value={new Date(res.ownerDecisionAt).toLocaleString('en-GB', { timeZone: 'Asia/Bangkok' })} />
+        )}
+        {res.ownerDecisionNote && (
+          <Row label="Rejection note" value={res.ownerDecisionNote} />
         )}
       </Section>
 
@@ -130,7 +132,7 @@ export default async function AdminReservationDetailPage({
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-sand bg-white overflow-hidden">
+    <div className="rounded-xl border border-sand bg-cream overflow-hidden">
       <div className="px-5 py-3 bg-sand/20 border-b border-sand">
         <h2 className="font-display text-sm text-brown">{title}</h2>
       </div>

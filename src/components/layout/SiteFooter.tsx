@@ -45,8 +45,10 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
   return (
     <footer
       role="contentinfo"
-      className="bg-brown text-cream/80 border-t-2 border-gold/15 mt-20"
+      className="bg-brown text-cream/80 mt-20"
     >
+      {/* Warm golden gradient rule — bridges cream page into brown footer */}
+      <div className="h-px bg-linear-to-r from-transparent via-gold/45 to-transparent" />
       <div className="max-w-content mx-auto px-5 pt-14 pb-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
 
@@ -57,8 +59,7 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
               aria-label={tn('homeLabel')}
               className="flex items-center gap-2.5 mb-3 w-fit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 rounded-lg"
             >
-              <Logo className="w-10 h-10 rounded-sm overflow-hidden" variant="light" />
-              <span className="font-display text-xl text-cream">UNIT 2</span>
+              <Logo className="w-16 h-16" variant="light" />
             </Link>
             <p className="text-sm leading-relaxed text-cream/60 mb-5 max-w-[22ch]">
               {tf('tagline')}
@@ -136,12 +137,24 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
         {/* Bottom bar */}
         <div className="border-t border-cream/10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-cream/30">
           <p>{tf('copyright', { year })}</p>
-          <div className="flex gap-4 items-center">
+          <div className="flex flex-wrap gap-4 items-center justify-center">
             <Link href={`/${locale}/faq`} className="hover:text-cream/60 transition-colors">
               {tf('faq')}
             </Link>
             <Link href={`/${locale}/contact`} className="hover:text-cream/60 transition-colors">
               {tf('contact')}
+            </Link>
+            <Link href={`/${locale}/privacy`} className="hover:text-cream/60 transition-colors">
+              {tf('privacy')}
+            </Link>
+            <Link href={`/${locale}/terms`} className="hover:text-cream/60 transition-colors">
+              {tf('terms')}
+            </Link>
+            <Link href={`/${locale}/cookies`} className="hover:text-cream/60 transition-colors">
+              {tf('cookies')}
+            </Link>
+            <Link href={`/${locale}/refund`} className="hover:text-cream/60 transition-colors">
+              {tf('refund')}
             </Link>
           </div>
         </div>

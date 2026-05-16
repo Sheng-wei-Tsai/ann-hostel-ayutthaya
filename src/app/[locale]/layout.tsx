@@ -2,25 +2,35 @@ import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
-import { DM_Serif_Display, Inter, JetBrains_Mono, Bai_Jamjuree, IBM_Plex_Sans_Thai_Looped, Noto_Serif_SC, Noto_Sans_SC } from 'next/font/google'
+import { headers } from 'next/headers'
+import { Playfair_Display, DM_Sans, JetBrains_Mono, Bai_Jamjuree, IBM_Plex_Sans_Thai_Looped, Noto_Serif_SC, Noto_Sans_SC, Noto_Serif_TC, Noto_Sans_TC } from 'next/font/google'
 import { routing, isValidLocale } from '@/lib/i18n'
 import { SiteNav } from '@/components/layout/SiteNav'
 import { SiteFooter } from '@/components/layout/SiteFooter'
+import { SkipToContent } from '@/components/layout/SkipToContent'
+import { CookieConsentBanner } from '@/components/legal/CookieConsentBanner'
+import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { getGuestSession } from '@/server/guest-auth'
+import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister'
+import { env } from '@/lib/env'
 import '@/styles/globals.css'
 
 // ─── Font definitions ─────────────────────────────────────────────────────────
 
-const dmSerifDisplay = DM_Serif_Display({
-  weight: '400',
+// Playfair Display Black — closest freely-available match to UNIT2 Stencil (logo)
+const playfairDisplay = Playfair_Display({
+  weight: ['400', '700', '900'],
   subsets: ['latin'],
-  variable: '--font-dm-serif',
+  variable: '--font-playfair',
   display: 'swap',
+  style: ['normal', 'italic'],
 })
 
-const inter = Inter({
+// DM Sans — clean geometric sans matching Ayutthaya Sans's Light/Medium character
+const dmSans = DM_Sans({
+  weight: ['300', '400', '500', '600'],
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-dm-sans',
   display: 'swap',
 })
 
@@ -59,12 +69,27 @@ const notoSansSC = Noto_Sans_SC({
   preload: false,
 })
 
+const notoSerifTC = Noto_Serif_TC({
+  weight: ['400', '600'],
+  variable: '--font-noto-serif-tc',
+  display: 'swap',
+  preload: false,
+})
+
+const notoSansTC = Noto_Sans_TC({
+  weight: ['400', '600'],
+  variable: '--font-noto-sans-tc',
+  display: 'swap',
+  preload: false,
+})
+
 // ─── Locale → html lang attribute ────────────────────────────────────────────
 
 const localeLangMap: Record<string, string> = {
   en: 'en',
   th: 'th',
   zh: 'zh-Hans',
+  'zh-TW': 'zh-Hant',
 }
 
 // ─── Metadata ─────────────────────────────────────────────────────────────────
@@ -112,32 +137,39 @@ export default async function LocaleLayout({
 
   if (!isValidLocale(locale)) notFound()
 
-  const messages = await getMessages()
-  const guestSession = await getGuestSession().catch(() => null)
+  const [messages, guestSession, headerStore] = await Promise.all([
+    getMessages(),
+    getGuestSession().catch(() => null),
+    headers(),
+  ])
+
+  const nonce = headerStore.get('x-nonce') ?? ''
 
   const fontVariables = [
-    dmSerifDisplay.variable,
-    inter.variable,
+    playfairDisplay.variable,
+    dmSans.variable,
     jetbrainsMono.variable,
     baiJamjuree.variable,
     ibmPlexSansThai.variable,
     notoSerifSC.variable,
     notoSansSC.variable,
+    notoSerifTC.variable,
+    notoSansTC.variable,
   ].join(' ')
 
+  const gaMeasurementId = env.NEXT_PUBLIC_GA_MEASUREMENT_ID
+
   return (
-    <html lang={localeLangMap[locale] ?? locale} className={fontVariables}>
+    <html lang={localeLangMap[locale] ?? locale} className={fontVariables} nonce={nonce}>
       <body>
         <NextIntlClientProvider messages={messages}>
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-cream focus:px-4 focus:py-2 focus:text-sm focus:font-body focus:text-brown focus:shadow-card focus:ring-2 focus:ring-gold/60 focus:outline-none"
-          >
-            Skip to main content
-          </a>
+          <SkipToContent locale={locale} />
           <SiteNav locale={locale} guestSession={guestSession} />
           <div id="main-content" className="pt-16 lg:pt-20">{children}</div>
           <SiteFooter locale={locale} />
+          <CookieConsentBanner locale={locale} />
+          {gaMeasurementId && <GoogleAnalytics measurementId={gaMeasurementId} nonce={nonce} />}
+          <ServiceWorkerRegister />
         </NextIntlClientProvider>
       </body>
     </html>

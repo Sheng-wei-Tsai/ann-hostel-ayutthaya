@@ -1,11 +1,12 @@
 'use server'
 
 import { z } from 'zod'
-import { eq, and } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
 import { savedFlights } from '@db/schema'
 import { requireGuestSession } from '@/server/guest-auth'
 import { logger } from '@/lib/logger'
+import { lookupFlightAerodatabox } from '@/lib/aerodatabox'
+import { lookupFlight } from '@/lib/aviation'
 
 const schema = z.object({
   flightNumber: z.string().min(2).max(10).transform((s) => s.toUpperCase()),
@@ -34,6 +35,12 @@ export async function saveGuestFlight(
 
   const { flightNumber, arrivalAirport, arrivalDate, notes } = parsed.data
 
+  // Enrich with flight metadata — try AeroDataBox first, then AviationStack
+  const details =
+    (await lookupFlightAerodatabox(flightNumber, arrivalDate)) ??
+    (await lookupFlight(flightNumber, arrivalDate)) ??
+    null
+
   try {
     const db = getDb()
     await db
@@ -44,6 +51,9 @@ export async function saveGuestFlight(
         arrivalAirport,
         arrivalDate,
         notes: notes ?? null,
+        airlineName: details?.airlineName ?? null,
+        departureCity: details?.departureCity ?? null,
+        scheduledArrival: details?.scheduledArrival ?? null,
       })
       .onConflictDoNothing()
 

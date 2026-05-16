@@ -135,7 +135,7 @@ export async function createTestDb(): Promise<TestDb> {
       id SERIAL PRIMARY KEY,
       account_id INTEGER REFERENCES guest_accounts(id),
       full_name TEXT NOT NULL,
-      email TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
       phone TEXT,
       country TEXT,
       gender TEXT NOT NULL,
@@ -166,10 +166,11 @@ export async function createTestDb(): Promise<TestDb> {
       status TEXT NOT NULL DEFAULT 'pending',
       check_in DATE NOT NULL,
       check_out DATE NOT NULL,
+      nightly_rate_thb INTEGER NOT NULL DEFAULT 350,
       total_thb INTEGER NOT NULL,
-      deposit_thb INTEGER NOT NULL,
-      stripe_payment_intent_id TEXT UNIQUE,
+      deposit_thb INTEGER NOT NULL DEFAULT 0,
       email_status TEXT NOT NULL DEFAULT 'pending',
+      owner_email_status TEXT NOT NULL DEFAULT 'pending',
       locale TEXT NOT NULL DEFAULT 'en',
       notes TEXT,
       pending_expires_at TIMESTAMPTZ,
@@ -177,6 +178,8 @@ export async function createTestDb(): Promise<TestDb> {
       cancelled_at TIMESTAMPTZ,
       checked_in_at TIMESTAMPTZ,
       checked_out_at TIMESTAMPTZ,
+      owner_decision_at TIMESTAMPTZ,
+      owner_decision_note TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
@@ -247,6 +250,14 @@ export async function createTestDb(): Promise<TestDb> {
     )
   `)
 
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS consumed_tokens (
+      jti TEXT PRIMARY KEY,
+      consumed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      expires_at TIMESTAMPTZ NOT NULL
+    )
+  `)
+
   // Seed the two rooms and 8 beds
   await db.execute(sql`
     INSERT INTO rooms (code, gender, bed_count, price_thb) VALUES
@@ -305,7 +316,7 @@ export async function seedReservation(
   const [reservation] = await db
     .insert(schema.reservations)
     .values({
-      code: `TEST-${Date.now()}`,
+      code: `TEST-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
       guestId,
       checkIn,
       checkOut,

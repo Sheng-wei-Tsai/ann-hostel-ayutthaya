@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react'
 import type { ScheduledFlight } from '@db/schema'
 import { generateGoogleCalendarUrl } from '@/lib/calendar'
 
@@ -32,7 +33,6 @@ export function ScheduledFlightCard({ flight }: ScheduledFlightCardProps) {
   const statusStyle = flight.status ? (STATUS_STYLE[flight.status] ?? STATUS_STYLE['scheduled']) : ''
 
   const arrivalDate = new Date(flight.scheduledArrival)
-  const dateStr = arrivalDate.toISOString().slice(0, 10)
 
   const googleUrl = generateGoogleCalendarUrl({
     title: `Flight ${flight.flightNumber} arrives ${flight.airportCode}`,
@@ -44,7 +44,7 @@ export function ScheduledFlightCard({ flight }: ScheduledFlightCardProps) {
       : `Flight ${flight.flightNumber}`,
   })
 
-  const icsUrl = `/api/calendar/flight?flight=${encodeURIComponent(flight.flightNumber)}&airport=${flight.airportCode}&arrival=${encodeURIComponent(flight.scheduledArrival.toISOString())}&from=${encodeURIComponent(flight.departureCity ?? '')}`
+  const icsUrl = `/api/calendar/flight?flight=${encodeURIComponent(flight.flightNumber)}&airport=${flight.airportCode}&arrival=${encodeURIComponent(new Date(flight.scheduledArrival).toISOString())}&from=${encodeURIComponent(flight.departureCity ?? '')}`
 
   return (
     <div className="flex items-center gap-4 py-4 border-b border-sand/60 last:border-0">
@@ -94,19 +94,21 @@ export function ScheduledFlightCard({ flight }: ScheduledFlightCardProps) {
         <a
           href={icsUrl}
           download={`flight-${flight.flightNumber}.ics`}
-          title="Add to Apple Calendar"
-          className="text-[10px] font-body text-charcoal/50 hover:text-brown transition-colors px-1.5 py-0.5 rounded border border-sand hover:border-brown/30"
+          aria-label={`Add flight ${flight.flightNumber} to Apple Calendar`}
+          className="inline-flex items-center gap-1 text-[10px] font-body text-charcoal/50 hover:text-brown transition-colors px-1.5 py-0.5 rounded border border-sand/80 hover:border-brown/30 hover:bg-sand/30"
         >
-          🍎 Apple
+          <CalendarDays size={9} aria-hidden="true" />
+          Apple
         </a>
         <a
           href={googleUrl}
           target="_blank"
           rel="noopener noreferrer"
-          title="Add to Google Calendar"
-          className="text-[10px] font-body text-charcoal/50 hover:text-brown transition-colors px-1.5 py-0.5 rounded border border-sand hover:border-brown/30"
+          aria-label={`Add flight ${flight.flightNumber} to Google Calendar`}
+          className="inline-flex items-center gap-1 text-[10px] font-body text-charcoal/50 hover:text-brown transition-colors px-1.5 py-0.5 rounded border border-sand/80 hover:border-brown/30 hover:bg-sand/30"
         >
-          📅 Google
+          <CalendarDays size={9} aria-hidden="true" />
+          Google
         </a>
       </div>
     </div>
