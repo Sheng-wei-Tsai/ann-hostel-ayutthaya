@@ -378,6 +378,87 @@ body {
   transform-origin: left;
 }
 
+/* ─── Mobile editorial menu ──────────────────────────────────────────────── */
+/* Animated hamburger → X — asymmetric bars morph into a balanced cross.   */
+.hamburger-trigger {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 7px 8px;
+}
+.hamburger-trigger .bar {
+  display: block;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: 1px;
+  transition:
+    width 320ms var(--ease-standard),
+    transform 360ms var(--ease-spring),
+    opacity 200ms var(--ease-standard);
+  transform-origin: center;
+}
+.hamburger-trigger .bar-1 { width: 18px; }
+.hamburger-trigger .bar-2 { width: 22px; }
+.hamburger-trigger .bar-3 { width: 14px; }
+.hamburger-trigger[data-open="true"] .bar-1 {
+  width: 22px;
+  transform: translateY(7px) rotate(45deg);
+}
+.hamburger-trigger[data-open="true"] .bar-2 {
+  opacity: 0;
+  transform: scaleX(0);
+}
+.hamburger-trigger[data-open="true"] .bar-3 {
+  width: 22px;
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Full-screen editorial menu — open/close container animation */
+@keyframes menuFold {
+  0%   { opacity: 0; transform: translateY(-12px) scale(1.015); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.menu-shell[data-state="open"] {
+  animation: menuFold 420ms var(--ease-standard);
+  transform-origin: top right;
+}
+.menu-shell[data-state="closed"] {
+  animation: menuFold 240ms var(--ease-standard) reverse;
+  transform-origin: top right;
+}
+
+/* Staggered fade-up for menu items */
+@keyframes menuItemRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.menu-rise {
+  opacity: 0;
+  animation: menuItemRise 620ms var(--ease-standard) forwards;
+}
+
+/* Soft gold flourish on active menu link */
+.menu-item-active::after {
+  content: '';
+  display: inline-block;
+  margin-left: 0.65rem;
+  width: 22px;
+  height: 1px;
+  background: linear-gradient(to right, var(--color-gold), transparent);
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-rise { opacity: 1; animation: none; }
+  .menu-shell[data-state="open"],
+  .menu-shell[data-state="closed"] { animation: none; }
+  .hamburger-trigger .bar { transition: none; }
+}
+
 /* ─── Grain texture overlay ──────────────────────────────────────────────── */
 /* Subtle film-grain adds tactile depth without affecting readability */
 body::after {

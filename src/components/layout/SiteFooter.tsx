@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
-import { MapPin, Phone, Mail, Clock } from 'lucide-react'
+import { MapPin, Phone, Mail, Clock, MessageCircle, MessageSquare } from 'lucide-react'
 import { Logo } from '@/components/brand/Logo'
 import { SocialLinks } from '@/components/layout/SocialLinks'
 import { stayNav, visitNav } from '@/lib/nav'
@@ -110,7 +110,10 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
             <address className="not-italic text-sm space-y-3 text-cream/60">
               <p className="flex gap-2">
                 <MapPin size={15} className="text-gold shrink-0 mt-0.5" aria-hidden="true" />
-                <span>77/5 Ho Ratthanachai<br />Ayutthaya 13000, Thailand</span>
+                <span>
+                  <span className="block text-cream/80 font-medium">{tf('soi')}</span>
+                  <span className="block text-cream/55">{tf('address')}</span>
+                </span>
               </p>
               <a
                 href="tel:+66990022486"
@@ -118,6 +121,24 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
               >
                 <Phone size={15} className="text-gold group-hover:text-gold shrink-0" aria-hidden="true" />
                 +66 990 022 486
+              </a>
+              <a
+                href="https://wa.me/66990022486"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-gold transition-colors group"
+              >
+                <MessageCircle size={15} className="text-gold shrink-0" aria-hidden="true" />
+                WhatsApp
+              </a>
+              <a
+                href="https://line.me/R/ti/p/@536nhgtd"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-gold transition-colors group"
+              >
+                <MessageSquare size={15} className="text-gold shrink-0" aria-hidden="true" />
+                LINE · @536nhgtd
               </a>
               <a
                 href="mailto:unittwo.ayu@gmail.com"

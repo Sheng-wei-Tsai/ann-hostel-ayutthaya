@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { useTranslations } from 'next-intl'
-import { MessageCircle, MessageSquare, Instagram, Mail, Facebook, MapPin, Clock, ArrowUpRight } from 'lucide-react'
+import { MessageCircle, MessageSquare, Instagram, Mail, Facebook, MapPin, Clock, ArrowUpRight, Anchor, Landmark, Trees } from 'lucide-react'
 import { RevealOnScroll } from '@/components/ui/reveal-on-scroll'
 
 export async function generateMetadata({
@@ -80,34 +80,34 @@ function ContactContent() {
       </div>
 
       {/* Header */}
-      <div className="relative max-w-content mx-auto px-5 pt-28 pb-20">
+      <div className="relative max-w-content mx-auto px-5 pt-24 pb-12 sm:pt-28 sm:pb-20">
         <RevealOnScroll>
-          <p className="eyebrow text-gold/50 mb-5">UNIT 2 · AYUTTHAYA</p>
-          <h1 className="font-display text-5xl md:text-7xl text-cream leading-tight mb-4 text-balance">
+          <p className="eyebrow text-gold/50 mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
+          <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-tight mb-4 text-balance">
             {t('title')}
           </h1>
-          <p className="font-body text-cream/45 text-lg max-w-md">
+          <p className="font-body text-cream/45 text-base sm:text-lg max-w-md">
             {t('subtitle')}
           </p>
         </RevealOnScroll>
       </div>
 
       {/* Channel cards */}
-      <div className="relative max-w-content mx-auto px-5 pb-16">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="relative max-w-content mx-auto px-5 pb-12 sm:pb-16">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {channels.map(({ key, Icon, href, label, value, note, external, accent }, i) => (
             <RevealOnScroll key={key} delay={i * 80}>
               <a
                 href={href}
                 target={external ? '_blank' : undefined}
                 rel={external ? 'noopener noreferrer' : undefined}
-                className="group relative block rounded-2xl border border-cream/[0.08] bg-cream/[0.04] p-7 hover:bg-cream/[0.08] hover:border-gold/30 transition-all duration-base overflow-hidden"
+                className="group relative block rounded-2xl border border-cream/[0.08] bg-cream/[0.04] p-5 sm:p-7 hover:bg-cream/[0.08] hover:border-gold/30 transition-all duration-base overflow-hidden active:scale-[0.99]"
               >
                 {/* Background glow on hover */}
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-slow pointer-events-none" style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 100%, rgba(200,155,74,0.06) 0%, transparent 70%)' }} />
 
                 <div className="relative">
-                  <div className="flex items-start justify-between mb-8">
+                  <div className="flex items-start justify-between mb-6 sm:mb-8">
                     <Icon size={24} className={`text-cream/30 transition-colors duration-fast ${accent}`} strokeWidth={1.5} />
                     <ArrowUpRight size={14} className="text-cream/20 group-hover:text-gold/50 transition-colors duration-fast" />
                   </div>
@@ -129,30 +129,102 @@ function ContactContent() {
         </div>
       </div>
 
-      {/* Address strip */}
-      <RevealOnScroll>
-        <div className="border-t border-cream/[0.07] mx-5">
-          <div className="max-w-content mx-auto py-10 flex flex-col sm:flex-row items-start sm:items-center gap-8">
-            <div className="flex items-start gap-3 text-cream/50">
-              <MapPin size={15} className="text-gold/50 shrink-0 mt-0.5" />
-              <div>
-                <p className="eyebrow text-cream/30 mb-1">{t('addressLabel')}</p>
-                <p className="text-sm font-body">{t('address')}</p>
+      {/* Find us — feature card + nearby landmarks */}
+      <div className="relative max-w-content mx-auto px-5 pb-20 sm:pb-28">
+        <RevealOnScroll>
+          <div className="grid lg:grid-cols-[1.15fr_1fr] gap-4 sm:gap-5">
+            {/* Address feature card */}
+            <a
+              href={MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative block overflow-hidden rounded-2xl border border-cream/[0.08] bg-gradient-to-br from-cream/[0.06] via-cream/[0.03] to-transparent p-6 sm:p-8 hover:border-gold/30 transition-all duration-base active:scale-[0.995]"
+            >
+              {/* Decorative compass mark */}
+              <svg
+                viewBox="0 0 200 200"
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 text-gold/[0.06] group-hover:text-gold/[0.10] transition-colors duration-slow"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="0.6"
+              >
+                <circle cx="100" cy="100" r="92" />
+                <circle cx="100" cy="100" r="70" />
+                <circle cx="100" cy="100" r="48" />
+                <path d="M100 8 L100 192 M8 100 L192 100 M30 30 L170 170 M170 30 L30 170" strokeDasharray="2 4" />
+                <path d="M100 20 L106 100 L100 110 L94 100 Z" fill="currentColor" stroke="none" opacity="0.6" />
+              </svg>
+
+              <div className="relative">
+                <div className="flex items-start justify-between mb-6 sm:mb-8">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-gold/30 bg-cream/[0.04] text-gold/70 group-hover:text-gold group-hover:border-gold/60 transition-colors duration-base">
+                    <MapPin size={20} strokeWidth={1.5} />
+                  </div>
+                  <ArrowUpRight size={16} className="text-cream/25 group-hover:text-gold/60 transition-colors duration-fast" />
+                </div>
+
+                <p className="eyebrow text-gold/50 mb-3">{t('addressLabel')}</p>
+
+                <p className="font-display text-2xl sm:text-3xl text-cream leading-tight mb-2 text-balance">
+                  {t('soi')}
+                </p>
+                <p className="font-body text-sm text-cream/55 mb-6">
+                  {t('address')}
+                </p>
+
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-xs font-body font-medium tracking-[0.08em] uppercase text-gold/80 group-hover:text-cream group-hover:bg-gold/15 transition-colors duration-base">
+                    {t('openInMaps')}
+                    <ArrowUpRight size={12} />
+                  </span>
+                </div>
+
+                {/* Hours sub-row */}
+                <div className="mt-8 pt-6 border-t border-cream/[0.08] flex items-center gap-3 text-cream/45">
+                  <Clock size={14} className="text-gold/45 shrink-0" />
+                  <p className="text-xs font-body">{t('hours')}</p>
+                </div>
               </div>
-            </div>
-            <div className="flex items-start gap-3 text-cream/50">
-              <Clock size={15} className="text-gold/50 shrink-0 mt-0.5" />
-              <div>
-                <p className="eyebrow text-cream/30 mb-1">{t('hoursLabel')}</p>
-                <p className="text-sm font-body">{t('hours')}</p>
-              </div>
+            </a>
+
+            {/* Nearby landmarks */}
+            <div className="rounded-2xl border border-cream/[0.08] bg-cream/[0.02] p-6 sm:p-8">
+              <p className="eyebrow text-gold/50 mb-5">{t('nearbyLabel')}</p>
+
+              <ul className="flex flex-col">
+                {[
+                  { Icon: Anchor, name: t('landmarkPier'), dist: t('landmarkPierDist') },
+                  { Icon: Landmark, name: t('landmarkWat'), dist: t('landmarkWatDist') },
+                  { Icon: Trees, name: t('landmarkPark'), dist: t('landmarkParkDist') },
+                ].map(({ Icon, name, dist }, i, arr) => (
+                  <li
+                    key={name}
+                    className={`flex items-center gap-4 py-4 ${i < arr.length - 1 ? 'border-b border-cream/[0.06]' : ''}`}
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream/[0.04] text-gold/60">
+                      <Icon size={16} strokeWidth={1.5} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-display text-base sm:text-lg text-cream/85 leading-tight truncate">
+                        {name}
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-mono text-[11px] tracking-[0.08em] text-gold/70 bg-gold/[0.08] border border-gold/20 rounded-full px-3 py-1">
+                      {dist}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-        </div>
-      </RevealOnScroll>
+        </RevealOnScroll>
+      </div>
     </main>
   )
 }
+
+const MAPS_URL = 'https://maps.app.goo.gl/Db9vsTvzqVaszwa77?g_st=ic'
 
 export default function ContactPage() {
   return <ContactContent />

@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
-import { Phone, Mail, Instagram, ArrowRight } from 'lucide-react'
+import { Phone, Mail, Instagram, ArrowRight, MessageCircle, MessageSquare, Facebook, MapPin, ArrowUpRight } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { KranokDivider } from '@/components/brand/KranokDivider'
 import { COMMON_PHOTOS } from '@/lib/photos'
 import { Link } from '@/lib/i18n'
@@ -30,6 +31,38 @@ function AboutContent() {
 
   const contacts = [
     {
+      key: 'whatsapp',
+      Icon: MessageCircle,
+      href: 'https://wa.me/66990022486',
+      label: t('contact.whatsappLabel'),
+      value: t('contact.whatsappValue'),
+      external: true,
+    },
+    {
+      key: 'line',
+      Icon: MessageSquare,
+      href: 'https://line.me/R/ti/p/@536nhgtd',
+      label: t('contact.lineLabel'),
+      value: t('contact.lineValue'),
+      external: true,
+    },
+    {
+      key: 'facebook',
+      Icon: Facebook,
+      href: 'https://www.facebook.com/61586497850461',
+      label: t('contact.facebookLabel'),
+      value: t('contact.facebookValue'),
+      external: true,
+    },
+    {
+      key: 'instagram',
+      Icon: Instagram,
+      href: 'https://www.instagram.com/unit2hostel.ayutthaya',
+      label: t('contact.instagramLabel'),
+      value: t('contact.instagramValue'),
+      external: true,
+    },
+    {
       key: 'phone',
       Icon: Phone,
       href: `tel:${t('contact.phone')}`,
@@ -41,17 +74,9 @@ function AboutContent() {
       key: 'email',
       Icon: Mail,
       href: `mailto:${t('contact.email')}`,
-      label: 'Email',
+      label: t('contact.emailLabel'),
       value: t('contact.email'),
       external: false,
-    },
-    {
-      key: 'instagram',
-      Icon: Instagram,
-      href: 'https://www.instagram.com/unit2hostel.ayutthaya',
-      label: 'Instagram',
-      value: t('contact.instagram'),
-      external: true,
     },
   ]
 
@@ -69,29 +94,35 @@ function AboutContent() {
         {/* Warm radial glow */}
         <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 70% 80% at 30% 100%, rgba(200,155,74,0.10) 0%, transparent 65%)' }} />
 
-        <div className="relative max-w-content mx-auto px-5 pt-28 pb-0">
+        <div className="relative max-w-content mx-auto px-5 pt-24 pb-0 sm:pt-28">
           <RevealOnScroll>
             <div className="max-w-3xl">
-              <p className="eyebrow text-gold/60 mb-5">UNIT 2 · AYUTTHAYA · THAILAND</p>
-              <h1 className="font-display text-5xl md:text-7xl text-cream leading-[1.05] mb-6 text-balance">
+              <p className="eyebrow text-gold/60 mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA · THAILAND</p>
+              <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-[1.05] mb-5 sm:mb-6 text-balance">
                 {t('title')}
               </h1>
-              <p className="font-body text-lg text-cream/50 max-w-xl leading-relaxed">
+              <p className="font-body text-base sm:text-lg text-cream/50 max-w-xl leading-relaxed">
                 {t('tagline')}
               </p>
             </div>
           </RevealOnScroll>
 
-          {/* Stats strip — bleeds into next section */}
+          {/* Stats strip — 2x2 grid mobile fixes broken right-border on row-end cells */}
           <RevealOnScroll delay={120}>
-            <div className="mt-16 grid grid-cols-2 md:grid-cols-4 border-t border-cream/10">
+            <div className="mt-10 sm:mt-16 grid grid-cols-2 md:grid-cols-4 border-t border-cream/10">
               {stats.map(({ value, label }, i) => (
                 <div
                   key={i}
-                  className="py-8 pr-6 border-r border-cream/10 last:border-r-0"
+                  className={cn(
+                    'py-6 sm:py-8 pr-5 sm:pr-6',
+                    'border-cream/10',
+                    'md:border-r md:last:border-r-0',
+                    i % 2 === 0 ? 'border-r' : '',
+                    i < 2 ? 'border-b md:border-b-0' : '',
+                  )}
                 >
-                  <div className="font-display text-4xl text-gold leading-none mb-1">{value}</div>
-                  <div className="text-xs font-body text-cream/40 uppercase tracking-widest">{label}</div>
+                  <div className="font-display text-3xl sm:text-4xl text-gold leading-none mb-1">{value}</div>
+                  <div className="text-[11px] sm:text-xs font-body text-cream/40 uppercase tracking-widest">{label}</div>
                 </div>
               ))}
             </div>
@@ -100,7 +131,7 @@ function AboutContent() {
       </section>
 
       {/* ── Story ────────────────────────────────────────────────────── */}
-      <section className="bg-cream py-24 px-5">
+      <section className="bg-cream py-16 sm:py-20 md:py-24 px-5">
         <div className="max-w-content mx-auto">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <RevealOnScroll>
@@ -134,7 +165,7 @@ function AboutContent() {
       </section>
 
       {/* ── Pull-quote ───────────────────────────────────────────────── */}
-      <section className="relative bg-charcoal overflow-hidden py-24 px-5">
+      <section className="relative bg-charcoal overflow-hidden py-16 sm:py-20 md:py-24 px-5">
         <div className="absolute inset-0 pointer-events-none opacity-[0.05]">
           <svg viewBox="0 0 800 200" className="absolute top-0 right-0 w-1/2 h-full" fill="currentColor" aria-hidden="true">
             <circle cx="400" cy="100" r="300" />
@@ -151,7 +182,7 @@ function AboutContent() {
       </section>
 
       {/* ── Self check-in ────────────────────────────────────────────── */}
-      <section className="bg-cream py-24 px-5">
+      <section className="bg-cream py-16 sm:py-20 md:py-24 px-5">
         <div className="max-w-content mx-auto">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <RevealOnScroll>
@@ -193,21 +224,73 @@ function AboutContent() {
 
       <KranokDivider />
 
-      {/* ── Contact strip ────────────────────────────────────────────── */}
-      <section className="bg-cream pb-24 px-5">
-        <div className="max-w-lg mx-auto">
-          <RevealOnScroll className="text-center mb-10">
-            <h2 className="font-display text-3xl text-brown">{t('contact.title')}</h2>
+      {/* ── Contact section — address card + channel grid ─────────────── */}
+      <section className="bg-cream pb-16 sm:pb-20 md:pb-24 px-5">
+        <div className="max-w-content mx-auto">
+          <RevealOnScroll className="text-center mb-8 sm:mb-12">
+            <div className="section-rule justify-center mb-4">
+              <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
+            </div>
+            <h2 className="font-display text-3xl sm:text-4xl text-brown mb-3">{t('contact.title')}</h2>
+            <p className="font-body text-sm sm:text-base text-charcoal/55 max-w-md mx-auto">
+              {t('contact.subtitle')}
+            </p>
           </RevealOnScroll>
 
-          <div className="space-y-3">
+          {/* Address feature card */}
+          <RevealOnScroll>
+            <a
+              href={MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative block overflow-hidden rounded-2xl border border-gold/25 bg-gradient-to-br from-sand/30 via-cream to-cream p-6 sm:p-8 mb-5 hover:border-gold/55 hover:shadow-float transition-all duration-base active:scale-[0.995]"
+            >
+              {/* Decorative compass mark */}
+              <svg
+                viewBox="0 0 200 200"
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 text-gold/[0.10] group-hover:text-gold/[0.18] transition-colors duration-slow"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="0.6"
+              >
+                <circle cx="100" cy="100" r="92" />
+                <circle cx="100" cy="100" r="70" />
+                <circle cx="100" cy="100" r="48" />
+                <path d="M100 8 L100 192 M8 100 L192 100 M30 30 L170 170 M170 30 L30 170" strokeDasharray="2 4" />
+                <path d="M100 20 L106 100 L100 110 L94 100 Z" fill="currentColor" stroke="none" opacity="0.7" />
+              </svg>
+
+              <div className="relative flex flex-col sm:flex-row sm:items-center gap-6">
+                <div className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-cream text-gold group-hover:border-gold group-hover:bg-gold/10 transition-colors duration-base">
+                  <MapPin size={24} strokeWidth={1.5} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="eyebrow text-gold/70 mb-2">{t('contact.addressTitle')}</p>
+                  <p className="font-display text-2xl sm:text-3xl text-brown leading-tight mb-1 text-balance">
+                    {t('contact.soi')}
+                  </p>
+                  <p className="font-body text-sm text-charcoal/60">
+                    {t('contact.addressFull')}
+                  </p>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-gold/40 px-4 py-2 text-xs font-body font-medium tracking-[0.08em] uppercase text-brown group-hover:bg-gold/15 group-hover:border-gold/70 transition-colors duration-base">
+                  {t('contact.openInMaps')}
+                  <ArrowUpRight size={12} />
+                </span>
+              </div>
+            </a>
+          </RevealOnScroll>
+
+          {/* Channel grid */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {contacts.map(({ key, Icon, href, label, value, external }, i) => (
-              <RevealOnScroll key={key} delay={i * 60}>
+              <RevealOnScroll key={key} delay={i * 50}>
                 <a
                   href={href}
                   target={external ? '_blank' : undefined}
                   rel={external ? 'noopener noreferrer' : undefined}
-                  className="group flex items-center gap-4 p-5 rounded-2xl bg-cream border border-sand/60 shadow-card hover:shadow-float hover:border-brown/30 transition-all duration-base"
+                  className="group flex items-center gap-4 p-5 rounded-2xl bg-cream border border-sand/60 shadow-card hover:shadow-float hover:border-brown/30 transition-all duration-base active:scale-[0.99] h-full"
                 >
                   <div className="w-10 h-10 rounded-xl bg-sand/50 group-hover:bg-brown/10 flex items-center justify-center shrink-0 transition-colors duration-fast">
                     <Icon size={18} className="text-celadon group-hover:text-brown transition-colors duration-fast" />
@@ -228,6 +311,8 @@ function AboutContent() {
     </main>
   )
 }
+
+const MAPS_URL = 'https://maps.app.goo.gl/Db9vsTvzqVaszwa77?g_st=ic'
 
 export default function AboutPage() {
   return <AboutContent />
