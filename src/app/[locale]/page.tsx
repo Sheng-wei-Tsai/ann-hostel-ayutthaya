@@ -143,33 +143,32 @@ function RoomsSection() {
   ]
 
   return (
-    <section className="py-24 px-5 max-w-content mx-auto">
-      <RevealOnScroll className="text-center mb-16">
+    <section className="py-16 sm:py-20 md:py-24 px-5 max-w-content mx-auto">
+      <RevealOnScroll className="text-center mb-10 sm:mb-14 md:mb-16">
         <div className="section-rule">
           <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
         </div>
         <h2 className="font-display text-3xl md:text-5xl text-brown leading-tight">{t('title')}</h2>
       </RevealOnScroll>
 
-      <div className="space-y-7">
+      <div className="space-y-5 sm:space-y-7">
         {rooms.map((room, i) => (
           <RevealOnScroll key={room.slug} delay={i * 80}>
             <Link href={`/rooms/${room.slug}`} className="group block">
               <div
                 className={cn(
-                  'grid md:grid-cols-5 overflow-hidden rounded-3xl shadow-card hover:shadow-float transition-shadow duration-slow min-h-[380px]',
+                  'grid md:grid-cols-5 overflow-hidden rounded-2xl sm:rounded-3xl shadow-card hover:shadow-float transition-shadow duration-slow md:min-h-[380px]',
                   i % 2 === 1 && 'md:[&>*:first-child]:order-2',
                 )}
               >
                 {/* Image panel — 3/5 width */}
-                <div className="relative md:col-span-3 h-64 md:h-full overflow-hidden bg-sand">
+                <div className="relative md:col-span-3 h-52 sm:h-60 md:h-full overflow-hidden bg-sand">
                   <Image
                     src={ROOM_PHOTOS[room.slug].hero}
                     alt={room.title}
                     fill
                     sizes="(min-width: 768px) 60vw, 100vw"
                     className="object-cover card-image-zoom"
-                    priority={i === 0}
                   />
                   {/* Directional gradient for visual continuity with text panel */}
                   <div
@@ -183,16 +182,16 @@ function RoomsSection() {
                 </div>
 
                 {/* Text panel — 2/5 width */}
-                <div className="md:col-span-2 bg-cream flex flex-col justify-center px-6 py-8 sm:px-8 lg:px-14 lg:py-12">
+                <div className="md:col-span-2 bg-cream flex flex-col justify-center px-5 py-7 sm:px-8 sm:py-9 lg:px-14 lg:py-12">
                   {/* Gold accent rule */}
                   <div className="w-10 h-px bg-gold mb-7 opacity-70" />
 
-                  <h3 className="font-display text-3xl lg:text-4xl text-brown leading-tight mb-6">
+                  <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl text-brown leading-tight mb-5 sm:mb-6">
                     {room.title}
                   </h3>
 
                   {/* Price display */}
-                  <div className="flex items-baseline gap-1.5 mb-8">
+                  <div className="flex items-baseline gap-1.5 mb-6 sm:mb-8">
                     <span className="font-body text-xs uppercase tracking-widest text-charcoal/45 mr-1">
                       {t('from')}
                     </span>
@@ -233,9 +232,9 @@ function AmenitiesSection() {
   ]
 
   return (
-    <section className="py-24 px-5 bg-charcoal">
+    <section className="py-16 sm:py-20 md:py-24 px-5 bg-charcoal">
       <div className="max-w-content mx-auto">
-        <RevealOnScroll className="text-center mb-16">
+        <RevealOnScroll className="text-center mb-10 sm:mb-14 md:mb-16">
           <div className="section-rule">
             <div className="w-1.5 h-1.5 rounded-full bg-gold/50" />
           </div>
@@ -245,7 +244,7 @@ function AmenitiesSection() {
         <div className="grid sm:grid-cols-2 gap-x-16">
           {amenities.map(({ key, Icon }, i) => (
             <RevealOnScroll key={key} delay={i * 55}>
-              <div className="flex items-center gap-5 py-6 border-b border-cream/[0.07] group">
+              <div className="flex items-center gap-4 sm:gap-5 py-4 sm:py-6 border-b border-cream/[0.07] group">
                 <span className="font-display text-xs text-gold/35 w-6 shrink-0 tabular-nums select-none">
                   {String(i + 1).padStart(2, '0')}
                 </span>
@@ -269,8 +268,8 @@ function LocationSection() {
   const distances = [t('distance1'), t('distance2'), t('distance3')]
 
   return (
-    <section className="py-24 px-5 max-w-content mx-auto">
-      <div className="flex flex-col lg:flex-row gap-14 lg:gap-20">
+    <section className="py-16 sm:py-20 md:py-24 px-5 max-w-content mx-auto">
+      <div className="flex flex-col lg:flex-row gap-10 sm:gap-14 lg:gap-20">
         {/* Left: heading + address */}
         <RevealOnScroll className="lg:w-[38%] shrink-0">
           <div className="section-rule justify-start mb-4">
@@ -288,7 +287,7 @@ function LocationSection() {
         <div className="flex-1 border-t border-sand pt-1">
           {distances.map((text, i) => (
             <RevealOnScroll key={i} delay={i * 110}>
-              <div className="flex items-start gap-5 py-7 border-b border-sand/70">
+              <div className="flex items-start gap-4 sm:gap-5 py-5 sm:py-7 border-b border-sand/70">
                 <div className="mt-1 w-2 h-2 rounded-full bg-gold/50 shrink-0" />
                 <p className="font-body text-base text-charcoal/65 leading-relaxed">{text}</p>
               </div>
@@ -448,9 +447,9 @@ async function ToursSection({ locale }: { locale: string }) {
         })
 
   return (
-    <section className="py-24 px-5 bg-sand/20">
-      <div className="max-w-content mx-auto">
-        <RevealOnScroll className="text-center mb-12">
+    <section className="py-16 sm:py-20 md:py-24 bg-sand/20">
+      <div className="max-w-content mx-auto px-5 md:px-0">
+        <RevealOnScroll className="text-center mb-8 sm:mb-12 px-5 md:px-0">
           <div className="section-rule">
             <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
           </div>
@@ -458,7 +457,15 @@ async function ToursSection({ locale }: { locale: string }) {
           <p className="text-base font-body text-charcoal/55">{t('subtitle')}</p>
         </RevealOnScroll>
 
-        <div className="grid md:grid-cols-2 gap-6">
+        {/* Mobile: horizontal snap carousel. Desktop: grid with featured spanning. */}
+        <div className="flex md:hidden gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 pb-2 -mx-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {tourCards.map((tour) => (
+            <div key={tour.slug} className="shrink-0 w-[82%] snap-start">
+              <TourCard locale={locale} tour={tour} variant="default" />
+            </div>
+          ))}
+        </div>
+        <div className="hidden md:grid md:grid-cols-2 gap-6 px-5 md:px-5">
           {tourCards.map((tour, i) => (
             <RevealOnScroll key={tour.slug} delay={i * 60} className={cn(i === 0 && 'md:col-span-2')}>
               <TourCard locale={locale} tour={tour} variant={i === 0 ? 'featured' : 'default'} />
@@ -466,7 +473,7 @@ async function ToursSection({ locale }: { locale: string }) {
           ))}
         </div>
 
-        <div className="mt-10 text-center">
+        <div className="mt-8 sm:mt-10 text-center">
           <Link
             href="/tours"
             className="text-sm font-body font-medium text-terracotta hover:underline"
@@ -563,9 +570,9 @@ async function ExploreArriveSection({ locale }: { locale: string }) {
   }
 
   return (
-    <section className="py-24 px-5 bg-sand/20">
+    <section className="py-16 sm:py-20 md:py-24 px-5 bg-sand/20">
       <div className="max-w-content mx-auto">
-        <RevealOnScroll className="text-center mb-12">
+        <RevealOnScroll className="text-center mb-8 sm:mb-12">
           <div className="section-rule">
             <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
           </div>
@@ -575,7 +582,7 @@ async function ExploreArriveSection({ locale }: { locale: string }) {
           <p className="text-base font-body text-charcoal/55">{t('sectionSubtitle')}</p>
         </RevealOnScroll>
 
-        <div className="divide-y divide-gold/20 border border-gold/15 rounded-2xl px-6 md:px-10 bg-cream/60">
+        <div className="divide-y divide-gold/20 border border-gold/15 rounded-2xl px-4 sm:px-6 md:px-10 bg-cream/60">
           {upcomingEvents.map((event, i) => (
             <RevealOnScroll key={event.id} delay={i * 80}>
               <CuratedEventCard event={event} locale={locale as 'en' | 'th' | 'zh' | 'zh-TW'} variant="list" />
@@ -609,9 +616,9 @@ function PlanAroundStrip() {
   }
 
   return (
-    <section className="py-20 px-5 bg-cream border-y border-sand/50">
+    <section className="py-14 sm:py-16 md:py-20 px-5 bg-cream border-y border-sand/50">
       <div className="max-w-content mx-auto">
-        <RevealOnScroll className="text-center mb-10">
+        <RevealOnScroll className="text-center mb-8 sm:mb-10">
           <div className="section-rule">
             <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
           </div>
@@ -623,13 +630,32 @@ function PlanAroundStrip() {
           </p>
         </RevealOnScroll>
 
-        <div className="flex flex-wrap gap-3 justify-center">
+        {/* Mobile: horizontal snap scroll — keeps 5 items on one row, swipable */}
+        <div className="sm:hidden -mx-5">
+          <div className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {DURATION_ORDER.map((d) => (
+              <Link
+                key={d}
+                href={`/plan-around?duration=${d}`}
+                className={cn(
+                  'shrink-0 snap-start font-body text-sm px-5 py-2.5 rounded-full border transition-all duration-fast active:scale-[0.97]',
+                  'bg-transparent text-charcoal/70 border-sand hover:bg-brown hover:text-cream hover:border-brown shadow-sm',
+                )}
+              >
+                {durationLabels[d]}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Desktop: wrap, centered */}
+        <div className="hidden sm:flex flex-wrap gap-3 justify-center">
           {DURATION_ORDER.map((d, i) => (
             <RevealOnScroll key={d} delay={i * 50}>
               <Link
                 href={`/plan-around?duration=${d}`}
                 className={cn(
-                  'font-body text-sm px-6 py-3 rounded-full border transition-all duration-fast',
+                  'inline-flex items-center justify-center font-body text-sm px-6 py-3 rounded-full border transition-all duration-fast active:scale-[0.97]',
                   'bg-transparent text-charcoal/70 border-sand hover:bg-brown hover:text-cream hover:border-brown shadow-sm hover:shadow-float',
                 )}
               >
