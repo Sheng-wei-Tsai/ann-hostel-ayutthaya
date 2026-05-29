@@ -17,9 +17,14 @@ export const runtime = 'nodejs'
 // Vercel Pro: allow SSE connections up to 5 minutes before Fluid Compute recycles
 export const maxDuration = 300
 
-// Per-IP connection count — module-level map reused across Fluid Compute requests
+// Per-IP connection count — module-level map, per Fluid Compute instance (NOT a
+// global limiter). Decrements only on abort cleanup, so timed-out/frozen
+// instances can leak counts upward. Keep the cap generous: the homepage alone
+// opens 2 streams (AvailabilitySection + NavAvailabilityDot), and many users
+// share one egress IP behind mobile/corporate NAT. This guards against runaway
+// abuse only — not a precise quota.
 const ipConnectionCount = new Map<string, number>()
-const MAX_CONNECTIONS_PER_IP = 3
+const MAX_CONNECTIONS_PER_IP = 20
 const MAX_UNIQUE_IPS = 500
 const HEARTBEAT_MS = 25_000
 
@@ -106,7 +111,10 @@ export async function GET(request: Request) {
   // We need a raw pg client — neon() is HTTP-only. Use pg directly.
   // For LISTEN we import 'pg' (bundled in Node.js Fluid Compute runtime).
   const { Client } = await import('pg')
-  const pgClient = new Client({ connectionString: env.DATABASE_URL })
+  // LISTEN/NOTIFY needs a direct (unpooled) connection — Neon's pooled endpoint
+  // (PgBouncer txn mode) silently drops session-level LISTEN. Strip `-pooler`.
+  const directUrl = env.DATABASE_URL.replace('-pooler.', '.')
+  const pgClient = new Client({ connectionString: directUrl })
 
   let heartbeatTimer: ReturnType<typeof setInterval> | undefined
   let closed = false
@@ -149,6 +157,17 @@ export async function GET(request: Request) {
         }
       }
 
+      // Initial snapshot + connected ping FIRST — independent of LISTEN so the
+      // client always receives data and stops its spinner, even when live
+      // updates are unavailable (e.g. pooled DB endpoint rejecting LISTEN).
+      await sendSnapshot()
+      send(JSON.stringify({ type: 'connected', ts: Date.now() }))
+      heartbeatTimer = setInterval(sendHeartbeat, HEARTBEAT_MS)
+      // Graceful shutdown when client disconnects
+      request.signal.addEventListener('abort', cleanup, { once: true })
+
+      // Live updates via LISTEN/NOTIFY. Non-fatal: on failure the client keeps
+      // the snapshot and heartbeats — it just won't get live pushes.
       try {
         await pgClient.connect()
         await pgClient.query('LISTEN availability')
@@ -161,21 +180,11 @@ export async function GET(request: Request) {
         })
 
         pgClient.on('error', (err) => {
+          // Snapshot already delivered — don't tear down the stream.
           logger.error('sse.pg_error', { ip, error: String(err) })
-          cleanup()
         })
-
-        // Initial snapshot so client has data immediately on connect
-        await sendSnapshot()
-        send(JSON.stringify({ type: 'connected', ts: Date.now() }))
-
-        heartbeatTimer = setInterval(sendHeartbeat, HEARTBEAT_MS)
-
-        // Graceful shutdown when client disconnects
-        request.signal.addEventListener('abort', cleanup, { once: true })
       } catch (err) {
-        logger.error('sse.connect_failed', { ip, error: String(err) })
-        cleanup()
+        logger.warn('sse.listen_unavailable', { ip, error: String(err) })
       }
 
       function cleanup() {

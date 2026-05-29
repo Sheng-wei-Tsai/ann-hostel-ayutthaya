@@ -26,7 +26,7 @@ export function AvailabilitySection() {
   const [checkIn, setCheckIn] = useState<string | null>(today)
   const [checkOut, setCheckOut] = useState<string | null>(defaultOut)
 
-  const { beds, connected } = useAvailabilityStream({
+  const { beds, connected, lastUpdated, error } = useAvailabilityStream({
     from: checkIn ?? today,
     to: checkOut ?? defaultOut,
     enabled: !!(checkIn && checkOut),
@@ -39,7 +39,10 @@ export function AvailabilitySection() {
 
   const allBooked = beds.length > 0 && uniqueAvailableBeds === 0
   const hasSelection = !!(checkIn && checkOut)
-  const isLoading = hasSelection && beds.length === 0 && connected
+  // Loading lasts only until the first snapshot arrives (or the stream errors).
+  // Keying off beds.length would spin forever if the snapshot is empty or the
+  // server never delivers one.
+  const isLoading = hasSelection && connected && lastUpdated === null && !error
 
   return (
     <section
