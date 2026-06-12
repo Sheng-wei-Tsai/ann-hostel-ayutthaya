@@ -396,7 +396,9 @@
       "emailLabel": "Email address",
       "sendLink": "Send magic link",
       "linkSent": "Check your inbox",
-      "linkSentSubtitle": "We sent a sign-in link to your email. It expires in 1 hour."
+      "linkSentSubtitle": "We sent a sign-in link to your email. It expires in 1 hour.",
+      "continueWithGoogle": "Continue with Google",
+      "or": "or"
     },
     "verify": {
       "title": "Signing you in…",

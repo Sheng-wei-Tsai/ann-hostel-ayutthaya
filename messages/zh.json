@@ -396,7 +396,9 @@
       "emailLabel": "邮箱地址",
       "sendLink": "发送登录链接",
       "linkSent": "请查收您的邮件",
-      "linkSentSubtitle": "我们已将登录链接发送至您的邮箱，链接将在 1 小时后失效。"
+      "linkSentSubtitle": "我们已将登录链接发送至您的邮箱，链接将在 1 小时后失效。",
+      "continueWithGoogle": "使用 Google 继续",
+      "or": "或"
     },
     "verify": {
       "title": "正在登录…",

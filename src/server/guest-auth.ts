@@ -29,6 +29,71 @@ export async function issueGuestMagicLinkToken(email: string): Promise<string> {
     .sign(getSecret())
 }
 
+// ─── Upsert account + claim bookings + set session cookie ────────────────────
+// Shared by magic-link verify and Google OAuth callback. Caller must already
+// have authenticated the email (link consumed, or Google id_token verified).
+// `fullName` is used only when creating a new account (e.g. Google display name).
+
+export async function establishGuestSession(
+  rawEmail: string,
+  fullName?: string
+): Promise<{ accountId: number; email: string }> {
+  const email = rawEmail.toLowerCase()
+  const db = getDb()
+
+  // Upsert guest account — creates on first login, updates lastLoginAt on return
+  const existing = await db
+    .select({ id: guestAccounts.id })
+    .from(guestAccounts)
+    .where(eq(guestAccounts.email, email))
+    .limit(1)
+
+  let accountId: number
+  if (existing[0]) {
+    accountId = existing[0].id
+    await db
+      .update(guestAccounts)
+      .set({ lastLoginAt: new Date() })
+      .where(eq(guestAccounts.id, accountId))
+  } else {
+    const [created] = await db
+      .insert(guestAccounts)
+      .values({
+        email,
+        fullName: fullName || email.split('@')[0] || email,
+        lastLoginAt: new Date(),
+      })
+      .returning({ id: guestAccounts.id })
+    accountId = created!.id
+  }
+
+  // Claim past bookings made with this email (one-time backfill)
+  await db
+    .update(guests)
+    .set({ accountId })
+    .where(and(eq(guests.email, email), isNull(guests.accountId)))
+
+  // Issue 30-day session cookie (separate JWT, not the link JWT)
+  const sessionToken = await new SignJWT({ accountId, email, type: 'guest-session' })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setJti(crypto.randomUUID())
+    .setIssuedAt()
+    .setExpirationTime(`${SESSION_TTL}s`)
+    .sign(getSecret())
+
+  const cookieStore = await cookies()
+  cookieStore.set(COOKIE_NAME, sessionToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: SESSION_TTL,
+    path: '/',
+  })
+
+  logger.info('guest.login', { emailHash: email.slice(0, 3) + '…' })
+  return { accountId, email }
+}
+
 // ─── Verify token + consume jti + upsert account + set session cookie ────────
 
 export async function verifyGuestMagicLink(
@@ -53,53 +118,7 @@ export async function verifyGuestMagicLink(
       return null
     }
 
-    // Upsert guest account — creates on first login, updates lastLoginAt on return
-    const existing = await db
-      .select({ id: guestAccounts.id })
-      .from(guestAccounts)
-      .where(eq(guestAccounts.email, email))
-      .limit(1)
-
-    let accountId: number
-    if (existing[0]) {
-      accountId = existing[0].id
-      await db
-        .update(guestAccounts)
-        .set({ lastLoginAt: new Date() })
-        .where(eq(guestAccounts.id, accountId))
-    } else {
-      const [created] = await db
-        .insert(guestAccounts)
-        .values({ email, fullName: email.split('@')[0] ?? email, lastLoginAt: new Date() })
-        .returning({ id: guestAccounts.id })
-      accountId = created!.id
-    }
-
-    // Claim past bookings made with this email (one-time backfill)
-    await db
-      .update(guests)
-      .set({ accountId })
-      .where(and(eq(guests.email, email), isNull(guests.accountId)))
-
-    // Issue 30-day session cookie (separate JWT, not the link JWT)
-    const sessionToken = await new SignJWT({ accountId, email, type: 'guest-session' })
-      .setProtectedHeader({ alg: 'HS256' })
-      .setJti(crypto.randomUUID())
-      .setIssuedAt()
-      .setExpirationTime(`${SESSION_TTL}s`)
-      .sign(getSecret())
-
-    const cookieStore = await cookies()
-    cookieStore.set(COOKIE_NAME, sessionToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: SESSION_TTL,
-      path: '/',
-    })
-
-    logger.info('guest.login', { emailHash: email.slice(0, 3) + '…' })
-    return { accountId, email }
+    return await establishGuestSession(email)
   } catch {
     return null
   }

@@ -18,6 +18,9 @@ const schema = z.object({
     .regex(/^\+\d{7,15}$/, 'OWNER_WHATSAPP_NUMBER must be in E.164 format (+66...)'),
 
   // ─── Optional features ─────────────────────────────────────────────────────
+  // Google sign-in (graceful degradation — login pages hide the button if unset)
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
   ANTHROPIC_API_KEY: z
     .string()
     .startsWith('sk-ant-', 'ANTHROPIC_API_KEY must start with sk-ant-')
@@ -32,6 +35,7 @@ const schema = z.object({
 
   // ─── Event data sources (graceful degradation) ────────────────────────────
   TICKETMASTER_API_KEY: z.string().optional(),
+  SERPAPI_KEY: z.string().optional(),   // Google Events via SerpApi — 100 searches/mo free
   OPENSKY_USERNAME: z.string().optional(),
   OPENSKY_PASSWORD: z.string().optional(),
   EVENTPOP_API_KEY: z.string().optional(),

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { LoginForm } from './LoginForm'
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
+import { getGoogleOAuthConfig } from '@/lib/google-oauth'
 
 export async function generateMetadata({
   params,
@@ -19,6 +21,7 @@ export default async function GuestLoginPage({
 }) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'guest.login' })
+  const googleEnabled = getGoogleOAuthConfig() !== null
 
   return (
     <main className="min-h-[100dvh] bg-charcoal flex items-center justify-center px-5 py-16 relative overflow-hidden">
@@ -54,6 +57,16 @@ export default async function GuestLoginPage({
 
         {/* Form card */}
         <div className="rounded-2xl border border-cream/[0.08] bg-cream/[0.04] backdrop-blur-sm p-7">
+          {googleEnabled && (
+            <>
+              <GoogleSignInButton label={t('continueWithGoogle')} locale={locale} />
+              <div className="flex items-center gap-3 my-5">
+                <span className="h-px flex-1 bg-cream/10" />
+                <span className="text-xs font-body uppercase tracking-wider text-cream/30">{t('or')}</span>
+                <span className="h-px flex-1 bg-cream/10" />
+              </div>
+            </>
+          )}
           <LoginForm locale={locale} />
         </div>
       </div>

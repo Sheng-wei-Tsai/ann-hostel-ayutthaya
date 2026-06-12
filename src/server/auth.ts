@@ -1,6 +1,6 @@
 // Magic-link admin authentication.
 // Magic-link tokens are single-use (jti stored in consumed_tokens on verify).
-// Link TTL: 15 minutes. Session TTL: 24 hours (separate cookie).
+// Link TTL: 15 minutes. Session TTL: 30 days (separate cookie).
 // Only ADMIN_EMAIL (env) is allowed to authenticate.
 
 import { SignJWT, jwtVerify } from 'jose'
@@ -11,11 +11,35 @@ import { getDb } from '@/lib/db'
 import { consumedTokens } from '@db/schema'
 
 const COOKIE_NAME = 'unit2_admin_token'
-const MAGIC_LINK_TTL_SECONDS = 15 * 60         // 15 minutes — short-lived link
-const SESSION_TTL_SECONDS = 24 * 60 * 60       // 24 hours — session cookie
+const MAGIC_LINK_TTL_SECONDS = 15 * 60          // 15 minutes — short-lived link
+const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60   // 30 days — owner logs in once, stays in
 
 function getSecret(): Uint8Array {
   return new TextEncoder().encode(env.AUTH_SECRET)
+}
+
+// ─── Issue session cookie ─────────────────────────────────────────────────────
+// Shared by magic-link verify and Google OAuth callback. Caller must already
+// have authenticated the email (link consumed, or Google id_token verified).
+
+export async function establishAdminSession(email: string): Promise<void> {
+  const sessionToken = await new SignJWT({ email, type: 'session' })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setJti(crypto.randomUUID())
+    .setIssuedAt()
+    .setExpirationTime(`${SESSION_TTL_SECONDS}s`)
+    .sign(getSecret())
+
+  const cookieStore = await cookies()
+  cookieStore.set(COOKIE_NAME, sessionToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: SESSION_TTL_SECONDS,
+    path: '/',
+  })
+
+  logger.info('admin.login', { emailHash: email.slice(0, 3) + '…' })
 }
 
 // ─── Issue a magic-link token ─────────────────────────────────────────────────
@@ -59,23 +83,7 @@ export async function verifyMagicLinkToken(token: string): Promise<boolean> {
     }
 
     // Issue a fresh session cookie (separate JWT, longer TTL)
-    const sessionToken = await new SignJWT({ email, type: 'session' })
-      .setProtectedHeader({ alg: 'HS256' })
-      .setJti(crypto.randomUUID())
-      .setIssuedAt()
-      .setExpirationTime(`${SESSION_TTL_SECONDS}s`)
-      .sign(getSecret())
-
-    const cookieStore = await cookies()
-    cookieStore.set(COOKIE_NAME, sessionToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: SESSION_TTL_SECONDS,
-      path: '/',
-    })
-
-    logger.info('admin.login', { emailHash: email.slice(0, 3) + '…' })
+    await establishAdminSession(email)
     return true
   } catch {
     return false
