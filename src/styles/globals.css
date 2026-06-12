@@ -114,6 +114,12 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Guard against full-bleed (-mx) carousels leaking a horizontal scrollbar on mobile */
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -135,6 +141,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: "kern", "liga", "calt";
+  overscroll-behavior-x: none;
 }
 
 /* ─── Focus ring ──────────────────────────────────────────────────────────── */

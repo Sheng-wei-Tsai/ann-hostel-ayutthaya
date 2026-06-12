@@ -126,7 +126,7 @@ export function TourCard({ tour, onAddToBooking, className, variant = 'default' 
             alt={tour.title}
             fill
             className="object-cover transition-transform duration-slow group-hover:scale-[1.04]"
-            sizes="(max-width: 768px) 100vw, 33vw"
+            sizes="(max-width: 768px) 85vw, 33vw"
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">

@@ -30,13 +30,13 @@ export function PhotoGalleryStrip() {
   const next = () => setLightbox((i) => (i === null ? null : (i + 1) % PHOTOS.length))
 
   return (
-    <section className="bg-cream py-20 px-5">
+    <section className="bg-cream py-14 sm:py-16 md:py-20 px-5">
       <div className="max-w-content mx-auto">
         <RevealOnScroll>
           <div className="section-rule justify-start mb-4">
             <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
           </div>
-          <div className="flex items-end justify-between mb-8">
+          <div className="flex items-end justify-between mb-6 sm:mb-8">
             <div>
               <h2 className="font-display text-3xl md:text-4xl text-brown">{t('title')}</h2>
               <p className="font-body text-charcoal/45 mt-1 text-sm">{t('subtitle')}</p>
@@ -57,7 +57,6 @@ export function PhotoGalleryStrip() {
                 src={heroPhoto.src}
                 alt={heroPhoto.alt}
                 fill
-                priority
                 sizes="(min-width: 768px) 50vw, 100vw"
                 className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
               />
@@ -107,7 +106,7 @@ export function PhotoGalleryStrip() {
             <ChevronLeft size={36} />
           </button>
           <div
-            className="relative w-full max-w-4xl mx-12 aspect-[4/3]"
+            className="relative w-full max-w-4xl mx-4 sm:mx-12 aspect-[4/3]"
             onClick={(e) => e.stopPropagation()}
           >
             <Image

@@ -105,8 +105,8 @@ export default async function RoomPage({
 
   return (
     <main className="min-h-[100dvh] bg-cream">
-      {/* Hero */}
-      <div className="aspect-[21/9] bg-sand relative overflow-hidden">
+      {/* Hero — wider on desktop, taller on mobile so text overlay breathes */}
+      <div className="aspect-[4/3] sm:aspect-[16/9] md:aspect-[21/9] bg-sand relative overflow-hidden">
         <Image
           src={photos.hero}
           alt={title}
@@ -115,12 +115,12 @@ export default async function RoomPage({
           sizes="100vw"
           className="object-cover"
         />
-        <div className="absolute inset-0 flex items-end p-8 bg-gradient-to-t from-charcoal/50 to-transparent">
+        <div className="absolute inset-0 flex items-end p-5 sm:p-8 bg-gradient-to-t from-charcoal/60 via-charcoal/15 to-transparent">
           <div>
             <Badge variant="celadon" className="mb-3">
               {roomData.gender === 'male' ? t('male') : t('female')} {t('dormitory')}
             </Badge>
-            <h1 className="font-display text-3xl md:text-5xl text-cream">{title}</h1>
+            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl text-cream leading-tight">{title}</h1>
             <p className="font-body text-cream/80 mt-2">
               {t('pricePerNight', { price: roomData.priceThb })}
             </p>
@@ -128,9 +128,9 @@ export default async function RoomPage({
         </div>
       </div>
 
-      <div className="max-w-content mx-auto px-5 py-12 grid md:grid-cols-3 gap-10">
-        {/* Left: description + amenities */}
-        <div className="md:col-span-2 space-y-8">
+      <div className="max-w-content mx-auto px-5 py-10 sm:py-12 grid md:grid-cols-3 gap-8 md:gap-10">
+        {/* Left: description + amenities — order-2 on mobile so booking panel surfaces first */}
+        <div className="md:col-span-2 order-2 md:order-1 space-y-8">
           <p className="font-body text-charcoal/70 leading-relaxed text-base">{description}</p>
 
           <PhotoGallery images={galleryImages} />
@@ -164,9 +164,9 @@ export default async function RoomPage({
           </section>
         </div>
 
-        {/* Right: booking panel */}
-        <aside className="md:col-span-1">
-          <div className="sticky top-24 rounded-2xl border border-sand bg-cream shadow-card p-6 space-y-4">
+        {/* Right: booking panel — order-1 on mobile (above content) */}
+        <aside className="md:col-span-1 order-1 md:order-2">
+          <div className="md:sticky md:top-24 rounded-2xl border border-sand bg-cream shadow-card p-5 sm:p-6 space-y-4">
             <div>
               <p className="text-sm font-body font-medium text-charcoal/70 mb-3">{t('selectBed')}</p>
               <div className="grid grid-cols-4 gap-2">

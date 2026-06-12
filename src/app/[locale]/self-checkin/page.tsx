@@ -41,7 +41,7 @@ function SelfCheckinContent() {
   return (
     <main className="min-h-[100dvh]">
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative bg-charcoal overflow-hidden min-h-[55vh] flex items-end">
+      <section className="relative bg-charcoal overflow-hidden min-h-[50vh] sm:min-h-[55vh] flex items-end">
         <div className="absolute inset-0">
           <Image
             src={COMMON_PHOTOS.exteriorHero}
@@ -60,18 +60,18 @@ function SelfCheckinContent() {
           style={{ background: 'radial-gradient(ellipse 60% 50% at 20% 100%, rgba(200,155,74,0.10) 0%, transparent 65%)' }}
         />
 
-        <div className="relative max-w-content mx-auto px-5 pb-16 pt-28 w-full">
+        <div className="relative max-w-content mx-auto px-5 pt-24 pb-12 sm:pt-28 sm:pb-16 w-full">
           <RevealOnScroll>
-            <p className="eyebrow text-gold/50 mb-5">UNIT 2 · AYUTTHAYA</p>
-            <h1 className="font-display text-5xl md:text-7xl text-cream leading-tight mb-5 text-balance max-w-2xl">
+            <p className="eyebrow text-gold/50 mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
+            <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-tight mb-4 sm:mb-5 text-balance max-w-2xl">
               {t('title')}
             </h1>
-            <p className="font-body text-cream/45 text-lg max-w-xl leading-relaxed mb-10">
+            <p className="font-body text-cream/45 text-base sm:text-lg max-w-xl leading-relaxed mb-8 sm:mb-10">
               {t('subtitle')}
             </p>
 
             {/* Steps pill */}
-            <div className="inline-flex items-center gap-3 rounded-full border border-cream/10 bg-cream/[0.06] px-5 py-2.5">
+            <div className="inline-flex items-center gap-3 rounded-full border border-cream/10 bg-cream/[0.06] px-4 sm:px-5 py-2 sm:py-2.5">
               <span className="font-display text-gold">{STEPS.length}</span>
               <span className="font-body text-sm text-cream/50">{t('stepsPill')}</span>
             </div>
@@ -88,11 +88,11 @@ function SelfCheckinContent() {
           return (
             <RevealOnScroll key={step.key} delay={i * 60}>
               <div className={cn(
-                'max-w-content mx-auto py-16 lg:py-20',
+                'max-w-content mx-auto py-12 sm:py-16 lg:py-20',
                 i > 0 && 'border-t border-sand/40'
               )}>
                 <div className={cn(
-                  'flex flex-col lg:flex-row items-start lg:items-center gap-10 lg:gap-16',
+                  'flex flex-col lg:flex-row items-start lg:items-center gap-8 sm:gap-10 lg:gap-16',
                   !isEven && 'lg:flex-row-reverse'
                 )}>
                   {/* Photo */}
@@ -107,7 +107,7 @@ function SelfCheckinContent() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-charcoal/25 to-transparent" />
                       {/* Step badge */}
-                      <div className="absolute top-4 left-4 bg-charcoal/80 backdrop-blur-sm rounded-full px-4 py-1.5 border border-cream/10">
+                      <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-charcoal/80 backdrop-blur-sm rounded-full px-3 sm:px-4 py-1 sm:py-1.5 border border-cream/10">
                         <span className="eyebrow text-gold/70">{t('stepLabel', { n: i + 1 })}</span>
                       </div>
                     </div>
@@ -115,13 +115,13 @@ function SelfCheckinContent() {
 
                   {/* Text */}
                   <div className="lg:flex-1 min-w-0">
-                    <div className="flex items-baseline gap-5 mb-6">
-                      <span className="font-display text-8xl leading-none text-sand select-none tabular-nums">
+                    <div className="flex items-baseline gap-4 sm:gap-5 mb-4 sm:mb-6">
+                      <span className="font-display text-6xl sm:text-7xl md:text-8xl leading-none text-sand select-none tabular-nums">
                         {String(i + 1).padStart(2, '0')}
                       </span>
                       <Icon size={18} className="text-gold/50 shrink-0 mb-1" strokeWidth={1.5} aria-hidden="true" />
                     </div>
-                    <h2 className="font-display text-3xl md:text-4xl text-brown mb-4 text-balance">
+                    <h2 className="font-display text-2xl sm:text-3xl md:text-4xl text-brown mb-4 text-balance">
                       {t(`${step.key}.title`)}
                     </h2>
                     <p className="font-body text-charcoal/65 leading-relaxed text-base">
@@ -136,9 +136,9 @@ function SelfCheckinContent() {
       </section>
 
       {/* ── Help strip ───────────────────────────────────────────────────── */}
-      <section className="bg-charcoal px-5 py-16">
+      <section className="bg-charcoal px-5 py-12 sm:py-16">
         <RevealOnScroll>
-          <div className="max-w-content mx-auto flex flex-col sm:flex-row items-start gap-7">
+          <div className="max-w-content mx-auto flex flex-col sm:flex-row items-start gap-6 sm:gap-7">
             <div className="w-12 h-12 rounded-full bg-gold/20 flex items-center justify-center shrink-0">
               <Phone size={20} className="text-gold" strokeWidth={1.5} aria-hidden="true" />
             </div>

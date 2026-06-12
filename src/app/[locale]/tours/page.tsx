@@ -203,7 +203,7 @@ function TourSection({ tour, reversed = false }: { tour: Tour; reversed?: boolea
       </div>
 
       {/* ── Details panel ──────────────────────────────────────────────── */}
-      <div className="max-w-content mx-auto px-5 py-14 md:py-20">
+      <div className="max-w-content mx-auto px-5 py-10 sm:py-14 md:py-20">
         <div className={cn('grid lg:grid-cols-2 gap-12 lg:gap-20', reversed && 'lg:[&>*:first-child]:order-2')}>
 
           {/* Left: description + highlights */}
@@ -358,7 +358,7 @@ export default async function ToursPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: TOURS_JSONLD_STR }} />
 
       {/* ── Hero header ──────────────────────────────────────────────────── */}
-      <section className="relative bg-charcoal overflow-hidden py-28 md:py-36">
+      <section className="relative bg-charcoal overflow-hidden pt-20 pb-14 sm:py-28 md:py-36">
         {/* Temple silhouette bg */}
         <div className="absolute inset-0 opacity-[0.06]">
           <svg viewBox="0 0 1440 320" className="absolute bottom-0 w-full" fill="currentColor" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
@@ -373,20 +373,20 @@ export default async function ToursPage({
           <div className="section-rule justify-center mb-4">
             <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
           </div>
-          <h1 className="font-display text-5xl md:text-7xl text-cream mb-5 leading-tight">
+          <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream mb-5 leading-tight text-balance">
             Guided Bicycle Tours
           </h1>
-          <p className="font-body text-base md:text-lg text-cream/55 max-w-xl mx-auto mb-10 leading-relaxed">
+          <p className="font-body text-base md:text-lg text-cream/55 max-w-xl mx-auto mb-8 sm:mb-10 leading-relaxed">
             Discover the ancient capital of Siam on two wheels — through temples, markets, riverside villages, and a thousand years of history.
           </p>
 
           {/* Tour anchor pills */}
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
             {TOURS.map((t) => (
               <a
                 key={t.id}
                 href={`#${t.id}`}
-                className="group flex items-center gap-2 rounded-full border border-cream/20 px-5 py-2.5 text-sm font-body text-cream/70 hover:border-gold/50 hover:text-gold transition-all duration-fast"
+                className="group flex items-center gap-2 rounded-full border border-cream/20 px-4 sm:px-5 py-2 sm:py-2.5 text-sm font-body text-cream/70 hover:border-gold/50 hover:text-gold transition-all duration-fast active:scale-[0.97]"
               >
                 {t.badgeType === 'day' ? <Sun size={13} className="group-hover:text-gold transition-colors" /> : <Moon size={13} className="group-hover:text-gold transition-colors" />}
                 {t.name}
@@ -408,7 +408,7 @@ export default async function ToursPage({
       <TourSection tour={TOURS[2]} />
 
       {/* ── Bottom CTA ────────────────────────────────────────────────────── */}
-      <section className="bg-sand/25 py-20 px-5">
+      <section className="bg-sand/25 py-14 sm:py-20 px-5">
         <RevealOnScroll className="max-w-2xl mx-auto text-center">
           <div className="section-rule mb-4">
             <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />

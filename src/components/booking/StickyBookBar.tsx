@@ -65,33 +65,36 @@ export function StickyBookBar({
       // @ts-expect-error — `inert` is a valid HTML attribute, types lag the spec
       inert={!visible ? '' : undefined}
     >
-      <div className="flex items-center justify-between gap-4 px-6 py-4 safe-area-inset-bottom">
+      <div
+        className="flex items-center justify-between gap-3 px-4 sm:px-6 pt-3 pb-3"
+        style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+      >
         {pricing && (
           <div className="flex flex-col min-w-0">
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-charcoal/40 truncate">
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-charcoal/55 truncate">
               {t('summary.nights', { count: pricing.nights })} · ×{pricing.bedCount}
             </span>
             {pricing.weeklyApplied ? (
               <div className="flex items-baseline gap-2 mt-0.5">
-                <span className="font-display text-xl text-brown leading-tight">
+                <span className="font-display text-2xl text-brown leading-tight">
                   {formatThb(pricing.subtotalThb)}
                 </span>
-                <span className="font-mono text-[10px] text-charcoal/30 line-through tabular-nums">
+                <span className="font-mono text-[11px] text-charcoal/35 line-through tabular-nums">
                   {formatThb(originalSubtotal)}
                 </span>
               </div>
             ) : (
-              <span className="font-display text-xl text-brown leading-tight mt-0.5">
+              <span className="font-display text-2xl text-brown leading-tight mt-0.5">
                 {formatThb(pricing.subtotalThb)}
               </span>
             )}
             {pricing.weeklyApplied && (
-              <span className="font-mono text-[10px] uppercase tracking-wider text-celadon mt-0.5">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-celadon mt-0.5 truncate">
                 — {t('summary.weeklySavings', { amount: formatThb(weeklySavings) })}
               </span>
             )}
             {!pricing.weeklyApplied && projectedWeekly && (
-              <span className="font-mono text-[10px] uppercase tracking-wider text-celadon mt-0.5">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-celadon mt-0.5 truncate">
                 {nightsToWeekly === 1
                   ? t('summary.weeklyHintOne', {
                       amount: formatThb(projectedWeekly.savingsThb * pricing.bedCount),
@@ -103,7 +106,7 @@ export function StickyBookBar({
               </span>
             )}
             {!pricing.weeklyApplied && !projectedWeekly && (
-              <span className="font-mono text-[10px] uppercase tracking-wider text-charcoal/40 mt-0.5">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-charcoal/45 mt-0.5 truncate">
                 ※ {t('summary.payOnArrival')}
               </span>
             )}
@@ -113,7 +116,7 @@ export function StickyBookBar({
           onClick={onBook}
           disabled={disabled || loading || !visible}
           size="lg"
-          className="shrink-0"
+          className="shrink-0 min-h-12 px-6"
         >
           {t('cta.reserve')} →
         </Button>

@@ -34,7 +34,7 @@ function CoworkingContent() {
   return (
     <main className="min-h-[100dvh]">
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <section className="relative bg-charcoal overflow-hidden min-h-[60vh] flex items-end">
+      <section className="relative bg-charcoal overflow-hidden min-h-[50vh] sm:min-h-[60vh] flex items-end">
         {/* Background photo with dark overlay */}
         <div className="absolute inset-0">
           <Image
@@ -51,25 +51,25 @@ function CoworkingContent() {
         {/* Warm radial glow */}
         <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 60% 50% at 20% 100%, rgba(200,155,74,0.12) 0%, transparent 65%)' }} />
 
-        <div className="relative max-w-content mx-auto px-5 pb-16 pt-28 w-full">
+        <div className="relative max-w-content mx-auto px-5 pt-24 pb-12 sm:pt-28 sm:pb-16 w-full">
           <RevealOnScroll>
-            <p className="eyebrow text-gold/50 mb-5">UNIT 2 · AYUTTHAYA</p>
-            <h1 className="font-display text-5xl md:text-7xl text-cream leading-tight mb-6 text-balance max-w-3xl">
+            <p className="eyebrow text-gold/50 mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
+            <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-tight mb-5 sm:mb-6 text-balance max-w-3xl">
               {t('featuredTitle')}
             </h1>
-            <p className="font-body text-cream/45 text-lg max-w-xl leading-relaxed mb-10">
+            <p className="font-body text-cream/45 text-base sm:text-lg max-w-xl leading-relaxed mb-8 sm:mb-10">
               {t('featuredSubtitle')}
             </p>
 
             {/* Hours + pricing pills */}
-            <div className="flex flex-wrap gap-3">
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-cream/10 bg-cream/[0.06] px-5 py-2.5">
+            <div className="flex flex-wrap gap-2.5 sm:gap-3">
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-cream/10 bg-cream/[0.06] px-4 sm:px-5 py-2 sm:py-2.5">
                 <Clock size={14} className="text-gold/60" strokeWidth={1.5} />
                 <span className="font-body text-sm text-cream/60">
                   {t('hours')} &nbsp;·&nbsp; <span className="text-cream/35">{t('closed')}</span>
                 </span>
               </div>
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-cream/10 bg-cream/[0.06] px-5 py-2.5">
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-cream/10 bg-cream/[0.06] px-4 sm:px-5 py-2 sm:py-2.5">
                 <Users size={14} className="text-gold/60" strokeWidth={1.5} />
                 <span className="font-body text-sm text-cream/60">
                   {t('price')} &nbsp;·&nbsp; <span className="text-cream/35">{t('capacity')}</span>
@@ -81,7 +81,7 @@ function CoworkingContent() {
       </section>
 
       {/* ── Features ─────────────────────────────────────────────────── */}
-      <section className="bg-cream py-24 px-5">
+      <section className="bg-cream py-16 sm:py-20 md:py-24 px-5">
         <div className="max-w-content mx-auto">
           <div className="grid lg:grid-cols-2 gap-16 items-start">
 

@@ -107,7 +107,7 @@ function BookPageInner({ locale }: { locale: string }) {
 
   return (
     <main className="min-h-[100dvh] bg-cream pb-28 md:pb-16">
-      <div className="max-w-content mx-auto px-6 lg:px-10 pt-12 lg:pt-20 lg:grid lg:grid-cols-[1fr_280px] lg:gap-16 lg:items-start">
+      <div className="max-w-content mx-auto px-5 sm:px-6 lg:px-10 pt-7 sm:pt-10 lg:pt-20 lg:grid lg:grid-cols-[1fr_280px] lg:gap-16 lg:items-start">
         {pricing && (
           <aside className="hidden lg:block lg:order-last">
             <div className="sticky top-24 space-y-5">
@@ -136,16 +136,16 @@ function BookPageInner({ locale }: { locale: string }) {
           </aside>
         )}
         <div>
-          <header className="mb-16">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-charcoal/40 mb-4">
+          <header className="mb-10 sm:mb-14 lg:mb-16">
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-charcoal/40 mb-3 sm:mb-4">
               unit 2 · ayutthaya
             </p>
-            <h1 className="font-display text-5xl md:text-6xl lowercase text-brown leading-[0.95] tracking-tight">
+            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lowercase text-brown leading-[0.95] tracking-tight text-balance">
               {t('title').toLowerCase()}.
             </h1>
           </header>
 
-          <nav aria-label="Booking steps" className="flex items-baseline gap-6 mb-14 font-mono text-xs">
+          <nav aria-label="Booking steps" className="flex flex-wrap items-baseline gap-x-5 gap-y-2 sm:gap-6 mb-10 sm:mb-14 font-mono text-xs">
             {stepIndex > 0 && (
               <button
                 onClick={() => setStep(STEPS[stepIndex - 1]!)}

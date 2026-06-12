@@ -76,21 +76,21 @@ export default async function PlanAroundPage({ params, searchParams }: PlanAroun
   return (
     <main id="main-content">
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="py-20 md:py-28 px-5 text-center max-w-3xl mx-auto">
-        <KranokDivider className="py-6" />
+      <section className="pt-14 pb-12 sm:py-20 md:py-28 px-5 text-center max-w-3xl mx-auto">
+        <KranokDivider className="py-5 sm:py-6" />
         <RevealOnScroll>
-          <p className="font-body text-xs uppercase tracking-widest text-gold/70 mb-4">
+          <p className="font-body text-xs uppercase tracking-widest text-gold/70 mb-3 sm:mb-4">
             UNIT 2 · AYUTTHAYA
           </p>
-          <h1 className="font-display text-4xl md:text-5xl lg:text-6xl text-brown leading-tight mb-5">
+          <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-brown leading-tight mb-4 sm:mb-5 text-balance">
             {t('title')}
           </h1>
-          <p className="font-body text-base md:text-lg text-charcoal/55 leading-relaxed mb-8">
+          <p className="font-body text-base md:text-lg text-charcoal/55 leading-relaxed mb-7 sm:mb-8">
             {t('subtitle')}
           </p>
 
           {/* Summary pill row */}
-          <div className="flex flex-wrap items-center justify-center gap-3 mb-10 font-body text-xs text-charcoal/45">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8 sm:mb-10 font-body text-xs text-charcoal/45">
             <span className="px-3 py-1.5 rounded-full bg-sand/60 border border-sand">
               {t('summary', { stops: totalStops, totalMins: itinerary.totalMins })}
             </span>
@@ -198,8 +198,8 @@ export default async function PlanAroundPage({ params, searchParams }: PlanAroun
       <KranokDivider />
 
       {/* ── Map ──────────────────────────────────────────────────────────── */}
-      <section className="py-16 px-5 max-w-content mx-auto">
-        <RevealOnScroll className="text-center mb-10">
+      <section className="py-12 sm:py-16 px-5 max-w-content mx-auto">
+        <RevealOnScroll className="text-center mb-8 sm:mb-10">
           <div className="section-rule">
             <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
           </div>
@@ -234,10 +234,10 @@ export default async function PlanAroundPage({ params, searchParams }: PlanAroun
       </section>
 
       {/* ── CTAs ─────────────────────────────────────────────────────────── */}
-      <section className="py-20 px-5 bg-charcoal">
-        <RevealOnScroll className="max-w-lg mx-auto text-center space-y-6">
+      <section className="py-14 sm:py-20 px-5 bg-charcoal">
+        <RevealOnScroll className="max-w-lg mx-auto text-center space-y-5 sm:space-y-6">
           <div className="w-8 h-px bg-gold/40 mx-auto" />
-          <h2 className="font-display text-3xl md:text-4xl text-cream">
+          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl text-cream">
             {t('ctaHeadline')}
           </h2>
           <p className="font-body text-base text-cream/50 leading-relaxed">

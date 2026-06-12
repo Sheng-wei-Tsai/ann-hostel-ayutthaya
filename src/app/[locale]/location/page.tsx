@@ -107,23 +107,23 @@ export default async function LocationPage() {
           style={{ background: 'radial-gradient(ellipse 55% 60% at 80% 60%, rgba(200,155,74,0.08) 0%, transparent 65%)' }}
         />
 
-        <div className="relative max-w-content mx-auto px-5 pt-28 pb-16">
+        <div className="relative max-w-content mx-auto px-5 pt-24 pb-10 sm:pt-28 sm:pb-16">
           <RevealOnScroll>
-            <p className="eyebrow text-gold/50 mb-5">UNIT 2 · AYUTTHAYA</p>
-            <h1 className="font-display text-5xl md:text-7xl text-cream leading-tight mb-5 text-balance">
+            <p className="eyebrow text-gold/50 mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
+            <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-tight mb-5 text-balance">
               {t('title')}
             </h1>
             {/* Address pill */}
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-cream/10 bg-cream/[0.06] px-5 py-2.5">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-cream/10 bg-cream/[0.06] px-4 sm:px-5 py-2.5 max-w-full">
               <MapPin size={13} className="text-gold/60 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-              <span className="font-body text-sm text-cream/55">{t('address')}</span>
+              <span className="font-body text-sm text-cream/55 truncate">{t('address')}</span>
             </div>
           </RevealOnScroll>
         </div>
       </section>
 
       {/* ── Map + Nearby ──────────────────────────────────────────────────── */}
-      <section className="bg-cream px-5 py-16">
+      <section className="bg-cream px-5 py-12 sm:py-16">
         <div className="max-w-content mx-auto">
           <div className="lg:grid lg:grid-cols-3 lg:gap-10 space-y-10 lg:space-y-0 lg:items-start">
 
@@ -151,7 +151,7 @@ export default async function LocationPage() {
                   {nearbyItems.map((place) => (
                     <div
                       key={place.name}
-                      className="flex items-center gap-3.5 p-4 rounded-xl border border-sand/60 hover:border-sand hover:shadow-card transition-all duration-fast group"
+                      className="flex items-center gap-3 sm:gap-3.5 p-3.5 sm:p-4 rounded-xl border border-sand/60 hover:border-sand hover:shadow-card transition-all duration-fast group"
                     >
                       <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-celadon/10 shrink-0">
                         <place.Icon size={15} className="text-celadon group-hover:text-celadon/80 transition-colors" strokeWidth={1.5} aria-hidden="true" />

@@ -24,8 +24,10 @@ export function HeroBookCta() {
   return (
     <div
       className={cn(
-        'fixed bottom-6 right-5 z-40 transition-all duration-300',
-        'md:bottom-8 md:right-8',
+        'fixed z-40 transition-all duration-300',
+        // Offset above the iOS home indicator via the position, not inflated padding.
+        'right-4 md:right-8',
+        'bottom-[calc(1.25rem+env(safe-area-inset-bottom))] md:bottom-[calc(2rem+env(safe-area-inset-bottom))]',
         visible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 translate-y-4 pointer-events-none',
@@ -37,9 +39,10 @@ export function HeroBookCta() {
       <Link
         href={`/${locale}/book`}
         className={cn(
-          'group relative inline-flex items-center gap-5',
-          'bg-brown text-cream px-6 py-4',
-          'hover:bg-charcoal transition-colors duration-200',
+          'group relative inline-flex items-center gap-4 sm:gap-5',
+          'bg-brown text-cream px-5 py-3.5 sm:px-6 sm:py-4',
+          'shadow-float hover:bg-charcoal transition-colors duration-200',
+          'active:scale-[0.97]',
         )}
       >
         <span className="flex h-1.5 w-1.5 shrink-0">
@@ -48,7 +51,7 @@ export function HeroBookCta() {
         </span>
 
         <span className="flex flex-col items-start leading-none gap-1">
-          <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-cream/55">
+          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-cream/65">
             350 THB · night
           </span>
           <span className="font-display text-base lowercase tracking-tight">
