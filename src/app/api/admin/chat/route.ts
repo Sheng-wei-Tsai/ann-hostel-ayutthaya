@@ -22,7 +22,7 @@ const bodySchema = z.object({
 const SYSTEM_PROMPT = `You are the operations assistant for UNIT 2 Co-working Space & Hostel in Ayutthaya, Thailand.
 
 Property details:
-- Address: 77/5, Ho Ratthanachai, Ayutthaya 13000, Thailand
+- Address: 77/5, Ho Rattanachai, Ayutthaya 13000, Thailand
 - Capacity: 8 beds — 4-Bed Male Dormitory (beds A–D) + 4-Bed Female Dormitory (beds A–D)
 - Price: 350 THB per person per night
 - Self check-in via lockbox (code revealed 24h before check-in)

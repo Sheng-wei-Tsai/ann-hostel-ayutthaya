@@ -77,9 +77,9 @@ export function generateBookingIcs(params: BookingIcsParams): string {
   const summary = escapeIcsValue(
     `${bookingSummaryByLocale[locale] ?? bookingSummaryByLocale.en} — ${code}`
   )
-  const location = escapeIcsValue('77/5 Ho Ratthanachai, Ayutthaya 13000, Thailand')
+  const location = escapeIcsValue('77/5 Ho Rattanachai, Ayutthaya 13000, Thailand')
   const description = escapeIcsValue(
-    `Confirmation code: ${code}\\nContact: https://wa.me/66990022486\\nAddress: 77/5 Ho Ratthanachai, Ayutthaya, Thailand`
+    `Confirmation code: ${code}\\nContact: https://wa.me/66990022486\\nAddress: 77/5 Ho Rattanachai, Ayutthaya, Thailand`
   )
 
   return [

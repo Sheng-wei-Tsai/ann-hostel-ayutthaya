@@ -79,7 +79,7 @@ export default async function ConfirmationPage({
     title: `UNIT 2 Hostel — ${code}`,
     start: calCheckIn,
     end: calCheckOut,
-    location: '77/5 Ho Ratthanachai, Ayutthaya 13000, Thailand',
+    location: '77/5 Ho Rattanachai, Ayutthaya 13000, Thailand',
     description: `Confirmation: ${code}\nhttps://wa.me/66990022486`,
   })
 

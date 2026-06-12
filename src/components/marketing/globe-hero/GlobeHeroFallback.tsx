@@ -71,7 +71,7 @@ export function GlobeHeroFallback() {
           <div className="absolute top-8 right-8 z-10 flex items-center gap-3 backdrop-blur-sm px-3 py-2 border-t border-b border-cream/40">
             <span className="h-1.5 w-1.5 rounded-full bg-cream" aria-hidden />
             <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-cream">
-              14.3549°N · 100.5565°E
+              14.3570°N · 100.5777°E
             </span>
           </div>
         </div>

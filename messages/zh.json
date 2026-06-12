@@ -86,7 +86,7 @@
     },
     "location": {
       "title": "找到我们",
-      "address": "泰国大城府 Ho Ratthanachai 路 77/5 号",
+      "address": "泰国大城府 Ho Rattanachai 路 77/5 号",
       "distance1": "距拉差布拉那寺 1.3 公里",
       "distance2": "距大城历史公园 3 公里",
       "distance3": "距便利店 1.2 公里"
@@ -269,7 +269,7 @@
   },
   "location": {
     "title": "位置与景点",
-    "address": "乍佩隆船码头巷 · 泰国大城府 13000，Ho Ratthanachai 路 77/5 号",
+    "address": "乍佩隆船码头巷 · 泰国大城府 13000，Ho Rattanachai 路 77/5 号",
     "getDirections": "获取路线",
     "nearbyTitle": "周边景点"
   },
@@ -296,7 +296,7 @@
       "emailLabel": "电子邮件",
       "addressTitle": "在大城找到我们",
       "soi": "乍佩隆船码头巷 (Soi Tha Rot Chao Phrom)",
-      "addressFull": "泰国大城府 13000，Ho Ratthanachai 路 77/5 号",
+      "addressFull": "泰国大城府 13000，Ho Rattanachai 路 77/5 号",
       "openInMaps": "在 Google 地图中打开"
     },
     "selfCheckinLink": "查看完整指南 →",
@@ -348,7 +348,7 @@
     "facebook": "Facebook",
     "addressLabel": "地址",
     "hoursLabel": "营业时间",
-    "address": "77/5 Ho Ratthanachai, 大城 13000",
+    "address": "77/5 Ho Rattanachai, 大城 13000",
     "hours": "每日开放 · 24小时自助入住",
     "line": "LINE",
     "soiLabel": "巷",
@@ -364,7 +364,7 @@
   },
   "footer": {
     "soi": "乍佩隆船码头巷",
-    "address": "77/5 Ho Ratthanachai, 大城 13000, 泰国",
+    "address": "77/5 Ho Rattanachai, 大城 13000, 泰国",
     "houseRules": "旅馆规定",
     "privacy": "隐私政策",
     "copyright": "© {year} UNIT 2 联合办公空间 & 青年旅馆",
@@ -513,7 +513,7 @@
     "subtitle": "您入住所需的一切，全天候24小时",
     "step1": {
       "title": "抵达UNIT 2",
-      "body": "我们的地址是泰国大城77/5 Ho Ratthanachai。入住时间从14:00开始。旅馆距大城火车站和市中心寺庙步行即可抵达。"
+      "body": "我们的地址是泰国大城77/5 Ho Rattanachai。入住时间从14:00开始。旅馆距大城火车站和市中心寺庙步行即可抵达。"
     },
     "step2": {
       "title": "找到钥匙箱",

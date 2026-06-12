@@ -23,7 +23,7 @@ const copy = {
     total: 'Total',
     payNote: 'No payment is required now. You pay 350 THB / night in cash upon arrival.',
     contact: 'Need to reach us? WhatsApp +66 990022486 or email unittwo.ayu@gmail.com',
-    address: '77/5 Ho Ratthanachai, Ayutthaya, Thailand',
+    address: '77/5 Ho Rattanachai, Ayutthaya, Thailand',
     footer: '© UNIT 2 Co-working Space & Hostel, Ayutthaya',
   },
   th: {
@@ -51,7 +51,7 @@ const copy = {
     total: '总计',
     payNote: '无需现在付款，入住时以现金支付 350 泰铢/晚。',
     contact: '需要联系我们？WhatsApp +66 990022486 或发邮件至 unittwo.ayu@gmail.com',
-    address: '泰国大城府 Ho Ratthanachai 77/5',
+    address: '泰国大城府 Ho Rattanachai 77/5',
     footer: '© UNIT 2 联合办公空间 & 旅馆，大城府',
   },
 }

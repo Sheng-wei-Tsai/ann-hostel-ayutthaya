@@ -127,8 +127,8 @@ export async function getPlacePhotos(placeId: string): Promise<PlacePhoto[]> {
 
 export async function searchTextPlace(
   query: string,
-  nearLat = 14.3569,
-  nearLng = 100.568,
+  nearLat = 14.3570,
+  nearLng = 100.5777,
 ): Promise<TextSearchResult | null> {
   try {
     const res = await fetch(`${PLACES_BASE}/places:searchText?key=${key()}`, {

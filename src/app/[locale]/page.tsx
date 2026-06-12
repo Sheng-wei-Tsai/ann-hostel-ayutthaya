@@ -35,7 +35,7 @@ const HOSTEL_JSONLD = {
   email: 'unittwo.ayu@gmail.com',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: '77/5, Ho Ratthanachai',
+    streetAddress: '77/5, Ho Rattanachai',
     addressLocality: 'Ayutthaya',
     addressRegion: 'Phra Nakhon Si Ayutthaya',
     postalCode: '13000',
@@ -43,8 +43,8 @@ const HOSTEL_JSONLD = {
   },
   geo: {
     '@type': 'GeoCoordinates',
-    latitude: 14.3549,
-    longitude: 100.5565,
+    latitude: 14.3570,
+    longitude: 100.5777,
   },
   priceRange: '฿',
   checkinTime: '14:00',

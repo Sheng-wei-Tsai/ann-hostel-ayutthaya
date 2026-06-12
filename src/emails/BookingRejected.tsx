@@ -23,7 +23,7 @@ const copy = {
     reasonLabel: "Owner's note",
     suggestion: 'Please try different dates or contact us on WhatsApp to check availability.',
     contact: 'WhatsApp +66 990022486 or email unittwo.ayu@gmail.com',
-    address: '77/5 Ho Ratthanachai, Ayutthaya, Thailand',
+    address: '77/5 Ho Rattanachai, Ayutthaya, Thailand',
     footer: '© UNIT 2 Co-working Space & Hostel, Ayutthaya',
   },
   th: {
@@ -51,7 +51,7 @@ const copy = {
     reasonLabel: '房主留言',
     suggestion: '请尝试其他日期，或通过 WhatsApp 联系我们查询可用床位。',
     contact: 'WhatsApp +66 990022486 或发邮件至 unittwo.ayu@gmail.com',
-    address: '泰国大城府 Ho Ratthanachai 77/5',
+    address: '泰国大城府 Ho Rattanachai 77/5',
     footer: '© UNIT 2 联合办公空间 & 旅馆，大城府',
   },
 }
