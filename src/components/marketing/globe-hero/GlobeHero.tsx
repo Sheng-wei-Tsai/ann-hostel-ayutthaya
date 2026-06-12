@@ -67,12 +67,15 @@ export default function GlobeHero() {
   const containerRef      = useRef<HTMLDivElement>(null)
   const progressRef       = useScrollProgress(containerRef)
   const isUserInteracting = useRef(false)
-  const { canRender3D, textureSize, sphereSegments, isMobile } = useDeviceCapability()
+  const [contextLost, setContextLost] = useState(false)
+  const { canRender3D, textureSize, sphereSegments, isMobile, dprMax, antialias, starCount } =
+    useDeviceCapability()
 
   const t     = useTranslations('home.globeHero')
   const tHero = useTranslations('home.hero')
 
-  if (!canRender3D) {
+  // No WebGL, or the GPU dropped the context mid-session → static hero, no crash.
+  if (!canRender3D || contextLost) {
     return <GlobeHeroFallback />
   }
 
@@ -90,6 +93,10 @@ export default function GlobeHero() {
             isUserInteracting={isUserInteracting}
             textureSize={textureSize}
             sphereSegments={sphereSegments}
+            dprMax={dprMax}
+            antialias={antialias}
+            starCount={starCount}
+            onContextLost={() => setContextLost(true)}
           />
         </div>
 

@@ -6,6 +6,7 @@ import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { ThailandMarker } from './ThailandMarker'
 import { AtmosphereGlow } from './AtmosphereGlow'
+import { smoothingAlpha } from './smoothing'
 
 // ── Globe rotation constants ──────────────────────────────────────────────────
 // Three.js SphereGeometry UV mapping: phi=π/2 → +Z (90°W = Americas faces camera at rotation=0)
@@ -17,12 +18,14 @@ const GLOBE_RADIUS = 1
 
 interface EarthGlobeProps {
   progress: React.RefObject<number>
+  isUserInteracting: React.RefObject<boolean>
   textureSize: '1k' | '2k' | '4k'
   sphereSegments: number
 }
 
 export function EarthGlobe({
   progress,
+  isUserInteracting,
   textureSize,
   sphereSegments,
 }: EarthGlobeProps) {
@@ -41,24 +44,29 @@ export function EarthGlobe({
 
   useFrame((_, delta) => {
     if (!groupRef.current) return
+    // While the user drags, OrbitControls owns the camera — freeze self-rotation
+    // so the globe doesn't compound-spin against the drag (the "not smooth" jank).
+    if (isUserInteracting.current) return
+
     const p = progress.current
+    const d = Math.min(delta, 1 / 30)  // clamp after a backgrounded tab to avoid a jump
 
     if (p < 0.33) {
       // Phase 1: gentle auto-spin then start approaching Thailand
       const phaseT    = p / 0.33
-      const autoSpin  = 0.10 * delta * (1 - phaseT)  // slow auto-rotate
+      const autoSpin  = 0.10 * d * (1 - phaseT)  // slow auto-rotate (delta-scaled)
       groupRef.current.rotation.y += autoSpin
       groupRef.current.rotation.y = THREE.MathUtils.lerp(
         groupRef.current.rotation.y,
         THAILAND_Y_ROT,
-        phaseT * 0.035,
+        smoothingAlpha(phaseT * 0.035, d),
       )
     } else {
       // Phase 2+: snap to Thailand with damped approach
       groupRef.current.rotation.y = THREE.MathUtils.lerp(
         groupRef.current.rotation.y,
         THAILAND_Y_ROT,
-        0.055,
+        smoothingAlpha(0.055, d),
       )
     }
   })

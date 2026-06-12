@@ -1,10 +1,11 @@
 'use client'
 
-import { Suspense, useRef } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { Canvas, useThree, useFrame } from '@react-three/fiber'
 import { Stars, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { EarthGlobe } from './EarthGlobe'
+import { smoothingAlpha } from './smoothing'
 
 // Ayutthaya surface normal in world space (after globe rotation THAILAND_Y_ROT=2.957)
 // Camera flies in ALONG this vector — gives the true "Google Earth dive" path.
@@ -36,7 +37,7 @@ function CameraAnimator({ progress, isUserInteracting, controlsRef }: CameraAnim
   const lookAtNow = useRef(new THREE.Vector3(0, 0, 0))
 
   // Run at priority 1 — AFTER OrbitControls (priority 0) so we always win
-  useFrame(() => {
+  useFrame((_, delta) => {
     const ctrl = controlsRef.current
 
     if (isUserInteracting.current) {
@@ -85,8 +86,10 @@ function CameraAnimator({ progress, isUserInteracting, controlsRef }: CameraAnim
       wantFov  = THREE.MathUtils.lerp(28, 18, t)
     }
 
-    // ── Responsive lerp — 0.18 = smooth but snappy (not laggy 0.04) ─────────
-    const k = 0.18
+    // ── Responsive lerp — 0.18 base, delta-normalized so it feels the same at
+    //    30 / 60 / 120Hz (a fixed per-frame constant stutters on variable framerate) ─
+    const d = Math.min(delta, 1 / 30)
+    const k = smoothingAlpha(0.18, d)
     camera.position.lerp(wantPos, k)
     lookAtNow.current.lerp(wantLook, k)
     camera.lookAt(lookAtNow.current)
@@ -101,11 +104,31 @@ function CameraAnimator({ progress, isUserInteracting, controlsRef }: CameraAnim
   return null
 }
 
+// Swaps to the static fallback if the GPU drops the WebGL context (low-end mobile
+// memory pressure) instead of leaving a frozen black canvas.
+function ContextLossGuard({ onLost }: { onLost: () => void }) {
+  const { gl } = useThree()
+  useEffect(() => {
+    const canvas = gl.domElement
+    const handle = (e: Event) => {
+      e.preventDefault()  // lets the browser attempt restore; we degrade gracefully
+      onLost()
+    }
+    canvas.addEventListener('webglcontextlost', handle, false)
+    return () => canvas.removeEventListener('webglcontextlost', handle)
+  }, [gl, onLost])
+  return null
+}
+
 interface GlobeSceneProps {
   progress: React.RefObject<number>
   isUserInteracting: React.RefObject<boolean>
   textureSize: '1k' | '2k' | '4k'
   sphereSegments: number
+  dprMax: number
+  antialias: boolean
+  starCount: number
+  onContextLost: () => void
 }
 
 export function GlobeScene({
@@ -113,18 +136,23 @@ export function GlobeScene({
   isUserInteracting,
   textureSize,
   sphereSegments,
+  dprMax,
+  antialias,
+  starCount,
+  onContextLost,
 }: GlobeSceneProps) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const controlsRef = useRef<any>(null)
 
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={[1, dprMax]}
       camera={{ position: [0, 0.5, 5.5], fov: 42, near: 0.01, far: 500 }}
       style={{ background: 'transparent' }}
-      gl={{ antialias: true, alpha: true }}
+      gl={{ antialias, alpha: true, powerPreference: 'high-performance' }}
       aria-hidden="true"
     >
+      <ContextLossGuard onLost={onContextLost} />
       {/* Lighting */}
       <ambientLight intensity={0.22} />
       <directionalLight position={[6, 4, 4]} intensity={1.6} color="#fff8f0" />
@@ -132,7 +160,7 @@ export function GlobeScene({
       <pointLight position={[0, 8, 0]} intensity={0.4} color="#fff0d0" />
 
       {/* Stars */}
-      <Stars radius={90} depth={70} count={2000} factor={4} saturation={0} fade speed={0.3} />
+      <Stars radius={90} depth={70} count={starCount} factor={4} saturation={0} fade speed={0.3} />
 
       {/*
         OrbitControls:
@@ -172,6 +200,7 @@ export function GlobeScene({
       <Suspense fallback={null}>
         <EarthGlobe
           progress={progress}
+          isUserInteracting={isUserInteracting}
           textureSize={textureSize}
           sphereSegments={sphereSegments}
         />
