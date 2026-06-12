@@ -10,7 +10,6 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAvailabilityStream } from '@/lib/hooks/useAvailabilityStream'
 import { DateRangePicker } from '@/components/booking/DateRangePicker'
-import { Button } from '@/components/ui/button'
 import { Link } from '@/lib/i18n'
 
 function toYMD(d: Date): string {
@@ -78,58 +77,77 @@ export function AvailabilitySection() {
             />
           </div>
 
-          {/* Loading state — skeleton matching the result box */}
+          {/* Loading state — editorial strip placeholder */}
           {isLoading && (
             <div
-              className="rounded-xl border border-sand/60 bg-cream p-5 text-center animate-pulse"
+              className="border-y border-gold/25 py-6 flex items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-charcoal/40"
               aria-live="polite"
               aria-busy="true"
             >
-              <div className="mx-auto h-8 w-12 rounded-md bg-sand/60 mb-2" />
-              <div className="mx-auto h-3 w-32 rounded bg-sand/40 mb-3" />
-              <div className="flex items-center justify-center gap-1.5 text-xs font-body text-charcoal/40">
-                <Loader2 size={12} className="animate-spin" aria-hidden="true" />
-                <span>{t('checking')}</span>
-              </div>
+              <Loader2 size={12} className="animate-spin" aria-hidden="true" />
+              <span>{t('checking')}</span>
             </div>
           )}
 
-          {/* Availability result */}
+          {/* Stream failed before delivering a snapshot — say so instead of
+              spinning forever or showing nothing. */}
+          {hasSelection && !isLoading && error && beds.length === 0 && (
+            <div
+              className="border-y border-error/30 py-6 text-center"
+              aria-live="polite"
+            >
+              <p className="text-sm font-body text-charcoal/65">{t('loadFailed')}</p>
+            </div>
+          )}
+
+          {/* Availability result — editorial strip, not a boxed widget */}
           {hasSelection && !isLoading && beds.length > 0 && (
             <div
-              className={cn(
-                'rounded-xl border p-5 text-center transition-all duration-base',
-                allBooked
-                  ? 'border-error/30 bg-error/5'
-                  : 'border-success/30 bg-success/5'
-              )}
+              className="border-y border-gold/25 py-5 flex items-end justify-between gap-4"
               aria-live="polite"
             >
               {allBooked ? (
                 <>
-                  <p className="font-display text-xl text-error mb-1">{t('allBooked')}</p>
-                  <p className="text-sm font-body text-charcoal/55 italic">{t('justTaken')}</p>
+                  <div className="flex items-baseline gap-4">
+                    <span className="font-display text-5xl leading-none text-terracotta tabular-nums">0</span>
+                    <span className="font-display text-xl text-terracotta">{t('allBooked')}</span>
+                  </div>
+                  <p className="text-sm font-body text-charcoal/55 italic text-right">{t('justTaken')}</p>
                 </>
               ) : (
                 <>
-                  <p className="font-display text-4xl text-success mb-1 leading-none">
-                    {uniqueAvailableBeds}
+                  <p className="flex items-baseline gap-3">
+                    <span className="font-display text-5xl leading-none text-brown tabular-nums">
+                      {uniqueAvailableBeds}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-charcoal/45">
+                      {uniqueAvailableBeds === 1 ? t('bedsLabelOne') : t('bedsLabel')}
+                    </span>
                   </p>
-                  <p className="text-sm font-body text-charcoal/55">
-                    {t('bedsLeft', { count: uniqueAvailableBeds })}
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-gold whitespace-nowrap">
+                    350 THB · {t('perNightLabel')}
                   </p>
                 </>
               )}
             </div>
           )}
 
-          {/* Book CTA */}
+          {/* Book CTA — same editorial block as the hero CTA */}
           {hasSelection && !allBooked && beds.length > 0 && (
-            <Button asChild size="lg" className="w-full">
-              <Link href={`/book?from=${checkIn}&to=${checkOut}`}>
-                {t('bookNow')}
-              </Link>
-            </Button>
+            <Link
+              href={`/book?from=${checkIn}&to=${checkOut}`}
+              className="group flex w-full items-center justify-center gap-4 bg-brown px-8 py-4 text-cream hover:bg-charcoal transition-colors duration-200"
+            >
+              <span className="font-display text-base lowercase tracking-tight">
+                {t('bookNow').toLowerCase()}
+              </span>
+              <span
+                aria-hidden
+                className="font-mono text-base text-cream/70 transition-transform duration-200 group-hover:translate-x-1"
+              >
+                →
+              </span>
+            </Link>
           )}
         </div>
       </div>

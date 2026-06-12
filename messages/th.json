@@ -56,7 +56,11 @@
       "nights_other": "{count} คืน",
       "checkAvailability": "ตรวจสอบห้องว่าง",
       "bookNow": "จองเลย",
-      "checking": "กำลังตรวจสอบห้องว่าง…"
+      "checking": "กำลังตรวจสอบห้องว่าง…",
+      "loadFailed": "ไม่สามารถโหลดข้อมูลห้องว่างได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง หรือติดต่อเราทาง WhatsApp",
+      "bedsLabelOne": "เตียงว่าง",
+      "bedsLabel": "เตียงว่าง",
+      "perNightLabel": "คืน"
     },
     "rooms": {
       "title": "ห้องของเรา",

@@ -91,6 +91,10 @@ export function useAvailabilityStream({ from, to, enabled = true }: UseAvailabil
           dispatch({ type: 'update', beds: payload.beds, ts: payload.ts ?? Date.now() })
         } else if (payload.type === 'availability_reset' && payload.beds) {
           dispatch({ type: 'reset', beds: payload.beds, ts: payload.ts ?? Date.now() })
+        } else if (payload.type === 'snapshot_error') {
+          // Server could not load availability — stop the loading state and
+          // let the UI show an error instead of spinning forever.
+          dispatch({ type: 'error', message: 'snapshot_failed' })
         } else if (payload.type === 'reconnect') {
           // Server asked us to reconnect (e.g. after cold start)
           es.close()

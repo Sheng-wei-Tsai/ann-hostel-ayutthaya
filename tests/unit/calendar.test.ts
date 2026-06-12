@@ -46,7 +46,7 @@ describe('generateBookingIcs', () => {
 
   it('includes the hostel address as LOCATION', () => {
     const ics = generateBookingIcs(base)
-    expect(ics).toContain('LOCATION:77/5 Ho Ratthanachai\\, Ayutthaya 13000\\, Thailand')
+    expect(ics).toContain('LOCATION:77/5 Ho Rattanachai\\, Ayutthaya 13000\\, Thailand')
   })
 
   it('includes the confirmation code in SUMMARY', () => {
@@ -132,7 +132,7 @@ describe('generateGoogleCalendarUrl', () => {
     title: 'UNIT 2 Hostel Check-in',
     start: new Date('2026-05-10T07:00:00Z'), // 14:00 ICT
     end: new Date('2026-05-13T05:00:00Z'),   // 12:00 ICT
-    location: '77/5 Ho Ratthanachai, Ayutthaya 13000, Thailand',
+    location: '77/5 Ho Rattanachai, Ayutthaya 13000, Thailand',
     description: 'Confirmation: UNIT2ABC',
   }
 

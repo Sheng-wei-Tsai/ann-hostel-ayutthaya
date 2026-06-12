@@ -154,6 +154,9 @@ export async function GET(request: Request) {
           send(JSON.stringify({ type: 'availability_reset', beds, ts: Date.now() }))
         } catch (err) {
           logger.error('sse.snapshot_failed', { ip, error: String(err) })
+          // Tell the client — without this frame the UI spinner waits forever
+          // for a snapshot that will never arrive.
+          send(JSON.stringify({ type: 'snapshot_error', ts: Date.now() }))
         }
       }
 

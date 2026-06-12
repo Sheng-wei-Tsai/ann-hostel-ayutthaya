@@ -303,12 +303,11 @@ export function DateRangePicker({
                   {formatDate(checkOut, locale, { day: 'numeric', month: 'short' })}
                 </span>
               </div>
-              <div className="flex items-baseline gap-2">
-                <span className="font-display text-3xl text-brown leading-none tabular-nums">{nights}</span>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-charcoal/40">
-                  {nights === 1 ? t('nights', { count: nights }) : t('nights_other', { count: nights })}
-                </span>
-              </div>
+              {/* Single phrase — a big numeral next to "{count} nights" read as
+                  a duplicated "2 2 NIGHTS". */}
+              <span className="font-display text-2xl text-brown leading-none">
+                {nights === 1 ? t('nights', { count: nights }) : t('nights_other', { count: nights })}
+              </span>
             </div>
           ) : (
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-charcoal/40">

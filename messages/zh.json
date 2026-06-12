@@ -56,7 +56,11 @@
       "nights_other": "{count} 晚",
       "checkAvailability": "查看空位",
       "bookNow": "立即预订",
-      "checking": "正在查询空位…"
+      "checking": "正在查询空位…",
+      "loadFailed": "暂时无法加载床位信息，请稍后重试，或通过 WhatsApp 联系我们。",
+      "bedsLabelOne": "张床位可订",
+      "bedsLabel": "张床位可订",
+      "perNightLabel": "晚"
     },
     "rooms": {
       "title": "我们的客房",

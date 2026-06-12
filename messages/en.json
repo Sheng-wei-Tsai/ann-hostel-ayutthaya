@@ -56,7 +56,11 @@
       "nights_other": "{count} nights",
       "checkAvailability": "Check Availability",
       "bookNow": "Book Now",
-      "checking": "Checking availability…"
+      "checking": "Checking availability…",
+      "loadFailed": "We could not load availability right now. Please try again in a moment, or contact us on WhatsApp.",
+      "bedsLabelOne": "bed available",
+      "bedsLabel": "beds available",
+      "perNightLabel": "night"
     },
     "rooms": {
       "title": "Our Rooms",
