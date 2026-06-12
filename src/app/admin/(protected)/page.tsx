@@ -4,7 +4,7 @@ import { getDb } from '@/lib/db'
 import { reservations, guests, reservationBeds } from '@db/schema'
 import { eq, and, inArray, sql } from 'drizzle-orm'
 import { Badge } from '@/components/ui/badge'
-import { CalendarDays, BedDouble, TrendingUp } from 'lucide-react'
+import { CalendarDays, BedDouble, TrendingUp, BellRing } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Dashboard' }
 
@@ -18,8 +18,13 @@ async function getDashboardData() {
   const today = todayBangkok()
   const db = getDb()
 
-  const [todayArrivals, todayDepartures, occupiedTonight, recentReservations] =
-    await Promise.all([
+  const [
+    todayArrivals,
+    todayDepartures,
+    occupiedTonight,
+    recentReservations,
+    pendingApproval,
+  ] = await Promise.all([
       // Check-ins today
       db
         .select({
@@ -88,11 +93,18 @@ async function getDashboardData() {
         .innerJoin(guests, eq(guests.id, reservations.guestId))
         .orderBy(sql`${reservations.createdAt} desc`)
         .limit(10),
+
+      // Bookings waiting for the owner's approve/reject decision
+      db
+        .select({ count: sql<number>`count(*)` })
+        .from(reservations)
+        .where(eq(reservations.status, 'pending_owner_approval')),
     ])
 
   const occupied = Number(occupiedTonight[0]?.count ?? 0)
+  const pendingApprovalCount = Number(pendingApproval[0]?.count ?? 0)
 
-  return { todayArrivals, todayDepartures, occupied, recentReservations }
+  return { todayArrivals, todayDepartures, occupied, recentReservations, pendingApprovalCount }
 }
 
 const STATUS_BADGE: Record<
@@ -100,6 +112,7 @@ const STATUS_BADGE: Record<
   React.ComponentProps<typeof Badge>['variant']
 > = {
   pending: 'pending',
+  pending_owner_approval: 'pending',
   confirmed: 'success',
   cancelled: 'error',
   noshow: 'error',
@@ -108,7 +121,7 @@ const STATUS_BADGE: Record<
 }
 
 export default async function AdminDashboardPage() {
-  const { todayArrivals, todayDepartures, occupied, recentReservations } =
+  const { todayArrivals, todayDepartures, occupied, recentReservations, pendingApprovalCount } =
     await getDashboardData()
 
   const totalBeds = 8
@@ -116,6 +129,25 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-8 max-w-5xl">
       <h1 className="font-display text-2xl text-brown">Dashboard</h1>
+
+      {/* Pending-approval banner — bookings waiting on the owner's decision */}
+      {pendingApprovalCount > 0 && (
+        <Link
+          href="/admin/reservations"
+          className="flex items-center justify-between gap-4 rounded-xl border border-gold/40 bg-gold/10 px-5 py-4 transition-colors hover:bg-gold/15"
+        >
+          <span className="flex items-center gap-3">
+            <BellRing size={20} className="text-gold shrink-0" />
+            <span className="font-body text-sm text-brown">
+              <strong className="font-semibold">
+                {pendingApprovalCount} booking{pendingApprovalCount === 1 ? '' : 's'}
+              </strong>{' '}
+              waiting for your approval
+            </span>
+          </span>
+          <span className="font-body text-xs text-brown/70 whitespace-nowrap">Review →</span>
+        </Link>
+      )}
 
       {/* Stats row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
