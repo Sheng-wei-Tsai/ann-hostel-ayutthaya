@@ -87,10 +87,18 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: '**.predicthq.com',
       },
-      // AllEvents.in event cover photos
+      // Google Events (via SerpApi) event images + Google-hosted thumbnails
       {
         protocol: 'https',
-        hostname: '**.allevents.in',
+        hostname: 'serpapi.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.googleusercontent.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.gstatic.com',
       },
       // Bandsintown artist / concert photos
       {

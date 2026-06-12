@@ -1,6 +1,6 @@
-// Events & Flights cron — runs every 6 hours (vercel.ts).
-// Events: Ticketmaster (international), PredictHQ (global-TH), Bandsintown (concerts),
-//         AllEvents.in (Bangkok), Eventpop (Thai platform).
+// Events & Flights cron — runs once daily (vercel.ts).
+// Events: Google Events via SerpApi (primary, Thailand-wide), PredictHQ (global-TH),
+//         Bandsintown (concerts), Eventpop (Thai platform).
 // Images: Wikimedia Commons fallback for events with no source image.
 // Flights: OpenSky historical + AeroDataBox (primary) / AviationStack (fallback) forward-looking.
 // Falls back gracefully — errors in one section do not abort the others.
@@ -9,13 +9,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { sql, isNull } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
 import { cachedEvents, cachedFlights, curatedEvents, scheduledFlights } from '@db/schema'
-import { fetchTicketmasterEvents } from '@/lib/ticketmaster'
+import { fetchGoogleEvents } from '@/lib/google-events'
 import { fetchArrivals, AIRPORTS } from '@/lib/opensky'
 import { fetchEventpopEvents } from '@/lib/eventpop'
 import { fetchScheduledArrivals } from '@/lib/aviation'
 import { fetchAerodataboxArrivals } from '@/lib/aerodatabox'
 import { fetchPredictHqEvents } from '@/lib/predicthq'
-import { fetchAllEventsEvents } from '@/lib/allevents'
 import { fetchBandsintownEvents } from '@/lib/bandsintown'
 import { fetchWikimediaImage, buildImageQuery } from '@/lib/wikimedia-image'
 import { logger } from '@/lib/logger'
@@ -76,7 +75,6 @@ export async function GET(request: NextRequest) {
   const results = {
     eventsUpserted: 0,
     phqEventsUpserted: 0,
-    aeEventsUpserted: 0,
     bitEventsUpserted: 0,
     localEventsUpserted: 0,
     flightsRefreshed: 0,
@@ -85,9 +83,9 @@ export async function GET(request: NextRequest) {
     errors: [] as string[],
   }
 
-  // ── Ticketmaster (international Bangkok events) ───────────────────────────────
+  // ── Google Events via SerpApi (primary — Thailand-wide) ──────────────────────
   try {
-    const events = await fetchTicketmasterEvents()
+    const events = await fetchGoogleEvents()
     if (events.length > 0) {
       await db
         .insert(cachedEvents)
@@ -122,12 +120,12 @@ export async function GET(request: NextRequest) {
           },
         })
       results.eventsUpserted = events.length
-      logger.info('cron.events.ticketmaster_ok', { count: events.length })
+      logger.info('cron.events.google_events_ok', { count: events.length })
     }
   } catch (err) {
-    const msg = `ticketmaster: ${String(err)}`
+    const msg = `google_events: ${String(err)}`
     results.errors.push(msg)
-    logger.error('cron.events.ticketmaster_failed', { error: msg })
+    logger.error('cron.events.google_events_failed', { error: msg })
   }
 
   // ── PredictHQ (global Thailand events) ───────────────────────────────────────
@@ -172,50 +170,6 @@ export async function GET(request: NextRequest) {
     const msg = `predicthq: ${String(err)}`
     results.errors.push(msg)
     logger.error('cron.events.predicthq_failed', { error: msg })
-  }
-
-  // ── AllEvents.in (Bangkok city events) ───────────────────────────────────────
-  try {
-    const events = await fetchAllEventsEvents()
-    if (events && events.length > 0) {
-      await db
-        .insert(cachedEvents)
-        .values(
-          events.map((e) => ({
-            externalId: e.externalId,
-            title: e.title,
-            venue: e.venue,
-            city: e.city,
-            eventDate: e.eventDate,
-            imageUrl: e.imageUrl,
-            ticketUrl: e.ticketUrl,
-            priceMin: e.priceMin,
-            genre: e.genre,
-            fetchedAt: e.fetchedAt,
-            expiresAt: e.expiresAt,
-          })),
-        )
-        .onConflictDoUpdate({
-          target: cachedEvents.externalId,
-          set: {
-            title: sql`excluded.title`,
-            venue: sql`excluded.venue`,
-            city: sql`excluded.city`,
-            eventDate: sql`excluded.event_date`,
-            imageUrl: sql`COALESCE(excluded.image_url, cached_events.image_url)`,
-            ticketUrl: sql`excluded.ticket_url`,
-            genre: sql`excluded.genre`,
-            fetchedAt: sql`excluded.fetched_at`,
-            expiresAt: sql`excluded.expires_at`,
-          },
-        })
-      results.aeEventsUpserted = events.length
-      logger.info('cron.events.allevents_ok', { count: events.length })
-    }
-  } catch (err) {
-    const msg = `allevents: ${String(err)}`
-    results.errors.push(msg)
-    logger.error('cron.events.allevents_failed', { error: msg })
   }
 
   // ── Eventpop (Thai local events) ─────────────────────────────────────────────

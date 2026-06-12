@@ -304,20 +304,20 @@ export default async function EventsPage({
           style={{ background: 'radial-gradient(ellipse 70% 55% at 30% 60%, rgba(200,155,74,0.08) 0%, transparent 65%)' }}
         />
 
-        <div className="relative max-w-content mx-auto px-5 pt-28 pb-14">
-          <p className="eyebrow text-gold/50 mb-5">UNIT 2 · AYUTTHAYA</p>
-          <h1 className="font-display text-5xl md:text-7xl text-cream leading-tight mb-4 text-balance max-w-2xl">
+        <div className="relative max-w-content mx-auto px-5 pt-24 pb-10 sm:pt-28 sm:pb-14">
+          <p className="eyebrow text-gold/50 mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
+          <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-tight mb-4 text-balance max-w-2xl">
             {t('title')}
           </h1>
-          <p className="font-body text-cream/45 text-lg max-w-xl italic leading-relaxed">
+          <p className="font-body text-cream/45 text-base sm:text-lg max-w-xl italic leading-relaxed">
             {t('subtitle')}
           </p>
         </div>
       </section>
 
-      <div className="pb-20 px-5">
+      <div className="pb-14 sm:pb-20 px-5">
       <div className="max-w-content mx-auto">
-        <div className="py-10">
+        <div className="py-8 sm:py-10">
         <KranokDivider />
 
         <EventsFlightsTabs
@@ -330,7 +330,7 @@ export default async function EventsPage({
         />
 
         {/* Conversion footer — link back to booking and tours */}
-        <div className="mt-16 rounded-2xl bg-charcoal px-8 py-12 text-center relative overflow-hidden">
+        <div className="mt-12 sm:mt-16 rounded-2xl bg-charcoal px-6 sm:px-8 py-10 sm:py-12 text-center relative overflow-hidden">
           {/* Subtle temple silhouette pattern */}
           <div className="absolute bottom-0 inset-x-0 opacity-[0.04] pointer-events-none select-none">
             <svg viewBox="0 0 800 120" className="w-full h-auto" fill="currentColor" aria-hidden="true" preserveAspectRatio="xMidYMax meet">

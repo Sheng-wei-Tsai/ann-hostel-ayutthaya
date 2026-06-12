@@ -68,9 +68,9 @@ const serwist = new Serwist({
         ],
       }),
     },
-    // ── External event images (ticketmaster, eventpop, etc.) — SWR 24h ───────
+    // ── External event images (serpapi/google, ticketmaster, eventpop, etc.) — SWR 24h ───────
     {
-      matcher: /^https:\/\/.+\.(ticketmaster\.com|ticketm\.net|eventpop\.me|predicthq\.com|allevents\.in|bandsintown\.com|wikimedia\.org)/,
+      matcher: /^https:\/\/.+\.(serpapi\.com|googleusercontent\.com|gstatic\.com|ticketmaster\.com|ticketm\.net|eventpop\.me|predicthq\.com|bandsintown\.com|wikimedia\.org)/,
       handler: new StaleWhileRevalidate({
         cacheName: 'event-images-v1',
         plugins: [
