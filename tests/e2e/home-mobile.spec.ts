@@ -8,7 +8,10 @@ const MOBILE_WIDTHS = [320, 360, 390]
 for (const width of MOBILE_WIDTHS) {
   test(`Home has no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 })
-    await page.goto('/en', { waitUntil: 'networkidle' })
+    // Not networkidle: the availability SSE stream stays open for the life of
+    // the page, so networkidle never settles. Wait for the footer instead.
+    await page.goto('/en')
+    await page.getByRole('contentinfo').waitFor()
 
     const overflow = await page.evaluate(() => {
       const el = document.documentElement

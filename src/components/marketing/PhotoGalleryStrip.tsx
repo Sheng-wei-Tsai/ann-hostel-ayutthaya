@@ -7,11 +7,12 @@ import { X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { RevealOnScroll } from '@/components/ui/reveal-on-scroll'
 import { COMMON_PHOTOS, ROOM_PHOTOS } from '@/lib/photos'
 
+// Exactly 9 photos: the 2×2 hero + 8 squares tile a 4-column grid into three
+// full rows (12 cells) with no leftover gap on desktop.
 const PHOTOS = [
   { src: COMMON_PHOTOS.exteriorHero,             alt: 'UNIT 2 Hostel exterior' },
-  { src: COMMON_PHOTOS.exterior[1],              alt: 'Hostel entrance' },
   { src: ROOM_PHOTOS['male-dorm'].hero,           alt: 'Male dormitory' },
-  { src: ROOM_PHOTOS['female-dorm'].hero,         alt: 'Female dormitory' },
+  { src: ROOM_PHOTOS['female-dorm'].gallery[1],   alt: 'Female dormitory' },
   { src: ROOM_PHOTOS['male-dorm'].gallery[0],     alt: 'Bunk beds' },
   { src: ROOM_PHOTOS['female-dorm'].gallery[0],   alt: 'Female dorm beds' },
   { src: ROOM_PHOTOS['male-dorm'].gallery[2],     alt: 'Room entry' },
@@ -44,12 +45,12 @@ export function PhotoGalleryStrip() {
           </div>
         </RevealOnScroll>
 
-        {/* Grid: first photo large, rest 3-col */}
+        {/* Mosaic: 2×2 hero + 8 squares = three full rows on desktop, no gaps.
+            Mobile: wide hero on top, then a 2-column square grid. */}
         <RevealOnScroll delay={60}>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
-            {/* Hero photo — spans 2 cols + 2 rows */}
             <button
-              className="relative col-span-2 row-span-2 rounded-2xl overflow-hidden aspect-[4/3] bg-sand group cursor-pointer"
+              className="relative col-span-2 aspect-[4/3] md:aspect-auto md:row-span-2 md:h-full rounded-2xl overflow-hidden bg-sand group cursor-pointer"
               onClick={() => setLightbox(0)}
               aria-label={heroPhoto.alt}
             >

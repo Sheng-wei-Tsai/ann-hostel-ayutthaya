@@ -2,6 +2,7 @@
 
 import { useRef, useEffect } from 'react'
 import Image from 'next/image'
+import { phase3Progress } from './cameraPath'
 import { WatMahathatSilhouette } from '@/components/brand/WatMahathatSilhouette'
 import { WatRachaburanaSilhouette } from '@/components/brand/WatRachaburanaSilhouette'
 import { AyutthayaSkyline } from '@/components/brand/AyutthayaSkyline'
@@ -23,12 +24,16 @@ export function TempleParallaxLayers({ progress, checkAvailabilityLabel }: Templ
 
   useEffect(() => {
     let raf: number
+    let last = -1
 
     function update() {
-      const p = progress.current
+      raf = requestAnimationFrame(update)
 
-      // Phase 3 runs 0.66 → 1.0
-      const phase3 = Math.max(0, Math.min(1, (p - 0.66) / 0.34))
+      const phase3 = phase3Progress(progress.current)
+      // Skip the style writes while scroll is idle — three always-on rAF DOM
+      // writers competed with the WebGL loop for main-thread time.
+      if (Math.abs(phase3 - last) < 0.001) return
+      last = phase3
 
       if (containerRef.current) {
         containerRef.current.style.opacity = String(phase3)
@@ -59,8 +64,6 @@ export function TempleParallaxLayers({ progress, checkAvailabilityLabel }: Templ
         textRef.current.style.opacity = String(textOpacity)
         textRef.current.style.transform = `translateY(${(1 - textOpacity) * 24}px)`
       }
-
-      raf = requestAnimationFrame(update)
     }
 
     raf = requestAnimationFrame(update)
@@ -133,7 +136,7 @@ export function TempleParallaxLayers({ progress, checkAvailabilityLabel }: Templ
         style={{ opacity: 0 }}
       >
         <p className="font-mono text-[10px] uppercase tracking-[0.32em] text-cream/45 mb-5">
-          iii · arrival
+          <span lang="th">๓</span> · arrival
         </p>
         <Logo className="w-44 md:w-60 xl:w-72 mb-6" variant="light" />
         <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-gold/75 mb-10">

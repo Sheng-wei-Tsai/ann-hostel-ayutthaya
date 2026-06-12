@@ -2,8 +2,8 @@
 
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Html } from '@react-three/drei'
 import * as THREE from 'three'
+import { markerVisibility } from './cameraPath'
 
 // Ayutthaya: 14.35°N, 100.58°E
 const LAT = 14.35 * (Math.PI / 180)
@@ -29,7 +29,6 @@ export function ThailandMarker({ progress, globeRadius }: ThailandMarkerProps) {
   const ring1Ref  = useRef<THREE.Mesh>(null)
   const ring2Ref  = useRef<THREE.Mesh>(null)
   const ring3Ref  = useRef<THREE.Mesh>(null)
-  const labelRef  = useRef<HTMLDivElement>(null)
 
   const pos    = latLonToVec3(LAT, LON, globeRadius)
   const normal = pos.clone().normalize()
@@ -40,8 +39,7 @@ export function ThailandMarker({ progress, globeRadius }: ThailandMarkerProps) {
   const markerPos = pos.clone().multiplyScalar(1.015)
 
   useFrame(({ clock }) => {
-    const p   = progress.current
-    const vis = p < 0.25 ? 0 : p < 0.40 ? (p - 0.25) / 0.15 : 1
+    const vis = markerVisibility(progress.current)
     const t   = clock.elapsedTime
 
     // Beacon: gentle bob
@@ -62,10 +60,6 @@ export function ThailandMarker({ progress, globeRadius }: ThailandMarkerProps) {
       ref.current.scale.setScalar(scale)
       ;(ref.current.material as THREE.MeshBasicMaterial).opacity = opacity
     })
-
-    if (labelRef.current) {
-      labelRef.current.style.opacity = String(vis)
-    }
   })
 
   return (
@@ -100,29 +94,9 @@ export function ThailandMarker({ progress, globeRadius }: ThailandMarkerProps) {
         <meshBasicMaterial color="#C89B4A" transparent opacity={0} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* HTML label — floats above the marker */}
-      <Html
-        position={[0, 0.19, 0]}
-        center
-        distanceFactor={2.5}
-        zIndexRange={[10, 20]}
-        style={{ pointerEvents: 'none' }}
-      >
-        <div
-          ref={labelRef}
-          style={{ opacity: 0, transition: 'opacity 0.4s' }}
-          className="whitespace-nowrap select-none flex flex-col items-center"
-        >
-          <div className="bg-charcoal/85 backdrop-blur-sm rounded-lg px-3 py-1.5 shadow-float border border-gold/35 flex items-center gap-1.5">
-            <svg width="10" height="13" viewBox="0 0 10 13" fill="none" aria-hidden="true" className="shrink-0">
-              <path d="M5 0C2.24 0 0 2.24 0 5c0 3.75 5 8 5 8s5-4.25 5-8c0-2.76-2.24-5-5-5z" fill="#C89B4A"/>
-              <circle cx="5" cy="5" r="2" fill="#FAF4E7"/>
-            </svg>
-            <span className="text-xs font-body font-semibold text-cream/90">Ayutthaya, Thailand</span>
-          </div>
-          <div className="mx-auto mt-0.5 w-px h-4 bg-gold/50" />
-        </div>
-      </Html>
+      {/* No text label here — the phase overlays already name Ayutthaya, and a
+          screen-anchored label scaled into a banner at close zoom, colliding
+          with the overlay copy. The gold beacon + rings mark the spot alone. */}
     </group>
   )
 }

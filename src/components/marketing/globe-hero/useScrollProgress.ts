@@ -16,10 +16,10 @@ export function useScrollProgress(containerRef: React.RefObject<HTMLDivElement |
       trigger: containerRef.current,
       start: 'top top',
       end: 'bottom bottom',
-      // scrub: 0.15 — tight enough for snappy response, still smoothed by
-      // the camera lerpK=0.18 in GlobeScene. Old value (0.5) was the main
-      // reason the camera appeared frozen — progress lagged too far behind scroll.
-      scrub: 0.15,
+      // scrub: true — progress tracks scroll directly. The camera applies the
+      // single smoothing layer (smoothingAlpha in GlobeScene); a scrub lag on
+      // top of that lerp double-smoothed the motion into visible lag.
+      scrub: true,
       onUpdate: (self) => {
         progressRef.current = self.progress
       },

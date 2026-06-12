@@ -137,9 +137,22 @@ export async function generateMetadata({
 function RoomsSection() {
   const t = useTranslations('home.rooms')
 
+  // All room photography is portrait (3:4) — a single photo in the wide panel
+  // crops to a confusing close-up band. Two side-by-side portraits keep each
+  // cell near its native ratio: the dorm entrance sign + a bed detail.
   const rooms = [
-    { slug: 'male-dorm' as const, title: t('maleDorm'), price: 350 },
-    { slug: 'female-dorm' as const, title: t('femaleDorm'), price: 350 },
+    {
+      slug: 'male-dorm' as const,
+      title: t('maleDorm'),
+      price: 350,
+      photos: [ROOM_PHOTOS['male-dorm'].gallery[2], ROOM_PHOTOS['male-dorm'].gallery[0]],
+    },
+    {
+      slug: 'female-dorm' as const,
+      title: t('femaleDorm'),
+      price: 350,
+      photos: [ROOM_PHOTOS['female-dorm'].gallery[2], ROOM_PHOTOS['female-dorm'].gallery[0]],
+    },
   ]
 
   return (
@@ -161,19 +174,23 @@ function RoomsSection() {
                   i % 2 === 1 && 'md:[&>*:first-child]:order-2',
                 )}
               >
-                {/* Image panel — 3/5 width */}
-                <div className="relative md:col-span-3 h-52 sm:h-60 md:h-full overflow-hidden bg-sand">
-                  <Image
-                    src={ROOM_PHOTOS[room.slug].hero}
-                    alt={room.title}
-                    fill
-                    sizes="(min-width: 768px) 60vw, 100vw"
-                    className="object-cover card-image-zoom"
-                  />
+                {/* Image panel — 3/5 width, diptych of two portrait photos */}
+                <div className="relative md:col-span-3 h-64 sm:h-72 md:h-full overflow-hidden bg-sand grid grid-cols-2 gap-px">
+                  {room.photos.map((src, pi) => (
+                    <div key={src} className="relative overflow-hidden">
+                      <Image
+                        src={src}
+                        alt={pi === 0 ? room.title : ''}
+                        fill
+                        sizes="(min-width: 768px) 30vw, 50vw"
+                        className="object-cover card-image-zoom"
+                      />
+                    </div>
+                  ))}
                   {/* Directional gradient for visual continuity with text panel */}
                   <div
                     className={cn(
-                      'absolute inset-0',
+                      'absolute inset-0 pointer-events-none',
                       i % 2 === 0
                         ? 'bg-gradient-to-r from-transparent to-charcoal/10'
                         : 'bg-gradient-to-l from-transparent to-charcoal/10',

@@ -39,16 +39,41 @@ export function HeroBookCta() {
       <Link
         href={`/${locale}/book`}
         className={cn(
-          'group relative inline-flex items-center gap-4 sm:gap-5',
-          'bg-brown text-cream px-5 py-3.5 sm:px-6 sm:py-4',
+          'group relative inline-flex items-center gap-3.5 sm:gap-4',
+          'bg-brown text-cream rounded-full pl-4 pr-5 py-3 sm:pl-5 sm:pr-6 sm:py-3.5',
           'shadow-float hover:bg-charcoal transition-colors duration-200',
           'active:scale-[0.97]',
         )}
       >
-        <span className="flex h-1.5 w-1.5 shrink-0">
-          <span className="absolute inline-flex h-1.5 w-1.5 rounded-full bg-cream/50 availability-pulse" />
-          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-cream" />
-        </span>
+        {/* Mascot — Thai elephant, trunk raised (good luck), bobs on hover */}
+        <svg
+          viewBox="0 0 36 30"
+          className="elephant-mascot h-8 w-9 shrink-0 text-cream"
+          aria-hidden="true"
+          fill="currentColor"
+        >
+          {/* body */}
+          <ellipse cx="14" cy="17" rx="11" ry="8.5" />
+          {/* legs */}
+          <rect x="6.5" y="22" width="4" height="7" rx="2" />
+          <rect x="16.5" y="22" width="4" height="7" rx="2" />
+          {/* tail */}
+          <path d="M3.5 14.5 q-2.5 1.5 -1.5 4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          {/* head */}
+          <circle cx="25.5" cy="12.5" r="7" />
+          {/* trunk — curls forward and up */}
+          <path
+            d="M31 16.5 C33.5 18.5 35 16.5 34.5 13"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
+          {/* ear */}
+          <circle cx="23" cy="12" r="4" className="fill-brown/40 group-hover:fill-charcoal/40 transition-colors duration-200" />
+          {/* eye */}
+          <circle cx="28.5" cy="10.5" r="1" className="fill-brown group-hover:fill-charcoal transition-colors duration-200" />
+        </svg>
 
         <span className="flex flex-col items-start leading-none gap-1">
           <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-cream/65">

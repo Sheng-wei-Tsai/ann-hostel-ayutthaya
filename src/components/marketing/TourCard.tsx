@@ -3,7 +3,6 @@ import Image from 'next/image'
 import { Clock, Users, Landmark, ArrowRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
-import { Link } from '@/lib/i18n'
 
 export interface TourCardData {
   slug: string
@@ -22,6 +21,13 @@ interface TourCardProps {
   onAddToBooking?: () => void
   className?: string
   variant?: 'default' | 'featured'
+}
+
+// Tours are booked over WhatsApp with the owner (same number as the footer
+// and confirmation emails), with the tour name prefilled.
+function tourWhatsappUrl(title: string): string {
+  const text = encodeURIComponent(`Hi UNIT 2! I'd like to book the "${title}" tour.`)
+  return `https://wa.me/66990022486?text=${text}`
 }
 
 export function TourCard({ tour, onAddToBooking, className, variant = 'default' }: TourCardProps) {
@@ -96,13 +102,15 @@ export function TourCard({ tour, onAddToBooking, className, variant = 'default' 
                   {t('addToStay')}
                 </button>
               )}
-              <Link
-                href={`/tours/${tour.slug}`}
+              <a
+                href={tourWhatsappUrl(tour.title)}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-sm font-body font-semibold text-cream bg-terracotta hover:bg-terracotta/90 rounded-full px-5 py-2.5 transition-all duration-fast btn-primary"
               >
                 {t('book')}
                 <ArrowRight size={13} />
-              </Link>
+              </a>
             </div>
           </div>
         </div>
@@ -196,13 +204,15 @@ export function TourCard({ tour, onAddToBooking, className, variant = 'default' 
                 {t('addToStay')}
               </button>
             )}
-            <Link
-              href={`/tours/${tour.slug}`}
+            <a
+              href={tourWhatsappUrl(tour.title)}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-sm font-body font-medium text-terracotta group-hover:gap-1.5 transition-all duration-fast"
             >
               {t('book')}
               <ArrowRight size={13} />
-            </Link>
+            </a>
           </div>
         </div>
       </div>

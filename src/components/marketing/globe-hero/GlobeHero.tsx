@@ -6,7 +6,7 @@ import { GlobeScene } from './GlobeScene'
 import { TempleParallaxLayers } from './TempleParallaxLayers'
 import { useScrollProgress } from './useScrollProgress'
 import { useDeviceCapability } from './useDeviceCapability'
-import { GlobeHeroFallback } from './GlobeHeroFallback'
+import { useDragRotation } from './useDragRotation'
 import { useOverlayOpacity } from './useOverlayOpacity'
 import { MousePointer2, Hand } from 'lucide-react'
 
@@ -28,6 +28,54 @@ function PhaseOverlay({
       style={{ opacity: 0 }}
     >
       {children}
+    </div>
+  )
+}
+
+// Thai-numeral journey rail — ๑ ๒ ๓ on the right edge marking the three acts
+// (approach · descent · arrival), the active one lit gold like a temple lamp.
+function PhaseRail({ progress }: { progress: React.RefObject<number> }) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    let raf: number
+    let last = -1
+
+    function update() {
+      raf = requestAnimationFrame(update)
+      if (!ref.current) return
+      const p = progress.current
+      const phase = p < 0.33 ? 1 : p < 0.66 ? 2 : 3
+      if (phase === last) return
+      last = phase
+      ref.current.querySelectorAll<HTMLElement>('[data-i]').forEach((el) => {
+        el.dataset.active = String(Number(el.dataset.i) === phase)
+      })
+    }
+
+    raf = requestAnimationFrame(update)
+    return () => cancelAnimationFrame(raf)
+  }, [progress])
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-2.5 pointer-events-none select-none"
+    >
+      {(['๑', '๒', '๓'] as const).map((numeral, i) => (
+        <div key={numeral} className="flex flex-col items-center gap-2.5">
+          {i > 0 && <span className="w-px h-7 bg-cream/15" />}
+          <span
+            lang="th"
+            data-i={i + 1}
+            data-active="false"
+            className="font-body text-[11px] leading-none text-cream/30 transition-all duration-slow data-[active=true]:text-gold data-[active=true]:scale-125"
+          >
+            {numeral}
+          </span>
+        </div>
+      ))}
     </div>
   )
 }
@@ -64,19 +112,37 @@ function InteractionHint({ isMobile }: { isMobile: boolean }) {
 }
 
 export default function GlobeHero() {
-  const containerRef      = useRef<HTMLDivElement>(null)
-  const progressRef       = useScrollProgress(containerRef)
-  const isUserInteracting = useRef(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const canvasBoxRef = useRef<HTMLDivElement>(null)
+  const progressRef  = useScrollProgress(containerRef)
+  const dragRef      = useDragRotation(canvasBoxRef)
   const [contextLost, setContextLost] = useState(false)
-  const { canRender3D, textureSize, sphereSegments, isMobile, dprMax, antialias, starCount } =
+  const [inView, setInView] = useState(true)
+  const { canRender3D, prefersReducedMotion, textureSize, sphereSegments, isMobile, dprMax, antialias, starCount } =
     useDeviceCapability()
 
   const t     = useTranslations('home.globeHero')
   const tHero = useTranslations('home.hero')
 
-  // No WebGL, or the GPU dropped the context mid-session → static hero, no crash.
-  if (!canRender3D || contextLost) {
-    return <GlobeHeroFallback />
+  // Render only while on screen — the canvas stays mounted for the whole page
+  // and an always-on WebGL loop janked scrolling through the sections below.
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry?.isIntersecting ?? true),
+      { rootMargin: '100px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  // No WebGL, GPU dropped the context, or reduced motion (a 300vh camera dive
+  // is exactly what that preference opts out of) → the static hero already
+  // rendered by GlobeHeroWrapper stands alone. Returning a second fallback
+  // here duplicated the hero section.
+  if (!canRender3D || contextLost || prefersReducedMotion) {
+    return null
   }
 
   return (
@@ -86,11 +152,18 @@ export default function GlobeHero() {
 
         {/* Globe canvas
             touch-action:pan-y lets vertical finger-swipe reach GSAP ScrollTrigger
-            while horizontal drag goes to OrbitControls rotation. */}
-        <div className="absolute inset-0" style={{ touchAction: 'pan-y' }} role="img" aria-label="Interactive 3D globe showing Thailand and Ayutthaya's location in Southeast Asia">
+            while horizontal drag rotates the globe (useDragRotation). */}
+        <div
+          ref={canvasBoxRef}
+          className="globe-hero-canvas absolute inset-0 cursor-grab active:cursor-grabbing"
+          style={{ touchAction: 'pan-y' }}
+          role="img"
+          aria-label="Interactive 3D globe showing Thailand and Ayutthaya's location in Southeast Asia"
+        >
           <GlobeScene
             progress={progressRef}
-            isUserInteracting={isUserInteracting}
+            drag={dragRef}
+            inView={inView}
             textureSize={textureSize}
             sphereSegments={sphereSegments}
             dprMax={dprMax}
@@ -103,7 +176,7 @@ export default function GlobeHero() {
         {/* Phase 1 — Discover Ayutthaya */}
         <PhaseOverlay progress={progressRef} phase={1}>
           <p className="font-mono text-[10px] uppercase tracking-[0.32em] text-cream/45 mb-6">
-            i · approach
+            <span lang="th">๑</span> · approach
           </p>
           <h2 className="font-display text-5xl md:text-7xl lowercase text-cream leading-[0.95] tracking-tight mb-6 max-w-3xl">
             {t('discoverTitle').toLowerCase()}
@@ -117,7 +190,7 @@ export default function GlobeHero() {
         {/* Phase 2 — Ancient Capital */}
         <PhaseOverlay progress={progressRef} phase={2}>
           <p className="font-mono text-[10px] uppercase tracking-[0.32em] text-cream/45 mb-6">
-            ii · descent
+            <span lang="th">๒</span> · descent
           </p>
           <h2 className="font-display text-5xl md:text-7xl lowercase text-cream leading-[0.95] tracking-tight mb-6 max-w-3xl">
             {t('ancientTitle').toLowerCase()}
@@ -133,6 +206,9 @@ export default function GlobeHero() {
           progress={progressRef}
           checkAvailabilityLabel={tHero('checkAvailability')}
         />
+
+        {/* Thai-numeral journey rail */}
+        <PhaseRail progress={progressRef} />
 
         {/* Interaction hint */}
         <InteractionHint isMobile={isMobile} />

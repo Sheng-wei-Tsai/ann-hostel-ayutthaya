@@ -114,9 +114,12 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Guard against full-bleed (-mx) carousels leaking a horizontal scrollbar on mobile */
+/* Guard against full-bleed (-mx) carousels leaking a horizontal scrollbar on
+   mobile. MUST be clip, not hidden: overflow-x:hidden turns body into a scroll
+   container, which silently disables position:sticky — the globe hero stopped
+   pinning and scrolled straight off screen. clip clips without scrolling. */
 html, body {
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
 }
 
@@ -289,6 +292,17 @@ body {
 }
 .globe-hint-fade {
   animation: globeHintFadeUp 0.6s ease 2s both;
+}
+
+/* ─── Elephant mascot bob (floating book CTA) ────────────────────────────── */
+@keyframes elephant-bob {
+  0%, 100% { transform: rotate(0deg); }
+  30%      { transform: rotate(-6deg); }
+  65%      { transform: rotate(4deg); }
+}
+.group:hover .elephant-mascot {
+  animation: elephant-bob 0.7s var(--ease-spring);
+  transform-origin: 60% 85%;
 }
 
 /* ─── Step fade-in for booking flow panels ───────────────────────────────── */

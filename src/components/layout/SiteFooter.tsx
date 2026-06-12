@@ -45,7 +45,7 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
   return (
     <footer
       role="contentinfo"
-      className="bg-brown text-cream/80 mt-20"
+      className="bg-charcoal text-cream/80 mt-20"
     >
       {/* Warm golden gradient rule — bridges cream page into brown footer */}
       <div className="h-px bg-linear-to-r from-transparent via-gold/45 to-transparent" />
