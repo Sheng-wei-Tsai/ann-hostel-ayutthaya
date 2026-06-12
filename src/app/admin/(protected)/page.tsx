@@ -8,6 +8,11 @@ import { CalendarDays, BedDouble, TrendingUp, BellRing } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Dashboard' }
 
+// Authenticated, always-fresh dashboard — never prerender at build time.
+// Without this the page is statically generated, baking stale booking counts
+// and forcing live DB queries during `next build`.
+export const dynamic = 'force-dynamic'
+
 const BANGKOK = 'Asia/Bangkok'
 
 function todayBangkok(): string {

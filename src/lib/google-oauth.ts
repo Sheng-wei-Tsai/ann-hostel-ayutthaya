@@ -10,6 +10,11 @@ import { env } from '@/lib/env'
 export const GOOGLE_AUTH_ENDPOINT = 'https://accounts.google.com/o/oauth2/v2/auth'
 export const GOOGLE_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token'
 
+// CSRF state cookie shared by the OAuth start route and its callback.
+// Lives here, not in the route file — Next.js route modules may only export
+// known fields (GET, POST, dynamic, …), so a route cannot re-export a constant.
+export const OAUTH_STATE_COOKIE = 'g_oauth_state'
+
 export interface GoogleOAuthConfig {
   clientId: string
   clientSecret: string

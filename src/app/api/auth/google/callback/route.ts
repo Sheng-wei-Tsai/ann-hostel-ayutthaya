@@ -9,13 +9,13 @@ import {
   decodeIdTokenPayload,
   exchangeCodeForIdToken,
   getGoogleOAuthConfig,
+  OAUTH_STATE_COOKIE,
 } from '@/lib/google-oauth'
 import { establishAdminSession } from '@/server/auth'
 import { establishGuestSession } from '@/server/guest-auth'
 import { isValidLocale } from '@/lib/i18n'
 import { env } from '@/lib/env'
 import { logger } from '@/lib/logger'
-import { STATE_COOKIE } from '../route'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,8 +30,8 @@ export async function GET(request: NextRequest) {
   const guestLoginError = `/${locale}/guest/login?error=oauth`
 
   // CSRF: returned nonce must match the cookie set when the flow started.
-  const expectedNonce = cookieStore.get(STATE_COOKIE)?.value
-  cookieStore.delete(STATE_COOKIE)
+  const expectedNonce = cookieStore.get(OAUTH_STATE_COOKIE)?.value
+  cookieStore.delete(OAUTH_STATE_COOKIE)
 
   if (params.get('error') || !params.get('code') || !nonce || nonce !== expectedNonce) {
     logger.warn('oauth.google.state_mismatch', { hasCode: !!params.get('code') })

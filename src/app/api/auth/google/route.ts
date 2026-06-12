@@ -5,12 +5,11 @@
 import { type NextRequest } from 'next/server'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
-import { buildGoogleAuthUrl, getGoogleOAuthConfig } from '@/lib/google-oauth'
+import { buildGoogleAuthUrl, getGoogleOAuthConfig, OAUTH_STATE_COOKIE } from '@/lib/google-oauth'
 import { isValidLocale } from '@/lib/i18n'
 
 export const dynamic = 'force-dynamic'
 
-export const STATE_COOKIE = 'g_oauth_state'
 const STATE_TTL_SECONDS = 10 * 60 // 10 minutes — just long enough to finish consent
 
 export async function GET(request: NextRequest) {
@@ -30,7 +29,7 @@ export async function GET(request: NextRequest) {
   const state = `${nonce}.${locale}`
 
   const cookieStore = await cookies()
-  cookieStore.set(STATE_COOKIE, nonce, {
+  cookieStore.set(OAUTH_STATE_COOKIE, nonce, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax', // sent on the top-level GET redirect back from Google
