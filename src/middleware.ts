@@ -17,7 +17,10 @@ function buildCsp(nonce: string): string {
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "object-src 'none'",
-    "upgrade-insecure-requests",
+    // Production only: Safari/WebKit honors this on http://localhost (unlike
+    // Chromium) and upgrades every asset to https, which the dev server
+    // cannot serve — the site loads completely unstyled in Safari.
+    ...(process.env.NODE_ENV === 'development' ? [] : ['upgrade-insecure-requests']),
   ].join('; ')
 }
 
