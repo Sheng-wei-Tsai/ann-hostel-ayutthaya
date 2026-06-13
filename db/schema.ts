@@ -318,6 +318,29 @@ export const cachedEvents = pgTable('cached_events', {
   index('cached_events_expires_idx').on(t.expiresAt),
 ])
 
+// ─── Cached Attractions (TAT Data API) ────────────────────────────────────────
+// Historical buildings / temples around the hostel, synced daily by the
+// events-flights cron. distanceKm is computed locally from the hostel coords.
+
+export const cachedAttractions = pgTable('cached_attractions', {
+  id: serial('id').primaryKey(),
+  externalId: text('external_id').notNull().unique(),   // 'tat-place-<id>'
+  name: text('name').notNull(),
+  introduction: text('introduction'),
+  category: text('category').notNull().default('Attraction'),
+  latitude: real('latitude').notNull(),
+  longitude: real('longitude').notNull(),
+  distanceKm: real('distance_km').notNull(),
+  imageUrl: text('image_url'),
+  address: text('address'),
+  province: text('province').notNull().default('Phra Nakhon Si Ayutthaya'),
+  fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index('cached_attractions_distance_idx').on(t.distanceKm),
+])
+
+export type CachedAttraction = typeof cachedAttractions.$inferSelect
+
 // ─── Cached Flights (OpenSky Network) ─────────────────────────────────────────
 
 export const cachedFlights = pgTable('cached_flights', {
