@@ -1,0 +1,44 @@
+{
+  "data": [
+    {
+      "eventId": 36828,
+      "name": "งานเปิดโลกทัศน์วัฒนธรรมริมสายน้ำ 2569",
+      "startDate": "2026-06-30T17:00:00.000Z",
+      "endDate": "2026-07-02T17:00:00.000Z",
+      "latitude": "14.3559",
+      "longitude": "100.5586",
+      "categories": [{ "categoryId": 3, "name": "ประเพณีและวัฒนธรรม" }],
+      "information": { "introduction": "งานวัฒนธรรมริมแม่น้ำเจ้าพระยา การแสดงพื้นบ้านและตลาดย้อนยุค" },
+      "location": { "province": { "provinceId": 229, "name": "พระนครศรีอยุธยา" } },
+      "thumbnailUrl": "https://dmc.tatdataapi.io/assets/de9a16d0-riverside.jpeg",
+      "fullPathUrl": "https://thai.tourismthailand.org/Events-and-Festivals/riverside-culture"
+    },
+    {
+      "eventId": 36945,
+      "name": "Bangkok Pride Festival 2026: PATCH THE WORLD WITH PRIDE",
+      "startDate": "2026-05-27T17:00:00.000Z",
+      "endDate": "2026-05-30T17:00:00.000Z",
+      "latitude": "13.7563",
+      "longitude": "100.5018",
+      "categories": [{ "categoryId": 9, "name": "เทศกาล" }],
+      "information": { "introduction": null },
+      "location": { "province": { "provinceId": 219, "name": "กรุงเทพมหานคร" } },
+      "thumbnailUrl": null,
+      "fullPathUrl": "https://thai.tourismthailand.org/Events-and-Festivals/bangkok-pride-2026"
+    },
+    {
+      "eventId": 30001,
+      "name": "งานที่จบไปแล้ว",
+      "startDate": "2026-01-10T17:00:00.000Z",
+      "endDate": "2026-01-12T17:00:00.000Z",
+      "latitude": null,
+      "longitude": null,
+      "categories": [],
+      "information": { "introduction": "past event — must be filtered out" },
+      "location": { "province": { "provinceId": 229, "name": "พระนครศรีอยุธยา" } },
+      "thumbnailUrl": null,
+      "fullPathUrl": null
+    }
+  ],
+  "pagination": { "pageNumber": 1, "pageSize": 50, "total": 321 }
+}

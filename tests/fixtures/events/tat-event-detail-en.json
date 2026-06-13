@@ -1,0 +1,17 @@
+{
+  "eventId": 36828,
+  "name": "Riverside Culture Festival 2026",
+  "slug": "riverside-culture-festival-2026-en",
+  "fullPathUrl": "https://www.tourismthailand.org/Events-and-Festivals/riverside-culture-festival-2026-en",
+  "startDate": "2026-06-30T17:00:00.000Z",
+  "endDate": "2026-07-02T17:00:00.000Z",
+  "latitude": 14.3559,
+  "longitude": 100.5586,
+  "categories": [{ "categoryId": 3, "name": "Culture and Tradition" }],
+  "information": { "introduction": "Riverside cultural fair with folk performances and a retro market." },
+  "location": { "province": { "provinceId": 229, "name": "Phra Nakhon Si Ayutthaya" } },
+  "thumbnailUrl": "https://dmc.tatdataapi.io/assets/de9a16d0-riverside-en.jpeg",
+  "mobileImage_urls": [],
+  "desktopImage_urls": ["https://dmc.tatdataapi.io/assets/de9a16d0-desktop.jpeg"],
+  "tags": ["culture"]
+}

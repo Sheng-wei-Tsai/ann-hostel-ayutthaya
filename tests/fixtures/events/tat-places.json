@@ -1,0 +1,71 @@
+{
+  "data": [
+    {
+      "status": "Published",
+      "placeId": "7713",
+      "name": "Wat Phra Si Sanphet",
+      "introduction": "The holiest temple of the old royal palace — three iconic chedis.",
+      "category": {
+        "categoryId": 1,
+        "name": "Attraction"
+      },
+      "latitude": "14.3556",
+      "longitude": "100.5586",
+      "location": {
+        "address": "Pratu Chai Sub-district",
+        "province": {
+          "provinceId": 26,
+          "name": "Phra Nakhon Si Ayutthaya"
+        },
+        "district": {
+          "districtId": 260101,
+          "name": "Phra Nakhon Si Ayutthaya"
+        },
+        "subDistrict": {
+          "subDistrictId": 1,
+          "name": "Pratu Chai"
+        },
+        "postcode": "13000"
+      },
+      "thumbnailUrl": [
+        "https://cms.tatdataapi.io/images/wat-phra-si-sanphet.jpg"
+      ],
+      "tags": [
+        "temple",
+        "unesco"
+      ],
+      "distance": 543,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2026-05-01T00:00:00.000Z"
+    },
+    {
+      "status": "Published",
+      "placeId": "7799",
+      "name": "Unnamed draft place",
+      "introduction": "",
+      "category": {
+        "categoryId": 1,
+        "name": "Attraction"
+      },
+      "latitude": null,
+      "longitude": null,
+      "location": {
+        "address": "",
+        "province": {
+          "provinceId": 26,
+          "name": "Phra Nakhon Si Ayutthaya"
+        }
+      },
+      "thumbnailUrl": [],
+      "tags": [],
+      "distance": null,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2026-05-01T00:00:00.000Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 50,
+    "total": 2
+  }
+}

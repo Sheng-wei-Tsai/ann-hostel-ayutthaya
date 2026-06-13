@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   parseGoogleEvent,
   parseGoogleEventDate,
+  serpApiQueries,
   type RawGoogleEvent,
 } from '@/lib/google-events'
 
@@ -118,5 +119,37 @@ describe('parseGoogleEvent', () => {
     const e = parseGoogleEvent(FIXTURE, NOW)!
     const diff = e.expiresAt.getTime() - e.fetchedAt.getTime()
     expect(diff).toBe(6 * 60 * 60 * 1000)
+  })
+})
+
+// ─── serpApiQueries ───────────────────────────────────────────────────────────
+// 3 queries per daily cron run: two fixed + one rotating slot. ~90 calls/month,
+// inside SerpApi's free 100/month quota, while widening category coverage.
+
+describe('serpApiQueries', () => {
+  it('returns exactly three queries', () => {
+    expect(serpApiQueries(new Date(Date.UTC(2026, 5, 13)))).toHaveLength(3)
+  })
+
+  it('keeps the two fixed local queries first', () => {
+    const [a, b] = serpApiQueries(new Date(Date.UTC(2026, 5, 13)))
+    expect(a).toMatch(/Ayutthaya/)
+    expect(b).toMatch(/Bangkok/)
+  })
+
+  it('rotates the third slot deterministically by UTC date', () => {
+    const day1 = serpApiQueries(new Date(Date.UTC(2026, 5, 13)))[2]
+    const day2 = serpApiQueries(new Date(Date.UTC(2026, 5, 14)))[2]
+    const sameDay = serpApiQueries(new Date(Date.UTC(2026, 5, 13, 23)))[2]
+    expect(day1).not.toBe(day2)
+    expect(sameDay).toBe(day1)
+  })
+
+  it('cycles through the full rotation pool', () => {
+    const seen = new Set<string>()
+    for (let d = 1; d <= 8; d++) {
+      seen.add(serpApiQueries(new Date(Date.UTC(2026, 5, d)))[2]!)
+    }
+    expect(seen.size).toBeGreaterThanOrEqual(4)
   })
 })
