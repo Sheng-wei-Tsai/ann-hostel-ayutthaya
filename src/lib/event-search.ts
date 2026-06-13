@@ -1,4 +1,5 @@
 import type { CachedEvent, CuratedEvent } from '@db/schema'
+import { categoryFallbackImage } from '@/lib/event-images'
 
 export type UnifiedEvent = {
   id: string
@@ -28,7 +29,7 @@ export function fromCurated(e: CuratedEvent): UnifiedEvent {
     city: e.city,
     eventDate: new Date(e.eventDate),
     endDate: e.endDate ? new Date(e.endDate) : null,
-    imageUrl: e.imageUrl,
+    imageUrl: e.imageUrl ?? categoryFallbackImage(e.category),
     ticketUrl: e.ticketUrl ?? null,
     priceMin: e.priceMin ?? null,
     category: e.category,
@@ -44,7 +45,7 @@ export function fromCached(e: CachedEvent): UnifiedEvent {
     venue: e.venue,
     city: e.city,
     eventDate: new Date(e.eventDate),
-    imageUrl: e.imageUrl,
+    imageUrl: e.imageUrl ?? categoryFallbackImage(e.genre),
     ticketUrl: e.ticketUrl ?? null,
     priceMin: e.priceMin ?? null,
     category: e.genre,

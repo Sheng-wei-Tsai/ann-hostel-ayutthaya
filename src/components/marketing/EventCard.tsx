@@ -2,10 +2,10 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { Landmark } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useLocale } from 'next-intl'
 import type { CachedEvent } from '@db/schema'
+import { categoryFallbackImage } from '@/lib/event-images'
 
 interface EventCardProps {
   event: CachedEvent
@@ -33,21 +33,15 @@ export function EventCard({ event }: EventCardProps) {
 
   return (
     <article className="group bg-cream rounded-xl overflow-hidden shadow-card hover:shadow-float hover:-translate-y-0.5 transition-all duration-base flex flex-col border border-sand/40">
-      {/* Image */}
+      {/* Image — local category photo guarantees no imageless card */}
       <div className="relative aspect-[16/9] bg-sand overflow-hidden">
-        {event.imageUrl ? (
-          <Image
-            src={event.imageUrl}
-            alt={event.title}
-            fill
-            sizes="(min-width: 768px) 33vw, 100vw"
-            className="object-cover transition-transform duration-slow group-hover:scale-[1.04]"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-sand via-cream/80 to-sand/60">
-            <Landmark size={36} className="text-brown/15" strokeWidth={1} aria-hidden="true" />
-          </div>
-        )}
+        <Image
+          src={event.imageUrl ?? categoryFallbackImage(event.genre)}
+          alt={event.title}
+          fill
+          sizes="(min-width: 768px) 33vw, 100vw"
+          className="object-cover transition-transform duration-slow group-hover:scale-[1.04]"
+        />
 
         {/* Scrim */}
         <div className="absolute inset-0 bg-gradient-to-t from-charcoal/35 via-transparent to-transparent pointer-events-none" />

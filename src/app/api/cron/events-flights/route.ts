@@ -6,15 +6,16 @@
 // Falls back gracefully — errors in one section do not abort the others.
 
 import { NextRequest, NextResponse } from 'next/server'
-import { sql, isNull } from 'drizzle-orm'
+import { sql, isNull, like } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
-import { cachedEvents, cachedFlights, curatedEvents, scheduledFlights } from '@db/schema'
+import { cachedAttractions, cachedEvents, cachedFlights, curatedEvents, scheduledFlights } from '@db/schema'
 import { fetchGoogleEvents } from '@/lib/google-events'
 import { fetchArrivals, AIRPORTS } from '@/lib/opensky'
 import { fetchEventpopEvents } from '@/lib/eventpop'
 import { fetchScheduledArrivals } from '@/lib/aviation'
 import { fetchAerodataboxArrivals } from '@/lib/aerodatabox'
 import { fetchPredictHqEvents } from '@/lib/predicthq'
+import { fetchTatEvents, fetchTatAttractions } from '@/lib/tat'
 import { fetchBandsintownEvents } from '@/lib/bandsintown'
 import { fetchWikimediaImage, buildImageQuery } from '@/lib/wikimedia-image'
 import { logger } from '@/lib/logger'
@@ -26,13 +27,13 @@ export const dynamic = 'force-dynamic'
 
 async function backfillCachedEventImages(db: ReturnType<typeof getDb>) {
   const rows = await db
-    .select({ id: cachedEvents.id, title: cachedEvents.title, genre: cachedEvents.genre, city: cachedEvents.city })
+    .select({ id: cachedEvents.id, title: cachedEvents.title, genre: cachedEvents.genre, city: cachedEvents.city, venue: cachedEvents.venue })
     .from(cachedEvents)
     .where(isNull(cachedEvents.imageUrl))
     .limit(30)
 
   for (const row of rows) {
-    const query = buildImageQuery(row.title, row.genre, row.city)
+    const query = buildImageQuery(row.title, row.genre, row.city, row.venue)
     const imageUrl = await fetchWikimediaImage(query)
     if (imageUrl) {
       await db
@@ -47,13 +48,13 @@ async function backfillCachedEventImages(db: ReturnType<typeof getDb>) {
 
 async function backfillCuratedEventImages(db: ReturnType<typeof getDb>) {
   const rows = await db
-    .select({ id: curatedEvents.id, titleEn: curatedEvents.titleEn, category: curatedEvents.category, city: curatedEvents.city })
+    .select({ id: curatedEvents.id, titleEn: curatedEvents.titleEn, category: curatedEvents.category, city: curatedEvents.city, venue: curatedEvents.venue })
     .from(curatedEvents)
     .where(isNull(curatedEvents.imageUrl))
     .limit(30)
 
   for (const row of rows) {
-    const query = buildImageQuery(row.titleEn, row.category, row.city)
+    const query = buildImageQuery(row.titleEn, row.category, row.city, row.venue)
     const imageUrl = await fetchWikimediaImage(query)
     if (imageUrl) {
       await db
@@ -62,6 +63,54 @@ async function backfillCuratedEventImages(db: ReturnType<typeof getDb>) {
         .where(sql`id = ${row.id}`)
     }
   }
+}
+
+// ─── Helper: null out dead Wikimedia images (they rot via renames/deletions) ──
+// Source-CDN images are trusted; only the loose Wikimedia backfills re-checked.
+// Nulled rows get a fresh backfill next run; cards fall back to local photos.
+
+async function revalidateWikimediaImages(db: ReturnType<typeof getDb>): Promise<number> {
+  let invalidated = 0
+  const tables = [
+    { table: cachedEvents, idCol: cachedEvents.id, urlCol: cachedEvents.imageUrl, name: 'cached_events' },
+    { table: curatedEvents, idCol: curatedEvents.id, urlCol: curatedEvents.imageUrl, name: 'curated_events' },
+  ] as const
+
+  for (const t of tables) {
+    // Google Maps tiles and .html asset pages from older TAT syncs are never
+    // valid images.
+    await db
+      .update(t.table)
+      .set({ imageUrl: null })
+      .where(like(t.urlCol, '%google.com/maps%'))
+    await db
+      .update(t.table)
+      .set({ imageUrl: null })
+      .where(like(t.urlCol, '%.html'))
+  }
+
+  for (const t of tables) {
+    const rows = await db
+      .select({ id: t.idCol, imageUrl: t.urlCol })
+      .from(t.table)
+      .where(like(t.urlCol, '%wikimedia.org%'))
+      .limit(25)
+
+    for (const row of rows) {
+      if (!row.imageUrl) continue
+      try {
+        const res = await fetch(row.imageUrl, { method: 'HEAD', signal: AbortSignal.timeout(5000) })
+        if (!res.ok) {
+          await db.update(t.table).set({ imageUrl: null }).where(sql`id = ${row.id}`)
+          invalidated++
+          logger.info('cron.events.image_invalidated', { table: t.name, id: row.id, status: res.status })
+        }
+      } catch {
+        // network hiccup — keep the URL, retry next run
+      }
+    }
+  }
+  return invalidated
 }
 
 export async function GET(request: NextRequest) {
@@ -74,12 +123,15 @@ export async function GET(request: NextRequest) {
   const db = getDb()
   const results = {
     eventsUpserted: 0,
+    tatEventsUpserted: 0,
+    attractionsUpserted: 0,
     phqEventsUpserted: 0,
     bitEventsUpserted: 0,
     localEventsUpserted: 0,
     flightsRefreshed: 0,
     scheduledFlightsUpserted: 0,
     imagesBackfilled: 0,
+    imagesInvalidated: 0,
     errors: [] as string[],
   }
 
@@ -126,6 +178,91 @@ export async function GET(request: NextRequest) {
     const msg = `google_events: ${String(err)}`
     results.errors.push(msg)
     logger.error('cron.events.google_events_failed', { error: msg })
+  }
+
+  // ── TAT Data API (official Thai events, trilingual EN/TH) ───────────────────
+  try {
+    const tatEvents = await fetchTatEvents()
+    if (tatEvents && tatEvents.length > 0) {
+      await db
+        .insert(curatedEvents)
+        .values(
+          tatEvents.map(({ externalId, data }) => ({
+            ...data,
+            source: 'tat' as const,
+            externalId,
+          })),
+        )
+        .onConflictDoUpdate({
+          target: curatedEvents.externalId,
+          set: {
+            titleEn: sql`excluded.title_en`,
+            titleTh: sql`excluded.title_th`,
+            descriptionEn: sql`excluded.description_en`,
+            descriptionTh: sql`excluded.description_th`,
+            venue: sql`excluded.venue`,
+            city: sql`excluded.city`,
+            eventDate: sql`excluded.event_date`,
+            endDate: sql`excluded.end_date`,
+            imageUrl: sql`COALESCE(excluded.image_url, curated_events.image_url)`,
+            ticketUrl: sql`excluded.ticket_url`,
+            category: sql`excluded.category`,
+            updatedAt: sql`now()`,
+          },
+        })
+      results.tatEventsUpserted = tatEvents.length
+      logger.info('cron.events.tat_ok', { count: tatEvents.length })
+    }
+  } catch (err) {
+    const msg = `tat_events: ${String(err)}`
+    results.errors.push(msg)
+    logger.error('cron.events.tat_failed', { error: msg })
+  }
+
+  // ── TAT attractions around the hostel (historical buildings, temples) ───────
+  try {
+    const attractions = await fetchTatAttractions()
+    if (attractions && attractions.length > 0) {
+      await db
+        .insert(cachedAttractions)
+        .values(
+          attractions.map((a) => ({
+            externalId: a.externalId,
+            name: a.name,
+            introduction: a.introduction,
+            category: a.category,
+            latitude: a.latitude,
+            longitude: a.longitude,
+            distanceKm: a.distanceKm,
+            imageUrl: a.imageUrl,
+            address: a.address,
+            province: a.province,
+          })),
+        )
+        .onConflictDoUpdate({
+          target: cachedAttractions.externalId,
+          set: {
+            name: sql`excluded.name`,
+            introduction: sql`excluded.introduction`,
+            category: sql`excluded.category`,
+            latitude: sql`excluded.latitude`,
+            longitude: sql`excluded.longitude`,
+            distanceKm: sql`excluded.distance_km`,
+            // TAT is the sole source for attractions — overwrite unconditionally
+            // so rows heal when a bad thumbnail gets filtered to null upstream.
+            imageUrl: sql`excluded.image_url`,
+            address: sql`excluded.address`,
+            province: sql`excluded.province`,
+            fetchedAt: sql`now()`,
+          },
+        })
+      results.attractionsUpserted = attractions.length
+      logger.info('cron.events.tat_attractions_ok', { count: attractions.length })
+    }
+  } catch (err) {
+    const msg = `tat_attractions: ${String(err)}`
+    results.errors.push(msg)
+    logger.error('cron.events.tat_attractions_failed', { error: msg })
   }
 
   // ── PredictHQ (global Thailand events) ───────────────────────────────────────
@@ -254,11 +391,12 @@ export async function GET(request: NextRequest) {
     logger.error('cron.events.bandsintown_failed', { error: msg })
   }
 
-  // ── Wikimedia image backfill ──────────────────────────────────────────────────
+  // ── Wikimedia image hygiene: drop dead URLs, then backfill the gaps ───────────
   try {
+    results.imagesInvalidated = await revalidateWikimediaImages(db)
     await backfillCachedEventImages(db)
     await backfillCuratedEventImages(db)
-    logger.info('cron.events.wikimedia_backfill_ok')
+    logger.info('cron.events.wikimedia_backfill_ok', { invalidated: results.imagesInvalidated })
   } catch (err) {
     const msg = `wikimedia_backfill: ${String(err)}`
     results.errors.push(msg)
@@ -337,6 +475,18 @@ export async function GET(request: NextRequest) {
       results.errors.push(msg)
       logger.error('cron.events.scheduled_failed', { airport, error: String(err) })
     }
+  }
+
+  // Sync summary — the one log line to watch. A zero-event run means every
+  // source failed or returned nothing (quota, lapsed key, API change) and the
+  // page is now serving stale rows; alert on it in Axiom.
+  const totalEvents =
+    results.eventsUpserted + results.tatEventsUpserted + results.phqEventsUpserted +
+    results.bitEventsUpserted + results.localEventsUpserted
+  if (totalEvents === 0) {
+    logger.error('cron.events.sync_summary_zero_events', { ...results })
+  } else {
+    logger.info('cron.events.sync_summary', { totalEvents, ...results })
   }
 
   const status = results.errors.length === 0 ? 200 : 207

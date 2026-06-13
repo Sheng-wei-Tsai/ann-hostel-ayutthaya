@@ -510,7 +510,16 @@
     "ctaBannerTitle": "准备好体验大城了吗？",
     "ctaBannerSubtitle": "在 UNIT 2 预订床位，其余的交给我们。",
     "ctaBook": "预订床位 →",
-    "ctaTours": "浏览旅游项目"
+    "ctaTours": "浏览旅游项目",
+    "nearby": {
+      "title": "古城就在转角处",
+      "subtitle": "世界遗产时代的寺庙与古迹，距离以旅舍门口起算。",
+      "walkMinutes": "步行 {min} 分钟",
+      "cycleMinutes": "骑行 {min} 分钟",
+      "metersAway": "距离 {m} 米",
+      "kmAway": "距离 {km} 公里",
+      "planAround": "规划周边游览路线"
+    }
   },
   "selfCheckin": {
     "title": "自助入住指南",

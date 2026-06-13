@@ -36,6 +36,7 @@ const schema = z.object({
   // ─── Event data sources (graceful degradation) ────────────────────────────
   TICKETMASTER_API_KEY: z.string().optional(),
   SERPAPI_KEY: z.string().optional(),   // Google Events via SerpApi — 100 searches/mo free
+  TAT_API_KEY: z.string().optional(),   // TAT Data API v2 — official Thai events + attractions
   OPENSKY_USERNAME: z.string().optional(),
   OPENSKY_PASSWORD: z.string().optional(),
   EVENTPOP_API_KEY: z.string().optional(),

@@ -14,7 +14,21 @@ const CACHE_TTL_MS = 6 * 60 * 60 * 1000 // 6 hours
 
 // Queries run per cron pass. Kept small (2) to stay well inside the 100/month free tier
 // at the daily cron cadence (~60 searches/month).
-const QUERIES = ['Events in Ayutthaya, Thailand', 'Events in Bangkok, Thailand']
+// 3 queries/day = ~90 SerpApi calls/month — inside the free 100/month quota.
+// Two fixed local queries + one slot rotating by UTC date for category breadth.
+const FIXED_QUERIES = ['Events in Ayutthaya, Thailand', 'Events in Bangkok, Thailand this week']
+const ROTATING_QUERIES = [
+  'Concerts in Bangkok, Thailand',
+  'Festivals in Thailand this month',
+  'Art exhibitions in Bangkok, Thailand',
+  'Night markets and food events in Bangkok',
+]
+
+export function serpApiQueries(now: Date): string[] {
+  const dayIndex = Math.floor(now.getTime() / 86_400_000)
+  const rotating = ROTATING_QUERIES[dayIndex % ROTATING_QUERIES.length] ?? ROTATING_QUERIES[0]!
+  return [...FIXED_QUERIES, rotating]
+}
 
 // ─── Raw API types (SerpApi google_events `events_results[]`) ───────────────────
 
@@ -148,7 +162,7 @@ export async function fetchGoogleEvents(): Promise<ParsedEvent[]> {
 
   try {
     const now = new Date()
-    const batches = await Promise.all(QUERIES.map((q) => fetchQuery(apiKey, q)))
+    const batches = await Promise.all(serpApiQueries(now).map((q) => fetchQuery(apiKey, q)))
 
     // De-duplicate by externalId across queries (Bangkok/Ayutthaya overlap).
     const byId = new Map<string, ParsedEvent>()

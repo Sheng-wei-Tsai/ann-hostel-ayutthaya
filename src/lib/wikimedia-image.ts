@@ -53,8 +53,17 @@ export async function fetchWikipediaThumbnail(articleTitle: string): Promise<str
   }
 }
 
-// Build a good search query for an event
-export function buildImageQuery(title: string, category: string | null, city: string): string {
+// Build a good search query for an event.
+// Venue-anchored queries hit on-topic Commons photos far more often than the
+// generic "<title> <hint> <city>" form — pass venue whenever it is known.
+export function buildImageQuery(
+  title: string,
+  category: string | null,
+  city: string,
+  venue?: string | null,
+): string {
+  if (venue) return `${title} ${venue}`
+
   const categoryHints: Record<string, string> = {
     festival: 'festival Thailand',
     market: 'market Thailand',

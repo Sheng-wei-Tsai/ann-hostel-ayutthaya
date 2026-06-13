@@ -3,10 +3,11 @@ import { getTranslations } from 'next-intl/server'
 import type { Metadata } from 'next'
 import { gt, and } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
-import { cachedEvents, cachedFlights, curatedEvents, scheduledFlights } from '@db/schema'
+import { cachedAttractions, cachedEvents, cachedFlights, curatedEvents, scheduledFlights } from '@db/schema'
 import type { CuratedEvent } from '@db/schema'
 import { getGuestSession } from '@/server/guest-auth'
 import { EventsFlightsTabs } from '@/components/marketing/EventsFlightsTabs'
+import { AttractionsNearby } from '@/components/marketing/AttractionsNearby'
 import { KranokDivider } from '@/components/brand/KranokDivider'
 import { Link } from '@/lib/i18n'
 import { fetchWikimediaImage, buildImageQuery } from '@/lib/wikimedia-image'
@@ -190,7 +191,7 @@ const getEventsPageData = unstable_cache(
   async () => {
     const db = getDb()
     const now = new Date()
-    const [events, localEvents, flights, scheduled] = await Promise.all([
+    const [events, localEvents, flights, scheduled, attractions] = await Promise.all([
       db
         .select()
         .from(cachedEvents)
@@ -214,10 +215,17 @@ const getEventsPageData = unstable_cache(
         .where(and(gt(scheduledFlights.scheduledArrival, now), gt(scheduledFlights.expiresAt, now)))
         .orderBy(scheduledFlights.scheduledArrival)
         .limit(50),
+      db
+        .select()
+        .from(cachedAttractions)
+        .orderBy(cachedAttractions.distanceKm)
+        .limit(8),
     ])
-    return { events, localEvents, flights, scheduled }
+    return { events, localEvents, flights, scheduled, attractions }
   },
-  ['events-page-data'],
+  // v2: payload shape gained `attractions` — key bumped because the Next data
+  // cache persists across deploys and would otherwise serve the old shape.
+  ['events-page-data-v2'],
   { revalidate: 3600 },
 )
 
@@ -243,6 +251,7 @@ export default async function EventsPage({
   let localEvents: (typeof curatedEvents.$inferSelect)[] = []
   let flights: (typeof cachedFlights.$inferSelect)[] = []
   let scheduled: (typeof scheduledFlights.$inferSelect)[] = []
+  let attractions: (typeof cachedAttractions.$inferSelect)[] = []
   let guestSession: { accountId: number; email: string } | null = null
   let dbAvailable = false
 
@@ -258,6 +267,7 @@ export default async function EventsPage({
     localEvents = data.localEvents
     flights = data.flights
     scheduled = data.scheduled
+    attractions = data.attractions
     dbAvailable = true
   } catch {
     // DB unavailable — use static fallback
@@ -328,6 +338,9 @@ export default async function EventsPage({
           locale={locale as Locale}
           isLoggedIn={!!guestSession}
         />
+
+        {/* Historical buildings & temples around the hostel (TAT-sourced) */}
+        <AttractionsNearby attractions={attractions} locale={locale} />
 
         {/* Conversion footer — link back to booking and tours */}
         <div className="mt-12 sm:mt-16 rounded-2xl bg-charcoal px-6 sm:px-8 py-10 sm:py-12 text-center relative overflow-hidden">

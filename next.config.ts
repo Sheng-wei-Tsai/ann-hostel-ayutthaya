@@ -87,6 +87,11 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'upload.wikimedia.org',
       },
+      // TAT Data API official media CDN (events + attractions)
+      {
+        protocol: 'https',
+        hostname: '**.tatdataapi.io',
+      },
       // PredictHQ event images
       {
         protocol: 'https',

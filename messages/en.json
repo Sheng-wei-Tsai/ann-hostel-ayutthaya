@@ -510,7 +510,16 @@
     "ctaBannerTitle": "Ready to experience Ayutthaya?",
     "ctaBannerSubtitle": "Book your bed at UNIT 2 and we'll handle the rest.",
     "ctaBook": "Book a bed →",
-    "ctaTours": "Browse tours"
+    "ctaTours": "Browse tours",
+    "nearby": {
+      "title": "The ancient city around the corner",
+      "subtitle": "UNESCO-era temples and historical buildings, measured from our front door.",
+      "walkMinutes": "{min} min walk",
+      "cycleMinutes": "{min} min by bicycle",
+      "metersAway": "{m} m away",
+      "kmAway": "{km} km away",
+      "planAround": "Plan your route around these"
+    }
   },
   "selfCheckin": {
     "title": "Self Check-In Guide",

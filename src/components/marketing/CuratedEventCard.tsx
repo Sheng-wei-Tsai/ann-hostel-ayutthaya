@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { MapPin } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { CuratedEvent } from '@db/schema'
+import { categoryFallbackImage } from '@/lib/event-images'
 
 type Locale = 'en' | 'th' | 'zh' | 'zh-TW'
 
@@ -21,15 +22,6 @@ const CATEGORY_BADGE_STYLE: Record<string, string> = {
   food: 'bg-brown/80 text-cream',
   cultural: 'bg-brown/90 text-cream',
   sports: 'bg-charcoal/80 text-cream',
-}
-
-const CATEGORY_FALLBACK_GRADIENT: Record<string, string> = {
-  festival: 'from-terracotta/25 via-gold/10 to-sand/40',
-  market: 'from-gold/20 via-sand/30 to-cream/50',
-  concert: 'from-celadon/25 via-brown/10 to-sand/30',
-  food: 'from-brown/20 via-terracotta/10 to-sand/30',
-  cultural: 'from-charcoal/30 via-brown/20 to-sand/30',
-  sports: 'from-charcoal/35 via-celadon/15 to-sand/30',
 }
 
 function getLocalizedTitle(event: CuratedEvent, locale: Locale): string {
@@ -164,33 +156,21 @@ export function CuratedEventCard({ event, locale, variant = 'card' }: CuratedEve
     ? (CATEGORY_BADGE_STYLE[event.category] ?? 'bg-charcoal/75 text-cream')
     : 'bg-charcoal/75 text-cream'
 
-  const fallbackGradient = event.category
-    ? (CATEGORY_FALLBACK_GRADIENT[event.category] ?? 'from-sand/40 to-cream/60')
-    : 'from-sand/40 to-cream/60'
-
   const isFuture = new Date(event.eventDate) > new Date()
   const checkIn = new Date(event.eventDate).toISOString().split('T')[0] ?? ''
   const checkOut = new Date(new Date(event.eventDate).getTime() + 86400000).toISOString().split('T')[0] ?? ''
 
   return (
     <article className="group bg-cream rounded-xl overflow-hidden shadow-card card-spring border border-sand/40 flex flex-col">
-      {/* Image */}
+      {/* Image — local category photo guarantees no imageless card */}
       <div className="relative aspect-[16/9] overflow-hidden">
-        {event.imageUrl ? (
-          <Image
-            src={event.imageUrl}
-            alt={title}
-            fill
-            sizes="(min-width: 768px) 33vw, 100vw"
-            className="object-cover transition-transform duration-base group-hover:scale-105"
-          />
-        ) : (
-          <div className={`absolute inset-0 bg-gradient-to-br ${fallbackGradient}`}>
-            <div className="absolute inset-0 flex items-end justify-end p-5 select-none">
-              <span className="font-display text-6xl text-brown/10 leading-none">{month}</span>
-            </div>
-          </div>
-        )}
+        <Image
+          src={event.imageUrl ?? categoryFallbackImage(event.category)}
+          alt={title}
+          fill
+          sizes="(min-width: 768px) 33vw, 100vw"
+          className="object-cover transition-transform duration-base group-hover:scale-105"
+        />
 
         {/* Bottom gradient */}
         <div className="absolute inset-0 bg-gradient-to-t from-charcoal/35 via-transparent to-transparent" />
