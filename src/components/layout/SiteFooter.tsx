@@ -1,10 +1,16 @@
+'use client'
+
+// Client component on purpose. Server-rendered elements this large are streamed as
+// lazy chunks, and React can mis-hydrate (#418) a host element with a lazy child.
+
 import { hostel, hostelValues } from '@/lib/hostel'
 import Link from 'next/link'
-import { getTranslations } from 'next-intl/server'
+import { useTranslations } from 'next-intl'
 import { MapPin, Phone, Mail, Clock, MessageCircle, MessageSquare } from 'lucide-react'
 import { Logo } from '@/components/brand/Logo'
 import { SocialLinks } from '@/components/layout/SocialLinks'
 import { stayNav, visitNav } from '@/lib/nav'
+import { bangkokDate } from '@/lib/stay-window'
 
 interface SiteFooterProps {
   locale: string
@@ -30,11 +36,11 @@ function FooterColumn({ headerId, heading, children }: FooterColumnProps) {
   )
 }
 
-export async function SiteFooter({ locale }: SiteFooterProps) {
-  const tn = await getTranslations({ locale, namespace: 'nav' })
-  const tf = await getTranslations({ locale, namespace: 'footer' })
+export function SiteFooter({ locale }: SiteFooterProps) {
+  const tn = useTranslations('nav')
+  const tf = useTranslations('footer')
 
-  const year = new Date().getFullYear()
+  const year = bangkokDate().slice(0, 4)
 
   const socialLabels: Record<string, string> = {
     socialInstagram: tn('socialInstagram'),
