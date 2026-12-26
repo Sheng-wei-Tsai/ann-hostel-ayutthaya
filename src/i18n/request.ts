@@ -1,5 +1,6 @@
 import { getRequestConfig } from 'next-intl/server'
 import { routing } from '@/lib/i18n'
+import { messagesForBookingMode } from '@/lib/online-booking'
 
 export default getRequestConfig(async ({ requestLocale }) => {
   let locale = await requestLocale
@@ -11,6 +12,6 @@ export default getRequestConfig(async ({ requestLocale }) => {
 
   return {
     locale,
-    messages: (await import(`../../messages/${locale}.json`)).default,
+    messages: messagesForBookingMode((await import(`../../messages/${locale}.json`)).default),
   }
 })

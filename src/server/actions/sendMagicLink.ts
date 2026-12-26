@@ -2,7 +2,8 @@
 
 import { z } from 'zod'
 import { issueMagicLinkToken } from '@/server/auth'
-import { sendEmail } from '@/lib/resend'
+import { emailConfigured, sendEmail } from '@/lib/resend'
+import { serverMessage } from '@/lib/server-message'
 import { logger } from '@/lib/logger'
 import { env } from '@/lib/env'
 import React from 'react'
@@ -21,6 +22,12 @@ export async function sendMagicLink(
   }
 
   const { email } = parsed.data
+
+  // Same answer for every address, so it does not reveal who the admin is.
+  if (!emailConfigured()) {
+    logger.error('admin.magic-link.unavailable')
+    return { ok: false, error: serverMessage('en', 'guest.login.emailUnavailable') }
+  }
 
   try {
     const token = await issueMagicLinkToken(email)

@@ -407,7 +407,9 @@
       "linkSent": "请查收您的邮件",
       "linkSentSubtitle": "我们已将登录链接发送至您的邮箱，链接将在 1 小时后失效。",
       "continueWithGoogle": "使用 Google 继续",
-      "or": "或"
+      "or": "或",
+      "emailUnavailable": "邮箱登录暂不可用。",
+      "emailUnavailableHelp": "如需预订方面的帮助，请给我们发消息或致电。"
     },
     "verify": {
       "title": "正在登录…",
@@ -556,6 +558,7 @@
     "whatsappCta": "通过WhatsApp联系我们"
   },
   "errors": {
+    "onlineBookingOff": "目前暂停在线预订。请通过 WhatsApp 或电话预订：{hostelPhone}。",
     "title": "出错了",
     "body": "发生了意外错误。请重试，如果问题持续存在，请联系我们。",
     "retry": "重试",
@@ -636,5 +639,72 @@
     "title": "看看空间",
     "subtitle": "客房与公共区域",
     "viewAll": "查看全部照片"
+  },
+  "bookingOff": {
+    "nav": {
+      "bookNow": "联系预订",
+      "viewAllRooms": "通过 WhatsApp 或电话预订"
+    },
+    "home": {
+      "hero": {
+        "bookNow": "联系预订"
+      },
+      "availability": {
+        "subtitle": "床位信息仅供参考。如需预订，请通过 WhatsApp 或电话联系我们。",
+        "bookNow": "联系我们预订所选日期"
+      },
+      "tours": {
+        "subtitle": "从旅馆出发的导游游览，请通过 WhatsApp 联系我们预订。"
+      }
+    },
+    "rooms": {
+      "bookThisRoom": "联系我们预订",
+      "selectBed": "本房间床位",
+      "selectDates": "联系我们时，请告知入住日期和想要的床位",
+      "available": "咨询此床位"
+    },
+    "book": {
+      "contact": {
+        "title": "通过 WhatsApp 或电话预订",
+        "body": "我们目前暂不接受在线预订。请发消息或致电，告诉我们入住日期、人数，以及需要男生宿舍还是女生宿舍。",
+        "yourDates": "您的日期",
+        "whatsapp": "通过 WhatsApp 联系我们",
+        "call": "致电 {hostelPhone}",
+        "notConfirmed": "经我们与您确认后，床位才算预订成功。",
+        "message": "您好，UNIT 2！我想预订床位。",
+        "messageWithDates": "您好，UNIT 2！我想预订床位。入住：{from}，退房：{to}。"
+      }
+    },
+    "confirmation": {
+      "subtitle": "预订邮箱：{email}",
+      "pendingBody": "我们已收到您的申请。请通过 WhatsApp 联系我们查询状态。"
+    },
+    "faq": {
+      "items": {
+        "cancel": {
+          "a": "无需支付定金。如需取消，请在入住前至少 48 小时通过 WhatsApp 或电话联系我们。若不足 48 小时，也请与我们联系。"
+        },
+        "tours": {
+          "a": "可以，不住宿也能预订旅游。请通过 WhatsApp 联系我们。"
+        }
+      }
+    },
+    "events": {
+      "bookStayForEvent": "联系我们预订活动期间的住宿",
+      "ctaBannerSubtitle": "通过 WhatsApp 或电话联系我们，预订 UNIT 2 的床位。",
+      "ctaBook": "联系我们预订 →"
+    },
+    "selfCheckin": {
+      "step3": {
+        "body": "请在抵达前通过 WhatsApp 或电话向我们索取6位数访问密码。在键盘上输入密码并按井号键(#)。密码箱将打开并释放您的门卡。"
+      },
+      "step4": {
+        "body": "请前往我们确认预订时告知您的房间（男生宿舍或女生宿舍）和床位（A、B、C或D）。床位标签显示在每个床头板上。男生宿舍为双层床，女生宿舍为单人床。"
+      }
+    },
+    "plan": {
+      "ctaBook": "联系我们预订",
+      "ctaBody": "通过 WhatsApp 或电话预订 UNIT 2 的床位，以此作为探索指南。我们离第一座寺庙仅几步之遥。"
+    }
   }
 }

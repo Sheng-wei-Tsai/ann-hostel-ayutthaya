@@ -32,3 +32,5 @@ process.env.RESEND_API_KEY = process.env.RESEND_API_KEY ?? 're_test_key'
 process.env.NEXT_PUBLIC_URL = process.env.NEXT_PUBLIC_URL ?? 'http://localhost:3000'
 process.env.CRON_SECRET = process.env.CRON_SECRET ?? 'test-cron-secret-that-is-32-chars!!'
 process.env.OWNER_WHATSAPP_NUMBER = process.env.OWNER_WHATSAPP_NUMBER ?? '+66990000000'
+// The suites cover the full booking flow. booking-off tests switch this off themselves.
+process.env.ONLINE_BOOKING_ENABLED = 'true'
