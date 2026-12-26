@@ -33,19 +33,12 @@ export function nearFutureDate(offsetDays = 2): string {
   return d.toISOString().slice(0, 10)
 }
 
-// ─── Dev overlay ─────────────────────────────────────────────────────────────
-
-/** Dismiss the Next.js dev error overlay if it is present, so tests can interact.
- *  The <nextjs-portal> web component intercepts pointer events even when no
- *  dialog is visually open. We remove it from the DOM entirely.
- */
-export async function dismissDevOverlay(page: Page) {
-  // Press Escape first in case a dialog is open
-  await page.keyboard.press('Escape')
-  // Remove portal elements that intercept pointer events regardless of visibility
-  await page.evaluate(() => {
-    document.querySelectorAll('nextjs-portal').forEach((el) => el.remove())
-  })
+// A fresh browser context has no consent cookie. The banner only appears after
+// React attaches handlers. Make a real choice before interacting with the page.
+export async function dismissConsent(page: Page) {
+  const reject = page.getByRole('button', { name: 'Reject', exact: true })
+  await reject.click()
+  await expect(reject).toBeHidden()
 }
 
 // ─── Navigation helpers ───────────────────────────────────────────────────────
@@ -53,7 +46,7 @@ export async function dismissDevOverlay(page: Page) {
 /** Navigate to a locale-prefixed path and wait for load. */
 export async function gotoLocale(page: Page, path: string, locale = 'en') {
   await page.goto(`/${locale}${path}`)
-  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('contentinfo')).toBeVisible()
 }
 
 /** Check that a page returns 200 by navigating and asserting title exists. */

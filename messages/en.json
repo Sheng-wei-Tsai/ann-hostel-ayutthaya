@@ -144,6 +144,7 @@
       "payment": "Payment"
     },
     "dates": {
+      "invalidStay": "Please choose valid dates for a stay of 1 to 30 nights, starting today or later.",
       "weekdays": "Su Mo Tu We Th Fr Sa",
       "checkIn": "Check-in Date",
       "checkOut": "Check-out Date",
@@ -617,6 +618,7 @@
     "refundTitle": "Refund & Cancellation Policy"
   },
   "reviews": {
+    "rating": "{rating} out of 5 stars",
     "title": "What Guests Say",
     "subtitle": "Real stays, real feedback.",
     "source": "From our guests",

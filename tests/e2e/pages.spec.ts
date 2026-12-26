@@ -40,7 +40,7 @@ for (const { path, name } of ROOM_ROUTES) {
 test('Home page has key content', async ({ page }) => {
   await page.goto('/en')
   // Page should have the hostel name visible
-  await expect(page.getByText(/UNIT 2/i).first()).toBeVisible()
+  await expect(page.getByRole('contentinfo').getByText('Unit2 Hostel Ayutthaya', { exact: true })).toBeVisible()
 })
 
 test('About page shows contact info', async ({ page }) => {
@@ -68,18 +68,18 @@ test('404 page — invalid route returns 404', async ({ page }) => {
 
 test('Home page has no critical accessibility violations', async ({ page }) => {
   await page.goto('/en')
-  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('contentinfo')).toBeVisible()
   await assertNoA11yViolations(page)
 })
 
 test('About page has no critical accessibility violations', async ({ page }) => {
   await page.goto('/en/about')
-  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('contentinfo')).toBeVisible()
   await assertNoA11yViolations(page)
 })
 
 test('Contact page has no critical accessibility violations', async ({ page }) => {
   await page.goto('/en/contact')
-  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('contentinfo')).toBeVisible()
   await assertNoA11yViolations(page)
 })

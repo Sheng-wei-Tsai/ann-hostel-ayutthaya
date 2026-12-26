@@ -4,9 +4,9 @@ import { RevealOnScroll } from '@/components/ui/reveal-on-scroll'
 import { getDb } from '@/lib/db'
 import { cachedPlaceReviews } from '@db/schema'
 
-function StarRating({ rating }: { rating: number }) {
+function StarRating({ rating, label }: { rating: number; label: string }) {
   return (
-    <div role="img" className="flex gap-0.5" aria-label={`${rating} out of 5 stars`}>
+    <div role="img" className="flex gap-0.5" aria-label={label}>
       {Array.from({ length: 5 }).map((_, i) => (
         <span
           key={i}
@@ -54,7 +54,7 @@ export async function ReviewsStrip() {
             {liveReviews.map((review, i) => (
               <RevealOnScroll key={review.reviewName} delay={i * 60}>
                 <figure className="bg-white rounded-2xl border border-sand/60 shadow-card p-6 flex flex-col gap-3 h-full">
-                  <StarRating rating={review.rating} />
+                  <StarRating rating={review.rating} label={t('rating', { rating: review.rating })} />
                   <blockquote className="font-body text-sm text-charcoal/70 leading-relaxed flex-1">
                     &ldquo;{review.textContent}&rdquo;
                   </blockquote>

@@ -19,12 +19,12 @@ interface FooterColumnProps {
 function FooterColumn({ headerId, heading, children }: FooterColumnProps) {
   return (
     <nav aria-labelledby={headerId}>
-      <h3
+      <h2
         id={headerId}
         className="text-xs uppercase tracking-widest text-cream/40 mb-4 font-body font-semibold"
       >
         {heading}
-      </h3>
+      </h2>
       {children}
     </nav>
   )
@@ -102,12 +102,12 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
 
           {/* Column 4 — Reach Us */}
           <div>
-            <h3
+            <h2
               id="footer-reach"
               className="text-xs uppercase tracking-widest text-cream/40 mb-4 font-body font-semibold"
             >
               {tf('reachUs')}
-            </h3>
+            </h2>
             <address className="not-italic text-sm space-y-3 text-cream/60">
               <p className="flex gap-2">
                 <MapPin size={15} className="text-gold shrink-0 mt-0.5" aria-hidden="true" />

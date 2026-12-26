@@ -56,9 +56,9 @@ export default async function CookiesPage({
           </section>
 
           <section>
-            <h2 className="font-display text-xl text-charcoal mb-3">Cookies We Use</h2>
+            <h2 id="cookie-table-heading" className="font-display text-xl text-charcoal mb-3">Cookies We Use</h2>
 
-            <div className="overflow-x-auto">
+            <div role="region" aria-labelledby="cookie-table-heading" tabIndex={0} className="overflow-x-auto focus-visible:ring-2 focus-visible:ring-brown">
               <table className="w-full text-sm border-collapse mt-2">
                 <thead>
                   <tr className="border-b border-charcoal/10">

@@ -14,7 +14,8 @@ import { BedSeatMap, type BedOption } from '@/components/booking/BedSeatMap'
 import { StickyBookBar } from '@/components/booking/StickyBookBar'
 import { useAvailabilityStream } from '@/lib/hooks/useAvailabilityStream'
 import { createPendingReservation } from '@/server/actions/createPendingReservation'
-import { buildPricingBreakdown } from '@/lib/pricing'
+import { bangkokDate } from '@/lib/stay-window'
+import { buildPricingBreakdown, calculateNights } from '@/lib/pricing'
 import { formatThb } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, Loader2 } from 'lucide-react'
@@ -40,15 +41,22 @@ function BookPageInner({ locale }: { locale: string }) {
   const router = useRouter()
   const searchParams = useSearchParams()
 
-  const rawStep = searchParams.get('step')
+  const from = searchParams.get('from')
+  const to = searchParams.get('to')
+  const validDay = (day: string) => /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+    Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0, 10) === day
+  const nights = from && to ? calculateNights(from, to) : 0
+  const invalid = (from !== null && (!validDay(from) || from < bangkokDate())) ||
+    (to !== null && (!validDay(to) || !from || nights < 1 || nights > 30))
+  // A URL can supply a date range, but never a bed selection.
   const [step, setStepState] = useState<Step>(
-    STEPS.includes(rawStep as Step) ? (rawStep as Step) : 'dates'
+    !invalid && from && to && searchParams.get('step') === 'beds' ? 'beds' : 'dates'
   )
-  const [checkIn, setCheckIn] = useState<string | null>(searchParams.get('from'))
-  const [checkOut, setCheckOut] = useState<string | null>(searchParams.get('to'))
+  const [checkIn, setCheckIn] = useState<string | null>(invalid ? null : from)
+  const [checkOut, setCheckOut] = useState<string | null>(invalid ? null : to)
   const [selectedBedIds, setSelectedBedIds] = useState<number[]>([])
   const [guestGender, setGuestGender] = useState<'male' | 'female' | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(invalid ? t('dates.invalidStay') : null)
   const [loading, setLoading] = useState(false)
 
   function setStep(s: Step) {
@@ -184,7 +192,7 @@ function BookPageInner({ locale }: { locale: string }) {
           </nav>
 
           {error && (
-            <div className="mb-8 border-l-2 border-error pl-4 py-1 text-sm font-body text-error">
+            <div role="alert" className="mb-8 border-l-2 border-error pl-4 py-1 text-sm font-body text-error">
               {error}
             </div>
           )}
@@ -195,6 +203,7 @@ function BookPageInner({ locale }: { locale: string }) {
                 checkIn={checkIn}
                 checkOut={checkOut}
                 onChange={(ci, co) => {
+                  setError(null)
                   setCheckIn(ci)
                   setCheckOut(co)
                   setSelectedBedIds([])

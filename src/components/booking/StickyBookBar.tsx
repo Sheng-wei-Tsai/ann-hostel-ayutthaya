@@ -62,8 +62,7 @@ export function StickyBookBar({
         className
       )}
       aria-hidden={!visible}
-      // @ts-expect-error — `inert` is a valid HTML attribute, types lag the spec
-      inert={!visible ? '' : undefined}
+      inert={!visible}
     >
       <div
         className="flex items-center justify-between gap-3 px-4 sm:px-6 pt-3 pb-3"

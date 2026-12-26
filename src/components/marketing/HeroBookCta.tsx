@@ -33,8 +33,7 @@ export function HeroBookCta() {
           : 'opacity-0 translate-y-4 pointer-events-none',
       )}
       aria-hidden={!visible}
-      // @ts-expect-error — `inert` is a valid HTML attribute, types lag the spec
-      inert={!visible ? '' : undefined}
+      inert={!visible}
     >
       <Link
         href={`/${locale}/book`}

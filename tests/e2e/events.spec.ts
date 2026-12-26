@@ -2,7 +2,7 @@
 // no accessibility violations.
 
 import { test, expect } from '@playwright/test'
-import { assertNoA11yViolations } from './helpers'
+import { assertNoA11yViolations, dismissConsent } from './helpers'
 
 test('Events page loads in English', async ({ page }) => {
   const response = await page.goto('/en/events')
@@ -40,7 +40,9 @@ test('Events tab is active by default', async ({ page }) => {
 
 test('Flights tab switches panel', async ({ page }) => {
   await page.goto('/en/events')
+  await dismissConsent(page)
   await page.getByRole('tab').nth(1).click()
+  await expect(page.getByRole('tab').nth(1)).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('tabpanel')).toBeVisible()
 })
 

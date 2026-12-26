@@ -144,6 +144,7 @@
       "payment": "付款"
     },
     "dates": {
+      "invalidStay": "请选择今天或以后的入住日期，可入住 1 至 30 晚。",
       "weekdays": "日 一 二 三 四 五 六",
       "checkIn": "入住日期",
       "checkOut": "退房日期",
@@ -617,6 +618,7 @@
     "refundTitle": "退款与取消政策"
   },
   "reviews": {
+    "rating": "评分 {rating} 星，满分 5 星",
     "title": "住客评价",
     "subtitle": "真实入住，真实反馈。",
     "source": "来自我们的住客",

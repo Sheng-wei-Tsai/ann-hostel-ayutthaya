@@ -24,7 +24,7 @@ test('Root / redirects to /en', async ({ page }) => {
 // TH locale renders Thai text (at least some non-ASCII characters)
 test('TH home page renders Thai characters', async ({ page }) => {
   await page.goto('/th')
-  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('contentinfo')).toBeVisible()
   const bodyText = await page.locator('body').innerText()
   // Thai script unicode range U+0E00–U+0E7F
   expect(/[\u0E00-\u0E7F]/.test(bodyText)).toBe(true)
@@ -33,7 +33,7 @@ test('TH home page renders Thai characters', async ({ page }) => {
 // ZH locale renders Chinese characters
 test('ZH home page renders Chinese characters', async ({ page }) => {
   await page.goto('/zh')
-  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('contentinfo')).toBeVisible()
   const bodyText = await page.locator('body').innerText()
   // CJK unified ideographs U+4E00–U+9FFF
   expect(/[\u4E00-\u9FFF]/.test(bodyText)).toBe(true)

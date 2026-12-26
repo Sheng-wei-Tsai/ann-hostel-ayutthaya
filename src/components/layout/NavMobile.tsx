@@ -166,7 +166,7 @@ export function NavMobile({ locale, guestSession, scrolled = true }: NavMobilePr
                           isActive ? 'text-brown' : 'text-charcoal/85'
                         )}
                       >
-                        <span className="pt-2 font-mono text-[10px] tracking-[0.22em] text-gold/80">
+                        <span aria-hidden="true" className="pt-2 font-mono text-[10px] tracking-[0.22em] text-gold/80">
                           {num}
                         </span>
                         <span
@@ -231,6 +231,7 @@ export function NavMobile({ locale, guestSession, scrolled = true }: NavMobilePr
                         )}
                       >
                         <span
+                          aria-hidden="true"
                           className={cn(
                             'pt-2 font-mono text-[10px] tracking-[0.22em] transition-colors',
                             isActive ? 'text-brown/80' : 'text-gold/80'
