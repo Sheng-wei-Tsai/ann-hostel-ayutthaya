@@ -529,7 +529,7 @@ async function ExploreArriveSection({ locale }: { locale: string }) {
     // Leave the list empty when the database is unavailable.
   }
 
-  upcomingEvents = upcomingEvents.filter(event => event.eventDate > now)
+  upcomingEvents = upcomingEvents.filter(event => new Date(event.eventDate) > now)
 
   return (
     <section className="py-16 sm:py-20 md:py-24 px-5 bg-sand/20">

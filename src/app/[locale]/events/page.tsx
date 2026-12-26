@@ -1,3 +1,4 @@
+import { isCurrentListing } from '@/lib/event-freshness'
 import { unstable_cache } from 'next/cache'
 import { getTranslations } from 'next-intl/server'
 import type { Metadata } from 'next'
@@ -96,8 +97,10 @@ export default async function EventsPage({
     // Render translated empty states instead of predicting festival dates.
   }
   const now = new Date()
-  events = events.filter(event => event.eventDate > now)
-  localEvents = localEvents.filter(event => event.eventDate > now)
+  events = events.filter(event => isCurrentListing(event, now))
+  flights = flights.filter(flight => new Date(flight.expiresAt) > now)
+  scheduled = scheduled.filter(flight => new Date(flight.expiresAt) > now && new Date(flight.scheduledArrival) > now)
+  localEvents = localEvents.filter(event => new Date(event.eventDate) > now)
 
   return (
     <main className="min-h-[100dvh]">
