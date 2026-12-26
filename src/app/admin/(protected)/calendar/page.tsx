@@ -1,4 +1,5 @@
-import { rangeForMonth } from '@/lib/month-range'
+import { parseMonth, rangeForMonth } from '@/lib/month-range'
+import { bangkokDate } from '@/lib/stay-window'
 import type { Metadata } from 'next'
 import { getDb } from '@/lib/db'
 import { reservations, guests, reservationBeds, beds, rooms, blackouts } from '@db/schema'
@@ -7,20 +8,15 @@ import { CalendarGrid } from '@/components/admin/CalendarGrid'
 
 export const metadata: Metadata = { title: 'Calendar' }
 
-function todayBangkok(): { year: number; month: number } {
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' })
-  return {
-    year: parseInt(today.slice(0, 4), 10),
-    month: parseInt(today.slice(5, 7), 10) - 1,
-  }
-}
-
-export default async function AdminCalendarPage() {
-  const { year, month } = todayBangkok()
+export default async function AdminCalendarPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ month?: string | string[] }>
+}) {
+  const { year, month } = parseMonth((await searchParams).month, bangkokDate())
   const db = getDb()
-  // Fetch 3 months of data so the client component can navigate
-  const { start: rangeStart } = rangeForMonth(year, month - 1)
-  const { end: rangeEnd } = rangeForMonth(year, month + 1)
+  // Load exactly the month on screen, so an empty cell always means free.
+  const { start: rangeStart, end: rangeEnd } = rangeForMonth(year, month)
 
   const [bedRows, resRows, blackoutRows] = await Promise.all([
     db
@@ -53,7 +49,7 @@ export default async function AdminCalendarPage() {
         and(
           gte(reservationBeds.night, rangeStart),
           lte(reservationBeds.night, rangeEnd),
-          inArray(reservations.status, ['pending', 'confirmed', 'checkedin']),
+          inArray(reservations.status, ['pending', 'pending_owner_approval', 'confirmed', 'checkedin']),
         ),
       ),
 
@@ -79,6 +75,8 @@ export default async function AdminCalendarPage() {
     <div className="space-y-6 max-w-full">
       <h1 className="font-display text-2xl text-brown">Calendar</h1>
       <CalendarGrid
+        year={year}
+        month={month}
         beds={bedRows}
         reservations={resRows}
         blackouts={blackoutRows}

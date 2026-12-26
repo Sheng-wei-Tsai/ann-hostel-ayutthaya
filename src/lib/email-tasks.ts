@@ -4,7 +4,7 @@
 import { createElement } from 'react'
 import { eq, or } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
-import { reservations, guests } from '@db/schema'
+import { reservations, guests, type EmailKind, type Reservation } from '@db/schema'
 import { sendEmail } from '@/lib/resend'
 import { signApprovalToken } from '@/lib/owner-approval-token'
 import { logger } from '@/lib/logger'
@@ -23,11 +23,11 @@ async function loadRow(reservationCode: string) {
   return row ?? null
 }
 
-async function updateEmailStatus(reservationCode: string, ok: boolean) {
+async function updateEmailStatus(reservationCode: string, emailKind: EmailKind, ok: boolean) {
   const db = getDb()
   await db
     .update(reservations)
-    .set({ emailStatus: ok ? 'sent' : 'failed', updatedAt: new Date() })
+    .set({ emailStatus: ok ? 'sent' : 'failed', emailKind, updatedAt: new Date() })
     .where(eq(reservations.code, reservationCode))
 }
 
@@ -69,7 +69,7 @@ export async function sendBookingRequestReceived(
       locale,
     }),
   })
-  await updateEmailStatus(reservationCode, result.ok)
+  await updateEmailStatus(reservationCode, 'request_received', result.ok)
   return result
 }
 
@@ -101,7 +101,7 @@ export async function sendConfirmationEmail(
       locale,
     }),
   })
-  await updateEmailStatus(reservationCode, result.ok)
+  await updateEmailStatus(reservationCode, 'confirmed', result.ok)
   return result
 }
 
@@ -134,7 +134,7 @@ export async function sendBookingRejected(
       locale,
     }),
   })
-  await updateEmailStatus(reservationCode, result.ok)
+  await updateEmailStatus(reservationCode, 'rejected', result.ok)
   return result
 }
 
@@ -165,7 +165,7 @@ export async function sendBookingExpired(
       locale,
     }),
   })
-  await updateEmailStatus(reservationCode, result.ok)
+  await updateEmailStatus(reservationCode, 'expired', result.ok)
   return result
 }
 
@@ -218,6 +218,31 @@ export async function sendOwnerApprovalRequest(
   return result
 }
 
+// The booking status in which each guest email is still true.
+const EMAIL_KIND_STATUS: Record<EmailKind, Reservation['status']> = {
+  request_received: 'pending_owner_approval',
+  confirmed: 'confirmed',
+  rejected: 'cancelled',
+  expired: 'cancelled',
+}
+
+function resendGuestEmail(kind: EmailKind, code: string, rejectionReason: string | null) {
+  switch (kind) {
+    case 'request_received': return sendBookingRequestReceived(code)
+    case 'confirmed': return sendConfirmationEmail(code)
+    case 'rejected': return sendBookingRejected(code, rejectionReason)
+    case 'expired': return sendBookingExpired(code)
+  }
+}
+
+/** Take a guest email out of automatic retry. */
+async function markEmailStuck(reservationCode: string) {
+  await getDb()
+    .update(reservations)
+    .set({ emailStatus: 'stuck', updatedAt: new Date() })
+    .where(eq(reservations.code, reservationCode))
+}
+
 /** Retry all reservations where the guest or owner email failed. Called by housekeeping cron. */
 export async function retryFailedEmails(): Promise<{ retried: number; succeeded: number }> {
   const db = getDb()
@@ -228,8 +253,8 @@ export async function retryFailedEmails(): Promise<{ retried: number; succeeded:
       code: reservations.code,
       status: reservations.status,
       emailStatus: reservations.emailStatus,
+      emailKind: reservations.emailKind,
       ownerEmailStatus: reservations.ownerEmailStatus,
-      ownerDecisionAt: reservations.ownerDecisionAt,
       ownerDecisionNote: reservations.ownerDecisionNote,
     })
     .from(reservations)
@@ -240,13 +265,13 @@ export async function retryFailedEmails(): Promise<{ retried: number; succeeded:
       )
     )
 
-  if (failed.length === 0) return { retried: 0, succeeded: 0 }
-
+  const retried = new Set<string>()
   let succeeded = 0
 
   for (const r of failed) {
     // Retry owner approval email if needed
     if (r.ownerEmailStatus === 'failed' && r.status === 'pending_owner_approval') {
+      retried.add(r.code)
       const result = await sendOwnerApprovalRequest(r.code)
       if (result.ok) {
         succeeded++
@@ -258,17 +283,22 @@ export async function retryFailedEmails(): Promise<{ retried: number; succeeded:
 
     // Retry guest-facing email if needed
     if (r.emailStatus === 'failed') {
-      let result: { ok: boolean; error?: string }
-
-      if (r.status === 'confirmed') {
-        result = await sendConfirmationEmail(r.code)
-      } else if (r.status === 'cancelled' && r.ownerDecisionAt !== null) {
-        result = await sendBookingRejected(r.code, r.ownerDecisionNote ?? undefined)
-      } else if (r.status === 'cancelled') {
-        result = await sendBookingExpired(r.code)
-      } else {
-        result = await sendBookingRequestReceived(r.code)
+      // Rows from before the kind was recorded: status alone cannot tell a
+      // rejection from an expiry or a guest's own cancellation, so do not guess.
+      if (!r.emailKind) {
+        await markEmailStuck(r.code)
+        logger.alert('EMAIL_RETRY_KIND_UNKNOWN', { code: r.code, status: r.status })
+        continue
       }
+      // The booking has moved on, so the failed email is no longer true.
+      if (EMAIL_KIND_STATUS[r.emailKind] !== r.status) {
+        await markEmailStuck(r.code)
+        logger.warn('email_retry.obsolete', { code: r.code, kind: r.emailKind, status: r.status })
+        continue
+      }
+
+      retried.add(r.code)
+      const result = await resendGuestEmail(r.emailKind, r.code, r.ownerDecisionNote)
 
       if (result.ok) {
         succeeded++
@@ -279,5 +309,5 @@ export async function retryFailedEmails(): Promise<{ retried: number; succeeded:
     }
   }
 
-  return { retried: failed.length, succeeded }
+  return { retried: retried.size, succeeded }
 }

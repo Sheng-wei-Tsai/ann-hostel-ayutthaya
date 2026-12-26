@@ -170,6 +170,7 @@ export async function createTestDb(): Promise<TestDb> {
       total_thb INTEGER NOT NULL,
       deposit_thb INTEGER NOT NULL DEFAULT 0,
       email_status TEXT NOT NULL DEFAULT 'pending',
+      email_kind TEXT,
       owner_email_status TEXT NOT NULL DEFAULT 'pending',
       locale TEXT NOT NULL DEFAULT 'en',
       notes TEXT,
