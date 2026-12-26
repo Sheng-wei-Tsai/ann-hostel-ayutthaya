@@ -22,9 +22,15 @@ test.describe('Footer link integrity', () => {
   test('all footer nav links resolve without 404', async ({ page }) => {
     await page.goto('/en')
 
+    // Verify the actual hrefs and their HTTP responses. Repeated full navigations
+    // on the same tab can fail in Chromium with ERR_TOO_MANY_RETRIES.
+    const links = page.locator('footer nav a')
+    await expect(links).toHaveCount(footerLinks.length)
+    const hrefs = await links.evaluateAll(items => items.map(item => item.getAttribute('href')))
+    expect(hrefs).toEqual(footerLinks)
     for (const url of footerLinks) {
-      const response = await page.goto(url)
-      expect(response?.status(), `${url} returned non-2xx`).toBeLessThan(400)
+      const response = await page.request.get(url)
+      expect(response.status(), `${url} returned non-2xx`).toBe(200)
     }
   })
 
