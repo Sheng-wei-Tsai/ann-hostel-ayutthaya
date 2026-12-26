@@ -1,8 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { rangeForMonth } from '@/lib/month-range'
 import { BlackoutDialog } from './BlackoutDialog'
 
 export interface CalendarReservation {
@@ -27,6 +29,9 @@ export interface CalendarBlackout {
 }
 
 interface Props {
+  /** The month the other props were loaded for. `month` is zero-based. */
+  year: number
+  month: number
   reservations: CalendarReservation[]
   blackouts: CalendarBlackout[]
   beds: { id: number; label: string; roomCode: string }[]
@@ -49,25 +54,18 @@ function todayBangkok(): string {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' })
 }
 
-export function CalendarGrid({ reservations, blackouts, beds }: Props) {
+function monthHref(year: number, month: number): string {
+  return `/admin/calendar?month=${rangeForMonth(year, month).start.slice(0, 7)}`
+}
+
+export function CalendarGrid({ year, month, reservations, blackouts, beds }: Props) {
   const today = todayBangkok()
-  const [year, setYear] = useState(() => parseInt(today.slice(0, 4), 10))
-  const [month, setMonth] = useState(() => parseInt(today.slice(5, 7), 10) - 1)
   const [blackoutTarget, setBlackoutTarget] = useState<{
     bedId: number
     date: string
   } | null>(null)
 
   const days = daysInMonth(year, month)
-
-  function prev() {
-    if (month === 0) { setYear(y => y - 1); setMonth(11) }
-    else setMonth(m => m - 1)
-  }
-  function next() {
-    if (month === 11) { setYear(y => y + 1); setMonth(0) }
-    else setMonth(m => m + 1)
-  }
 
   // Build lookup: date → bedId → { type, label }
   const resMap = new Map<string, Map<number, string>>()
@@ -101,11 +99,15 @@ export function CalendarGrid({ reservations, blackouts, beds }: Props) {
             {MONTHS[month]} {year}
           </h2>
           <div className="flex gap-1">
-            <Button size="icon" variant="ghost" onClick={prev} aria-label="Previous month">
-              <ChevronLeft size={16} />
+            <Button asChild size="icon" variant="ghost">
+              <Link aria-label="Previous month" href={monthHref(year, month - 1)}>
+                <ChevronLeft size={16} />
+              </Link>
             </Button>
-            <Button size="icon" variant="ghost" onClick={next} aria-label="Next month">
-              <ChevronRight size={16} />
+            <Button asChild size="icon" variant="ghost">
+              <Link aria-label="Next month" href={monthHref(year, month + 1)}>
+                <ChevronRight size={16} />
+              </Link>
             </Button>
           </div>
         </div>
@@ -162,7 +164,7 @@ export function CalendarGrid({ reservations, blackouts, beds }: Props) {
                             className={`block w-5 h-5 mx-auto rounded ${
                               resStatus === 'confirmed' || resStatus === 'checkedin'
                                 ? 'bg-celadon'
-                                : resStatus === 'pending'
+                                : resStatus === 'pending' || resStatus === 'pending_owner_approval'
                                 ? 'bg-gold/60'
                                 : 'bg-sand'
                             }`}
