@@ -57,6 +57,12 @@ export async function createPendingReservation(
   }
   const input = parsed.data
 
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Bangkok' }).format(new Date())
+  if (!z.string().date().safeParse(input.checkIn).success ||
+      !z.string().date().safeParse(input.checkOut).success || input.checkIn < today) {
+    return { ok: false, error: 'Invalid stay dates' }
+  }
+
   if (input.checkIn >= input.checkOut) {
     return { ok: false, error: 'Check-out must be after check-in' }
   }

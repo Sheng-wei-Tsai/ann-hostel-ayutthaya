@@ -1,4 +1,4 @@
-// Housekeeping cron — runs every 5 minutes (vercel.ts).
+// Housekeeping cron — runs daily at 03:00 UTC (vercel.ts).
 // Expires pending / pending_owner_approval reservations past their TTL.
 // 48h owner-approval window — auto-cancels if no decision is made.
 
