@@ -407,7 +407,9 @@
       "linkSent": "Check your inbox",
       "linkSentSubtitle": "We sent a sign-in link to your email. It expires in 1 hour.",
       "continueWithGoogle": "Continue with Google",
-      "or": "or"
+      "or": "or",
+      "emailUnavailable": "Email sign-in is currently unavailable.",
+      "emailUnavailableHelp": "For help with a booking, message or call us."
     },
     "verify": {
       "title": "Signing you in…",
@@ -556,6 +558,7 @@
     "whatsappCta": "Message us on WhatsApp"
   },
   "errors": {
+    "onlineBookingOff": "Online booking is switched off at the moment. Please book by WhatsApp or phone: {hostelPhone}.",
     "title": "Something went wrong",
     "body": "An unexpected error occurred. Please try again or contact us if the problem continues.",
     "retry": "Try again",
@@ -636,5 +639,72 @@
     "title": "See the Space",
     "subtitle": "Our rooms and common areas",
     "viewAll": "View all photos"
+  },
+  "bookingOff": {
+    "nav": {
+      "bookNow": "Contact to Book",
+      "viewAllRooms": "Book by WhatsApp or phone"
+    },
+    "home": {
+      "hero": {
+        "bookNow": "Contact to Book"
+      },
+      "availability": {
+        "subtitle": "For information only. Contact us by WhatsApp or phone to book.",
+        "bookNow": "Contact us to book these dates"
+      },
+      "tours": {
+        "subtitle": "Guided tours from the hostel. Message us on WhatsApp to book."
+      }
+    },
+    "rooms": {
+      "bookThisRoom": "Contact Us to Book",
+      "selectBed": "Beds in This Room",
+      "selectDates": "Tell us your dates and bed when you contact us",
+      "available": "Ask about this bed"
+    },
+    "book": {
+      "contact": {
+        "title": "Book by WhatsApp or phone",
+        "body": "We are not taking bookings online at the moment. Message or call us with your dates, the number of guests, and whether you need the male or female dorm.",
+        "yourDates": "Your dates",
+        "whatsapp": "Message us on WhatsApp",
+        "call": "Call {hostelPhone}",
+        "notConfirmed": "Your bed is booked once we have confirmed it with you.",
+        "message": "Hi UNIT 2! I'd like to book a bed.",
+        "messageWithDates": "Hi UNIT 2! I'd like to book a bed. Check-in: {from}. Check-out: {to}."
+      }
+    },
+    "confirmation": {
+      "subtitle": "Booked with {email}",
+      "pendingBody": "We've received your request. Please contact us on WhatsApp to check its status."
+    },
+    "faq": {
+      "items": {
+        "cancel": {
+          "a": "No deposit is collected. To cancel, contact us by WhatsApp or phone at least 48 hours before check-in. For later changes, contact us as well."
+        },
+        "tours": {
+          "a": "Yes. You can book a tour without a room. Contact us on WhatsApp."
+        }
+      }
+    },
+    "events": {
+      "bookStayForEvent": "Contact us to stay for this event",
+      "ctaBannerSubtitle": "Contact us by WhatsApp or phone to book a bed at UNIT 2.",
+      "ctaBook": "Contact us to book →"
+    },
+    "selfCheckin": {
+      "step3": {
+        "body": "Ask us for your 6-digit access code by WhatsApp or phone before you arrive. Enter the code on the keypad and press the hash (#) key. The box will open and release your key card."
+      },
+      "step4": {
+        "body": "Go to the room (Male Dorm or Female Dorm) and bed (A, B, C, or D) we gave you when we confirmed your booking. Bed labels are displayed on each headboard. Male dorm has bunk beds; female dorm has single beds."
+      }
+    },
+    "plan": {
+      "ctaBook": "Contact us to book",
+      "ctaBody": "Book a bed at UNIT 2 by WhatsApp or phone and use this as your guide. We're steps from the first temple."
+    }
   }
 }

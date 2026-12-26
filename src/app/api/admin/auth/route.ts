@@ -4,7 +4,8 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { issueMagicLinkToken, verifyMagicLinkToken } from '@/server/auth'
-import { sendEmail } from '@/lib/resend'
+import { emailConfigured, sendEmail } from '@/lib/resend'
+import { serverMessage } from '@/lib/server-message'
 import { logger } from '@/lib/logger'
 import { env } from '@/lib/env'
 import { magicLinkLimiter } from '@/lib/ratelimit'
@@ -28,6 +29,11 @@ export async function POST(request: NextRequest) {
   const { success } = await magicLinkLimiter.limit(`admin-magic-link:${ip}`)
   if (!success) {
     return NextResponse.json({ error: 'Too many requests, try again later.' }, { status: 429 })
+  }
+
+  if (!emailConfigured()) {
+    logger.error('admin.magic_link_unavailable')
+    return NextResponse.json({ error: serverMessage('en', 'guest.login.emailUnavailable') }, { status: 503 })
   }
 
   try {

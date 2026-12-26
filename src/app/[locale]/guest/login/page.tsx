@@ -1,8 +1,11 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
+import { cn } from '@/lib/utils'
 import { LoginForm } from './LoginForm'
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
 import { getGoogleOAuthConfig } from '@/lib/google-oauth'
+import { hostel } from '@/lib/hostel'
+import { emailConfigured } from '@/lib/resend'
 
 export async function generateMetadata({
   params,
@@ -21,7 +24,9 @@ export default async function GuestLoginPage({
 }) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'guest.login' })
+  const tNav = await getTranslations({ locale, namespace: 'nav' })
   const googleEnabled = getGoogleOAuthConfig() !== null
+  const emailEnabled = emailConfigured()
 
   return (
     <main className="min-h-[100dvh] bg-charcoal flex items-center justify-center px-5 py-16 relative overflow-hidden">
@@ -47,7 +52,7 @@ export default async function GuestLoginPage({
           {t('title')}
         </h1>
         <p className="font-body text-sm text-cream/85 text-center mb-8 leading-relaxed">
-          {t('subtitle')}
+          {emailEnabled ? t('subtitle') : t('emailUnavailable')}
         </p>
 
         {/* Gold rule divider */}
@@ -60,14 +65,32 @@ export default async function GuestLoginPage({
           {googleEnabled && (
             <>
               <GoogleSignInButton label={t('continueWithGoogle')} locale={locale} />
-              <div className="flex items-center gap-3 my-5">
-                <span className="h-px flex-1 bg-cream/10" />
-                <span className="text-xs font-body uppercase tracking-wider text-cream/85">{t('or')}</span>
-                <span className="h-px flex-1 bg-cream/10" />
-              </div>
+              {emailEnabled && (
+                <div className="flex items-center gap-3 my-5">
+                  <span className="h-px flex-1 bg-cream/10" />
+                  <span className="text-xs font-body uppercase tracking-wider text-cream/85">{t('or')}</span>
+                  <span className="h-px flex-1 bg-cream/10" />
+                </div>
+              )}
             </>
           )}
-          <LoginForm locale={locale} />
+          {emailEnabled ? (
+            <LoginForm locale={locale} />
+          ) : (
+            <div className={cn('text-center font-body text-sm text-cream/85 space-y-3', googleEnabled && 'mt-5')}>
+              <p className="leading-relaxed">{t('emailUnavailableHelp')}</p>
+              <p>
+                <a href={hostel.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-block py-1 underline underline-offset-4 hover:text-cream">
+                  {tNav('socialWhatsapp')}
+                </a>
+              </p>
+              <p>
+                <a href={hostel.tel} className="inline-block py-1 underline underline-offset-4 hover:text-cream">
+                  {hostel.phone}
+                </a>
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </main>

@@ -3,7 +3,8 @@
 import { z } from 'zod'
 import { headers } from 'next/headers'
 import { issueGuestMagicLinkToken } from '@/server/guest-auth'
-import { sendEmail } from '@/lib/resend'
+import { emailConfigured, sendEmail } from '@/lib/resend'
+import { serverMessage } from '@/lib/server-message'
 import { logger } from '@/lib/logger'
 import { env } from '@/lib/env'
 import { magicLinkLimiter } from '@/lib/ratelimit'
@@ -28,6 +29,11 @@ export async function sendGuestMagicLink(
   }
 
   const { email, locale } = parsed.data
+
+  if (!emailConfigured()) {
+    logger.error('guest.magic_link.unavailable')
+    return { ok: false, error: serverMessage(locale, 'guest.login.emailUnavailable') }
+  }
 
   const headerStore = await headers()
   const ip = headerStore.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
