@@ -2,7 +2,7 @@
 
 基準 3c8e2b8。P0 會阻斷交易、危及住客或誤導到第三方，P1 影響信任、權限或主要流程，P2 影響使用體驗或維護，P3 屬後續改善。行號以基準版為準。fixed 僅指本機修補，正式站未更新。
 
-共 44 項，P0 有 6 項、P1 有 21 項、P2 有 15 項、P3 有 2 項。已在本機修正 25 項，11 項需業主確認，8 項延後。跨多個問題的項目即使已修補一部分，仍以未完成狀態計算。上線前優先核實寄件人、正式網址、鎖盒與帳號安全，再驗證正式環境需要的服務設定。
+共 44 項，P0 有 6 項、P1 有 21 項、P2 有 15 項、P3 有 2 項。已在本機修正 29 項，11 項需業主確認，4 項延後。跨多個問題的項目即使已修補一部分，仍以未完成狀態計算。上線前優先核實寄件人、正式網址、鎖盒與帳號安全，再驗證正式環境需要的服務設定。
 
 ## E2E 追查與無障礙複驗
 
@@ -66,7 +66,7 @@ b03fb0d 全套為 345 passed (3.8m)。364afa7 複跑為 344 passed、1 failed (3
 |03|P0|src/lib/resend.ts:33|From 固定使用失控網域，無法保證授權或投遞。寄件人須通過 Resend 驗證。|needs owner|
 |04|P0|src/lib/db.ts:1–11、db/seed.ts:1、createPendingReservation.ts:167|neon-http 的 transaction 直接拋出 No transactions support；建立、確認、取消、清理都依賴互動交易。測試替身掩蓋問題。一般 PostgreSQL 還會被轉為無效的 https://api.0.0.1/sql，導致 build 與 SSE 失敗。|fixed|
 |05|P0|db/seed.ts:71、src/server/actions/confirmReservation.ts:58、confirmation/[code]/page.tsx:56|範例鎖盒碼可預測，核准時沒依預訂床位選碼，多床只取一碼，未見退房換碼。確認頁僅憑預訂碼顯示信箱及入住前 24 小時的密碼，14:00 後看不到。實體安全須先核對。|needs owner|
-|06|P0|package.json:62、pnpm-lock.yaml:1|pnpm 10 audit 102 筆（9 critical、50 high、37 moderate、6 low），Next 15.5.18 含圖片最佳化重大公告。PR #2 OPEN、MERGEABLE，共 18 項含 Next 15.5.29、AI 5、Zod 4，不能直接視為已修。|deferred|
+|06|P0|package.json:62、pnpm-lock.yaml:1|pnpm 10 audit 102 筆（9 critical、50 high、37 moderate、6 low），Next 15.5.18 含圖片最佳化重大公告。PR #2 OPEN、MERGEABLE，共 18 項含 Next 15.5.29、AI 5、Zod 4，不能直接視為已修。第二階段把正式依賴的 high 由 25 降為 3，剩餘 3 件須跨主版，見「第二階段修補」。|deferred|
 |07|P1|src/emails/ReservationConfirmed.tsx:84,164|純文字指向不存在的 reservations 路由，實際為 confirmation。|fixed|
 |08|P1|src/lib/reviews.ts:9、messages/en.json:621、ReviewsStrip.tsx:39|找不到六則署名評價的原文來源、授權或日期，提交 3f2a823 也不是證明。無 Places 快取時以真實住客口吻展示，TH/ZH 同樣英文。不能判定真偽。|needs owner|
 |09|P1|src/lib/pricing.ts:106、book/page.tsx:132,235,430、messages/en.json:171,204、BookingRequestReceived.tsx:24、terms:71|伺服器七晚起每床每晚 300，一般 350，StickyBookBar 有折扣，兩個摘要、確認頁、通知信沒有完整說明，部分固定寫 350。|needs owner|
@@ -75,7 +75,7 @@ b03fb0d 全套為 345 passed (3.8m)。364afa7 複跑為 344 passed、1 failed (3
 |12|P1|src/app/[locale]/guest/verify/page.tsx:22、admin/verify/page.tsx:14、src/server/guest-auth.ts:85、auth.ts:34|驗證頁在 Server Component 消耗單次 token 後嘗試寫 cookie，Next 限定在 Route Handler 或 Server Action 寫入。|fixed|
 |13|P1|src/middleware.ts:39、next.config.ts:18、src/app/layout.tsx:68|後台被排除在 nonce middleware 外，預設 CSP 擋 Next 行內腳本，本機登入頁顯示 Application error；admin 缺 html/body 版型。|fixed|
 |14|P1|src/app/api/owner-approval/[token]/route.ts:103、confirmReservation.ts:1|GET 直接核准、耗用 token，郵件預覽可能誤觸。內部確認函式標為 server action 卻未自行授權，應限伺服器呼叫。|fixed|
-|15|P1|src/server/actions/updateReservationStatus.ts:54、email-tasks.ts:265|通用狀態更新略過釋床或配碼。失敗重寄只依取消狀態及決策時間猜測拒絕或逾期，可能寄錯通知。|deferred|
+|15|P1|src/server/actions/updateReservationStatus.ts:54、email-tasks.ts:265|通用狀態更新略過釋床或配碼。失敗重寄只依取消狀態及決策時間猜測拒絕或逾期，可能寄錯通知。第二階段新增 email_kind 欄位記錄通知種類，重試只重寄同一封，種類不明者改由人工處理。|fixed|
 |16|P1|src/app/[locale]/events/page.tsx:20,276、page.tsx:506、db/seed.ts:155,299,342|空資料時自動推算下一年節日，農曆、每週及每日活動套固定日期，無來源且標 admin。快取可能多留一小時。基準 E2E 出現 thumb.wikimedia.org 未允許的圖片錯誤。|needs owner|
 |17|P1|src/server/actions/createPendingReservation.ts:22,182、book/page.tsx:27|日期只驗格式與夜數，未擋過去或不存在日期。床號固定 1–8。未驗證信箱即更新既有住客姓名、性別等，既有測試明訂覆寫，需重訂身分合併規則。|needs owner|
 |18|P1|src/sw.ts:30,85、api/calendar/booking/[code]/route.ts:36|離線策略未明確排除 guest、confirmation、私人日曆，ICS 路由有讀取姓名，但產出的 ICS 僅含代碼及行程，無姓名；共用裝置有殘留風險。|fixed|
@@ -85,7 +85,7 @@ b03fb0d 全套為 345 passed (3.8m)。364afa7 複跑為 344 passed、1 failed (3
 |22|P2|src/app/[locale]/page.tsx:37,94,352、contact/page.tsx:54、messages/th.json:93、db/seed.ts:94、tours/page.tsx:37|地址拼寫、IG 帳號不一致。首頁備援 499/599/799、seed 450/350/280、行程頁 1490/2190/1690，品項也不同。|needs owner|
 |23|P2|src/middleware.ts:44、src/sw.ts:103|offline 被改寫為 /en/offline；sw.js、manifest、icons 也未排除，開發瀏覽器報 script behind a redirect。|fixed|
 |24|P2|ReviewsStrip.tsx:10、events/page.tsx:290、cookies/page.tsx:48、tests/e2e/helpers.ts:10|完整 axe 的 108 個成功樣本都有對比違規，27 個標題跳級，6 個星等 ARIA 錯誤，6 個捲動區不能鍵盤操作。已修正四類問題，公開頁測試重新啟用對比並驗這四類規則。|fixed|
-|25|P2|src/app/[locale]/page.tsx:740、book/page.tsx:38|TH 首頁及訂房兩種尺寸共 4 次 React #418。強制載入延遲圖的 zh 首頁資源最大 3,540,320 bytes，不代表首屏或實際 LCP。|deferred|
+|25|P2|src/app/[locale]/page.tsx:740、book/page.tsx:38|TH 首頁及訂房兩種尺寸共 4 次 React #418。強制載入延遲圖的 zh 首頁資源最大 3,540,320 bytes，不代表首屏或實際 LCP。第二階段查明為 React 重播延遲節點時未還原比對位置，已改版面結構，並縮小首頁地球貼圖。|fixed|
 |26|P2|CLAUDE.md:66,156、AGENT.md:28、PLAN.md:5、docs/v1.1-backlog.md:10、.env.example:17、.github/workflows/verify.yml:71|Stripe、測試工具、排程、翻譯、功能清單過時；原 verify 無 Lighthouse 或 build，現含 build，Lighthouse 獨立執行。CI 只裝 Chromium 卻含 WebKit。pnpm 11 忽略 overrides 導致 frozen 安裝失敗。|fixed|
 |27|P3|src/app/api/admin/chat/route.ts:82|[Anthropic 模型表](https://platform.claude.com/docs/en/models/haiku-4-5/overview)仍列 claude-haiku-4-5-20251001，[退役清單](https://platform.claude.com/docs/en/about-claude/model-deprecations)未見停用證據，保留現有版本；未測帳戶權限。|deferred|
 |28|P3|docs/v1.1-backlog.md:5、PLAN.md:13|團體訂房、多幣別、行程結帳、繁中、改版與跨主版升級另案。|deferred|
@@ -96,13 +96,13 @@ b03fb0d 全套為 345 passed (3.8m)。364afa7 複跑為 344 passed、1 failed (3
 |33|P1|src/app/api/admin/chat/route.ts:27|提示詞仍教店員退訂金且只列 350。已改述目前現金流程與週價，保留模型。|fixed|
 |34|P2|src/app/[locale]/book/page.tsx:149、tests/e2e/booking-flow.spec.ts:19|原本僅羅馬數字，沒有宣告步驟變更。已加翻譯、aria-live 和 aria-current。|fixed|
 |35|P2|package.json:6、src/app/[locale]/layout.tsx:6|Turbopack 基準高併發時 prerender-manifest.json 損毀，更新後開發模式遇到 Google 字型模組解析錯誤。獨立以 Webpack 重跑，保留預設開發指令。|deferred|
-|36|P2|src/components/admin/CalendarGrid.tsx:64、src/app/admin/(protected)/calendar/page.tsx:25|伺服器只取前後各一個月，元件可繼續翻頁，超出範圍的空白不代表有空床。|deferred|
+|36|P2|src/components/admin/CalendarGrid.tsx:64、src/app/admin/(protected)/calendar/page.tsx:25|伺服器只取前後各一個月，元件可繼續翻頁，超出範圍的空白不代表有空床。第二階段改為依網址月份載入當月資料，並補上原本漏查的待核准訂單。|fixed|
 |37|P1|src/app/api/availability/stream/route.ts:91|日期範圍無上限，建立每床每日矩陣可能耗盡資源。加上 366 日保護，現行訂房仍限 30 晚。|fixed|
 |38|P1|src/components/marketing/AvailabilitySection.tsx:34|一床有任一晚可用就被列為整段可訂。改計每晚都可用的床，測試含缺夜與部分已訂。|fixed|
 |39|P2|src/components/booking/DateRangePicker.tsx:23,78、NavAvailabilityDot.tsx:7|UTC 午夜與住宿地日期相差七小時。泰語星期一伺服器與瀏覽器分別顯示「จั」及「จ.」，造成文字不符。統一曼谷日界及三語星期標籤。|fixed|
 |40|P1|src/lib/google-events.ts:159、events/page.tsx:23,35|停用第三方網路後，本機排程仍寫入五筆 static- 節慶。已停用此來源、排除舊快取推算資料，並檢查快取活動與航班過期時間。既有人工種入的 admin 資料仍待老闆逐筆核對。|fixed|
 |41|P2|src/components/marketing/HeroBookCta.tsx:24、src/components/booking/StickyBookBar.tsx:62|React 開發模式警告 inert 空字串會被視為 false。已改用布林值並驗證隱藏按鈕的 inert 狀態。|fixed|
-|42|P2|src/components/legal/CookieConsentBanner.tsx:52、book/page.tsx:149|390×844 首訪泰文訂房頁 Cookie 橫幅遮住部分繼續按鈕。可先選擇同意或拒絕。應檢查底部留白及鍵盤焦點。|deferred|
+|42|P2|src/components/legal/CookieConsentBanner.tsx:52、book/page.tsx:149|390×844 首訪泰文訂房頁 Cookie 橫幅遮住部分繼續按鈕。可先選擇同意或拒絕。應檢查底部留白及鍵盤焦點。第二階段依橫幅高度保留空間，繼續按鈕、底部訂房列與鍵盤焦點都不再被遮住。|fixed|
 |43|P2|tests/e2e/booking-flow.spec.ts:34、i18n.spec.ts:27、pages.spec.ts:71、navigation.spec.ts:61,94,103|公開頁含長連線，等待 networkidle 逾時。SiteNav.tsx:34 等到捲動 2.8 倍視窗高度才變色，測試只捲 100 px。NavMobile.tsx:149 的序號進入連結名稱，實查文字 04Tours，精確名稱 Tours 匹配零項，測試在 Escape 前失敗。已隱藏裝飾序號，改檢查實際可操作狀態及導覽語意。|fixed|
 |44|P1|src/app/[locale]/terms/page.tsx:108、messages/en.json:288、src/lib/calendar.ts:74|條款第 5 節退房寫 11:00，其他頁和行事曆寫 12:00。業主指定 Google Maps 為商家事實依據，已按商家頁統一為 12:00，未更改法務生效日期。|fixed|
 
@@ -175,8 +175,49 @@ PLAN 第 1、2 階段已具備相片、圖庫、房型及自助入住頁，第 3
 
 - 03 必須由業主提供已驗證信箱。正式 build 缺少 RESEND_FROM 會明確失敗。本機僅用 ci@example.com 作格式測試。05 在實際核對鎖盒、帳號及資料庫前不能宣告安全。06 的其餘風險見下表。
 - 08–11、16–17、22、32 的保守處理請對照上表及老闆確認清單。法律條款與生效日、真實訂價、開放時間、帳號和實體服務均未自行定案。未修改正式資料或把日期全部延到明年。
-- 15 已把後台核准與取消導回既有動作，但通知重試需要持久化通知種類以免猜錯，另案設計 schema 及 Drizzle Kit migration。36 翻頁超出資料範圍可能誤判，需另做跨月份查詢。35 的開發工具問題不影響已驗證的正式 build。
-- 06 全部依賴的 2 件 critical 都在 Vitest 間接使用的 tinypool 1.1.1，公告要求至少 2.1.2。跨主版不強制覆蓋。正式依賴 0 critical，但仍有 25 high，含 sharp、engine.io、nanoid 等，應追蹤相依套件的相容更新。這次未評估每則公告在此部署的可利用性。
+- 15、25、36、42 已於第二階段完成。35 的開發工具問題不影響已驗證的正式 build。
+- 06 全部依賴的 2 件 critical 都在 Vitest 間接使用的 tinypool 1.1.1，公告要求至少 2.1.2。跨主版不強制覆蓋。正式依賴 0 critical、3 high，可利用性見「第二階段修補」。
+
+## 第二階段修補（2026-12-26）
+
+處理不需業主決定的 06、15、25、36、42。僅本機提交，未推送、未部署、未寄信，也未動 PR #2。
+
+> **部署順序：先套用 migration `0014_email_kind`，再部署程式。** 新程式讀寫 reservations.email_kind，欄位不存在時，所有寄信流程和每日清理的重寄都會失敗。migration 只新增 enum 與可為空的欄位，現行版本可在新結構上繼續運作。vercel.ts 沒有自動執行 migration。
+
+|項目|提交|原因|修正|
+|---|---|---|---|
+|25|ce80e07|泰文星期文字不符已於 a03edb5 修正，餘下的 #418 是另一個時序問題。伺服器內容超過約 3 KB 會拆成延遲節點，泰文位元組較多，較常發生。延遲節點直接放在 HTML 元素下時，React 重播該元素卻未還原比對位置。實際位置為 main-content 與頁尾。Next 15.5.29 與 15.5.31 內建的 React 相同，沒有修補版可升。|main-content 內以具 key 的 Fragment 承接，頁尾改為 client component，沒有使用 suppressHydrationWarning。地球貼圖改為 WebP，桌面 2.79 MB 降為 0.72 MB，手機 0.74 MB 降為 0.29 MB。|
+|42|81b2dc4|橫幅固定於底部，頁面沒有保留空間。|橫幅開啟時公布高度，頁面保留底部空間，焦點捲動停在橫幅上方，底部訂房列與首頁訂房按鈕上移，選完日期會捲到繼續按鈕。直接開啟已帶日期的網址時不自動捲動，按鈕仍可能在橫幅後，需捲動或以鍵盤移入。|
+|36|ebe3082|翻頁只改畫面狀態，伺服器僅載入三個月。另發現查詢漏掉 pending_owner_approval，即每筆新訂單的初始狀態，所以當月已保留的床也顯示為空。|月份寫入網址，每頁載入該月資料，待核准訂單以 Pending 顯示。|
+|06|0237a0a|間接依賴鎖在舊的修補版。|以 overrides 在現有主版內更新，正式依賴 high 由 25 降為 3。|
+|15|3469b27|重寄依訂單狀態與決策時間猜測信件種類。|每次寄信記錄種類，重寄同一封。舊資料種類為空時不寄送，標為 stuck 並記錄 EMAIL_RETRY_KIND_UNKNOWN。訂單狀態已改變的舊通知也不再寄出。|
+
+### 06 剩餘 3 件 high
+
+|套件|公告|修補版|本站是否會執行到|
+|---|---|---|---|
+|zod 3.25.76|GHSA-mrhx-c7xc-m3w5|4.6.6|會。公開的訂房動作在限流前解析 bedIds，1.47 MB 測試輸入產生 490,001 筆錯誤並耗時 240 ms。已改為先檢查長度再檢查元素，同樣輸入只產生 1 筆。後台聊天的 messages 同樣處理。其他 schema 沒有陣列。|
+|domutils 3.2.2|GHSA-42h4-gpjh-8xhf|4.1.0|不會。removeSubsets 由 css-select 等套件呼叫，本站的正式依賴沒有使用。|
+|domutils 3.2.2|GHSA-67qx-9g9r-35qr|4.1.0|不會。getFeed 只在解析 RSS 或 Atom 時使用，html-to-text 僅處理本站自己的信件範本。|
+
+sharp 改用 0.35，在 Next 15.5.29 宣告的 `^0.34.3 \|\| ^0.35.5` 範圍內。更新前自行以 next start 執行的公開圖片最佳化會用到舊版解碼器，已確認更新後仍正常輸出 AVIF。
+
+與 PR #2 比較：engine.io、nanoid、socket.io-parser、sharp 已達或超過該 PR 的版本，Next 與 PostCSS 先前已更新。該 PR 的 ai 5、zod 4、vitest 4 為跨主版，未採用。它的清單沒有 browserslist、brace-expansion、source-map-js、ws，且會把 glob 由 13.0.6 降為 10.3.4、esbuild 由 0.25.12 降為 0.18.20，不宜直接合併。開發依賴的 2 件 critical（tinypool）仍須升級 Vitest 主版。
+
+### 第二階段驗證
+
+一次性本機 PostgreSQL 16，全部使用 CI 假值。migration 分別在空資料庫與含四筆舊訂單的資料庫套用成功，舊欄位內容不變，新欄位皆為空，重跑無變更。再以替身寄件器對真實 PostgreSQL 執行重寄，三筆種類不明的失敗通知都標為 stuck，只寄出一封種類明確的逾期通知。
+
+|指令|實際輸出摘要|exit|
+|---|---|---|
+|pnpm typecheck|tsc --noEmit，無診斷|0|
+|pnpm lint|✔ No ESLint warnings or errors|0|
+|pnpm translate:check|✅ All 498 EN keys are present in TH and ZH|0|
+|pnpm test:run|Test Files 37 passed (37) · Tests 366 passed (366)|0|
+|pnpm build|✓ Generating static pages (68/68)|0|
+|pnpm test:e2e（三專案各一個 worker 同時執行）|手機 Chrome 126 passed、桌面 Chrome 126 passed、手機 Safari 126 passed，合計 378，無失敗或重試|0|
+
+第一次建置因下載 Google 字型失敗而中止，未改程式重跑即成功。正式建置仍依賴 Google Fonts 連線。
 
 ## 第一輪驗證紀錄
 
