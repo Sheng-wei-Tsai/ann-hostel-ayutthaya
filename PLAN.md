@@ -1,3 +1,19 @@
+# UNIT 2 Hostel — UX enhancement status
+
+Reviewed 2026-12-26. Use [the site audit](docs/site-audit-2026-12.md) for release risks and [AGENT.md](AGENT.md) for live workflows. The implementation brief below is historical. Its file names, examples, estimates and proposed provider schedules are not deployment instructions.
+
+| Phase | Current implementation | Still open |
+| --- | --- | --- |
+| 1 Photos | Optimized files, photo manifest, homepage strip, room galleries | Confirm replacements and final alt text with owner |
+| 2 Self-check-in | Locale pages and navigation are available | Confirm lockbox provisioning, delivery and after-hours instructions |
+| 3 Maps | Location page embeds Google Maps and displays nearby places | Original home mini-map proposal remains open |
+| 4 Events and flights | Database caches, provider adapters, daily jobs, event and flight tabs and nearby attractions | Verify provider freshness, existing seeded dates and ticket destinations |
+| 5 Desktop | Responsive sections, booking sidebar, two-month calendar, bed map and about/location grids | Current globe hero differs from the initial split concept. Keyboard and contrast work remains |
+
+Run `pnpm verify` and `pnpm build` separately with pnpm 10. See the audit for actual results.
+
+## Original design brief (archived)
+
  UNIT 2 Hostel — UX Enhancement Plan
 
  Context
