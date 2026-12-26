@@ -55,10 +55,12 @@ export function StickyBookBar({
   return (
     <div
       className={cn(
-        'fixed bottom-0 inset-x-0 z-40 md:hidden',
+        'fixed inset-x-0 z-40 md:hidden',
         'bg-cream/97 backdrop-blur-md border-t border-charcoal/15',
         'transition-all duration-base',
-        visible ? 'translate-y-0' : 'translate-y-full pointer-events-none',
+        visible
+          ? 'bottom-[var(--consent-height,0px)] translate-y-0'
+          : 'bottom-0 translate-y-full pointer-events-none',
         className
       )}
       aria-hidden={!visible}

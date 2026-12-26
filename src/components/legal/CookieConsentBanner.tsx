@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
@@ -25,10 +25,27 @@ interface CookieConsentBannerProps {
 export function CookieConsentBanner({ locale }: CookieConsentBannerProps) {
   const t = useTranslations('cookieBanner')
   const [visible, setVisible] = useState(false)
+  const bannerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (getConsent() === null) setVisible(true)
   }, [])
+
+  // Publish the banner's height so the page can keep content, focused controls and
+  // other fixed bars clear of it (see --consent-height in globals.css).
+  useEffect(() => {
+    const banner = bannerRef.current
+    if (!visible || !banner) return
+    const root = document.documentElement
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty('--consent-height', `${banner.offsetHeight}px`)
+    })
+    observer.observe(banner)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--consent-height')
+    }
+  }, [visible])
 
   if (!visible) return null
 
@@ -47,6 +64,7 @@ export function CookieConsentBanner({ locale }: CookieConsentBannerProps) {
 
   return (
     <div
+      ref={bannerRef}
       role="dialog"
       aria-label={t('title')}
       className="fixed bottom-0 inset-x-0 z-50 bg-charcoal/95 text-cream backdrop-blur-sm border-t border-cream/10 px-4 py-4 sm:py-5"

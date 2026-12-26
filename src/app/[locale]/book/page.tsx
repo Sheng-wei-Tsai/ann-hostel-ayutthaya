@@ -4,7 +4,7 @@
 // No payment at booking time — owner approves, guest pays cash on arrival.
 
 import * as React from 'react'
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useRef, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
@@ -73,6 +73,13 @@ function BookPageInner({ locale }: { locale: string }) {
     to: checkOut ?? '',
     enabled: !!(checkIn && checkOut),
   })
+
+  // Once a stay is chosen, bring Continue into view if it is below the fold or
+  // behind the cookie banner (html's scroll-padding accounts for the banner).
+  const continueRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (checkIn && checkOut) continueRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [checkIn, checkOut])
 
   function toggleBed(bedId: number) {
     setSelectedBedIds((prev) =>
@@ -216,7 +223,7 @@ function BookPageInner({ locale }: { locale: string }) {
                 doubleMonth
               />
               <div className="pt-6 border-t border-charcoal/10">
-                <Button size="lg" className="w-full sm:w-auto" disabled={!checkIn || !checkOut} onClick={() => setStep('beds')}>
+                <Button ref={continueRef} size="lg" className="w-full sm:w-auto" disabled={!checkIn || !checkOut} onClick={() => setStep('beds')}>
                   {t('dates.continue')} →
                 </Button>
               </div>
