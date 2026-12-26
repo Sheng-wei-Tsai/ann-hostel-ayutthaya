@@ -1,3 +1,4 @@
+import { rangeForMonth } from '@/lib/month-range'
 import type { Metadata } from 'next'
 import { getDb } from '@/lib/db'
 import { reservations, guests, reservationBeds, beds, rooms, blackouts } from '@db/schema'
@@ -5,13 +6,6 @@ import { eq, and, gte, lte, inArray } from 'drizzle-orm'
 import { CalendarGrid } from '@/components/admin/CalendarGrid'
 
 export const metadata: Metadata = { title: 'Calendar' }
-
-function rangeForMonth(year: number, month: number): { start: string; end: string } {
-  const start = `${year}-${String(month + 1).padStart(2, '0')}-01`
-  const lastDay = new Date(year, month + 1, 0).getDate()
-  const end = `${year}-${String(month + 1).padStart(2, '0')}-${lastDay}`
-  return { start, end }
-}
 
 function todayBangkok(): { year: number; month: number } {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' })
