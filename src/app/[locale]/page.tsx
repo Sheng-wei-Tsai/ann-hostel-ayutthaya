@@ -1,3 +1,4 @@
+import { siteUrl } from '@/lib/site-url'
 import { unstable_cache } from 'next/cache'
 import { useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
@@ -12,7 +13,6 @@ import { TourCard } from '@/components/marketing/TourCard'
 import { CuratedEventCard } from '@/components/marketing/CuratedEventCard'
 import { getDb } from '@/lib/db'
 import { tours, curatedEvents } from '@db/schema'
-import type { CuratedEvent } from '@db/schema'
 import { eq, gt, and } from 'drizzle-orm'
 import { Link } from '@/lib/i18n'
 import { ROOM_PHOTOS } from '@/lib/photos'
@@ -30,7 +30,7 @@ const HOSTEL_JSONLD = {
   name: 'UNIT 2 Hostel Ayutthaya',
   description:
     'Boutique hostel in the heart of Ayutthaya\'s UNESCO World Heritage city. 4-bed male and female dorms, co-working space, curated local tours.',
-  url: 'https://unit2.co',
+  url: siteUrl(),
   telephone: '+66990022486',
   email: 'unittwo.ayu@gmail.com',
   address: {
@@ -503,53 +503,6 @@ async function ToursSection({ locale }: { locale: string }) {
   )
 }
 
-// Static events for homepage fallback — 3 highest-impact Thai events
-function nextHomepageEvent(month: number, day: number): Date {
-  const now = new Date()
-  const candidate = new Date(Date.UTC(now.getFullYear(), month, day, 10, 0, 0))
-  return candidate > now ? candidate : new Date(Date.UTC(now.getFullYear() + 1, month, day, 10, 0, 0))
-}
-
-const STATIC_HOME_EVENTS: Omit<CuratedEvent, 'id' | 'createdAt' | 'updatedAt' | 'externalId'>[] = [
-  {
-    titleEn: 'Songkran Festival (Thai New Year)',
-    titleTh: 'เทศกาลสงกรานต์ (ปีใหม่ไทย)',
-    titleZh: '宋干节（泰国新年）',
-    descriptionEn: "Thailand's most celebrated festival. Water fights and Buddhist ceremonies. Ayutthaya's celebrations are among the most authentic in the country.",
-    descriptionTh: 'เทศกาลที่ยิ่งใหญ่ที่สุดของไทย การเล่นน้ำและพิธีกรรมทางพุทธศาสนา',
-    descriptionZh: '泰国最隆重的节日，包括泼水和佛教祈福仪式。大城的庆祝活动最具传统特色。',
-    venue: 'Ayutthaya Historical Park', city: 'Ayutthaya',
-    eventDate: nextHomepageEvent(3, 13), endDate: nextHomepageEvent(3, 15),
-    imageUrl: null, ticketUrl: 'https://tourismthailand.org',
-    priceMin: null, category: 'festival', source: 'admin', active: true,
-  },
-  {
-    titleEn: 'Loi Krathong — Festival of Lights',
-    titleTh: 'เทศกาลลอยกระทง',
-    titleZh: '水灯节',
-    descriptionEn: 'Lanterns fill the sky as locals float krathong down the Chao Phraya River. One of the most magical nights in Thailand.',
-    descriptionTh: 'โคมไฟเต็มท้องฟ้า ชาวบ้านลอยกระทงตามแม่น้ำเจ้าพระยา',
-    descriptionZh: '人们在昭披耶河上漂放莲花形水灯，夜空中灯笼飞舞。',
-    venue: 'Ayutthaya Historical Park & Chao Phraya Riverside', city: 'Ayutthaya',
-    eventDate: nextHomepageEvent(10, 5), endDate: null,
-    imageUrl: null, ticketUrl: 'https://tourismthailand.org',
-    priceMin: null, category: 'festival', source: 'admin', active: true,
-  },
-  {
-    titleEn: 'Ayutthaya World Heritage Fair',
-    titleTh: 'งานมรดกโลกอยุธยา',
-    titleZh: '大城世界遗产博览会',
-    descriptionEn: 'Annual cultural fair with sound & light shows on ancient temples, traditional performances, and Thai cuisine.',
-    descriptionTh: 'งานวัฒนธรรมประจำปี มีการแสดงแสงเสียงที่โบราณสถาน',
-    descriptionZh: '一年一度的文化盛会，有古迹声光表演和泰国美食。',
-    venue: 'Ayutthaya Historical Park', city: 'Ayutthaya',
-    eventDate: nextHomepageEvent(11, 16), endDate: nextHomepageEvent(11, 26),
-    imageUrl: null, ticketUrl: 'https://tourismthailand.org',
-    priceMin: null, category: 'cultural', source: 'admin', active: true,
-  },
-]
-
-// Explore & Arrive — previews 3 upcoming curated events with static fallback
 const getHomepageEvents = unstable_cache(
   async () => {
     const db = getDb()
@@ -573,18 +526,10 @@ async function ExploreArriveSection({ locale }: { locale: string }) {
   try {
     upcomingEvents = await getHomepageEvents()
   } catch {
-    // DB unavailable — use static fallback
+    // Leave the list empty when the database is unavailable.
   }
 
-  if (upcomingEvents.length === 0) {
-    upcomingEvents = STATIC_HOME_EVENTS.map((e, i) => ({
-      ...e,
-      id: -(i + 1),
-      createdAt: now,
-      updatedAt: now,
-      externalId: null,
-    }))
-  }
+  upcomingEvents = upcomingEvents.filter(event => event.eventDate > now)
 
   return (
     <section className="py-16 sm:py-20 md:py-24 px-5 bg-sand/20">
@@ -600,6 +545,7 @@ async function ExploreArriveSection({ locale }: { locale: string }) {
         </RevealOnScroll>
 
         <div className="divide-y divide-gold/20 border border-gold/15 rounded-2xl px-4 sm:px-6 md:px-10 bg-cream/60">
+          {!upcomingEvents.length && <p className="py-6">{t('noEvents')}</p>}
           {upcomingEvents.map((event, i) => (
             <RevealOnScroll key={event.id} delay={i * 80}>
               <CuratedEventCard event={event} locale={locale as 'en' | 'th' | 'zh' | 'zh-TW'} variant="list" />

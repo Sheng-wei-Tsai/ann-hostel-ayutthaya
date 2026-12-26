@@ -1,4 +1,5 @@
 {
+  "ownerApprove": "确认批准",
   "nav": {
     "home": "首页",
     "rooms": "客房",
@@ -168,7 +169,7 @@
       "female": "女",
       "idLast4": "护照/身份证后4位",
       "marketing": "我希望收到 UNIT 2 的最新资讯",
-      "cashNote": "无需押金。入住时以现金支付 350 泰铢/晚。",
+      "cashNote": "入住时以现金支付。每张床每晚 350 泰铢，连住 7 晚及以上每晚 300 泰铢。",
       "submit": "提交预订申请",
       "submitting": "正在提交…",
       "continue": "提交预订申请",
@@ -201,7 +202,7 @@
     "pendingTitle": "申请已发送！",
     "subtitle": "确认信已发送至 {email}",
     "pendingBody": "我们已收到您的申请，将在 24 小时内确认。审核通过后您将收到邮件通知。",
-    "pendingCashNote": "无需现在付款 — 入住时以现金支付 350 泰铢/晚。",
+    "pendingCashNote": "入住时以现金支付。每张床每晚 350 泰铢，连住 7 晚及以上每晚 300 泰铢。",
     "rejectionNote": "房主留言：",
     "code": "预订编号",
     "checkin": "入住",
@@ -334,7 +335,7 @@
       },
       "cancel": {
         "q": "取消政策是什么？",
-        "a": "入住前超过 48 小时取消可全额退还定金，48 小时内取消不予退款。"
+        "a": "无需支付定金。请在入住前至少 48 小时登录并取消预订。若不足 48 小时，请联系我们。"
       },
       "tours": {
         "q": "不住宿也能预订旅游吗？",
@@ -467,8 +468,8 @@
     "subtitle": "大城府和曼谷附近即将举行的活动，以及最近抵达的航班。",
     "eventsTab": "即将举行的活动",
     "flightsTab": "抵达航班",
-    "noEvents": "[ZH: No upcoming events found. Check back soon.]",
-    "noFlights": "[ZH: No flight data available right now.]",
+    "noEvents": "暂无即将举行的活动，请稍后再来查看。",
+    "noFlights": "目前暂无航班信息。",
     "getTickets": "购票",
     "seeAll": "查看所有活动",
     "sectionTitle": "探索 & 抵达",

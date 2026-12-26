@@ -1,6 +1,7 @@
 // Owner-only email. Contains one-click approve/reject links (HMAC-signed JWTs).
 // Never send to guests.
 
+import { book } from '../../messages/en.json'
 import {
   Html, Head, Body, Container, Section, Heading, Text, Hr, Link, Preview, Font,
 } from '@react-email/components'
@@ -56,7 +57,7 @@ export function OwnerApprovalRequest({
               {guestPhone && <><strong>Phone:</strong> {guestPhone}<br /></>}
               <strong>Check-in:</strong> {checkIn}<br />
               <strong>Check-out:</strong> {checkOut}<br />
-              <strong>Total:</strong> {totalThb.toLocaleString()} THB (cash on arrival)
+              <strong>Total:</strong> {totalThb.toLocaleString()} THB ({book.guest.cashNote})
             </Text>
           </Section>
 

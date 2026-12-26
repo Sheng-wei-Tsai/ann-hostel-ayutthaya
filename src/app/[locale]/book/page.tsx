@@ -127,7 +127,7 @@ function BookPageInner({ locale }: { locale: string }) {
                 <div className="h-px bg-charcoal/10" />
                 <div className="flex justify-between items-baseline">
                   <span className="text-xs font-mono uppercase tracking-wider text-charcoal/40">
-                    {t('summary.payOnArrival')}
+                    {t('summary.payOnArrival')} · {formatThb(pricing.effectiveRateThb)} × {pricing.nights} × {pricing.bedCount}
                   </span>
                   <span className="font-display text-2xl text-brown">{formatThb(pricing.subtotalThb)}</span>
                 </div>
@@ -230,7 +230,7 @@ function BookPageInner({ locale }: { locale: string }) {
               {pricing && (
                 <div className="pt-6 border-t border-charcoal/10 flex items-baseline justify-between font-body lg:hidden">
                   <span className="text-xs font-mono uppercase tracking-wider text-charcoal/40">
-                    {t('summary.payOnArrival')}
+                    {t('summary.payOnArrival')} · {formatThb(pricing.effectiveRateThb)} × {pricing.nights} × {pricing.bedCount}
                   </span>
                   <span className="font-display text-2xl text-brown">{formatThb(pricing.subtotalThb)}</span>
                 </div>
@@ -426,9 +426,6 @@ function GuestStep({
       </div>
 
       <div className="pt-6 border-t border-charcoal/10">
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-charcoal/40 mb-2">
-          ※ {t('cashNote').split('.')[0]}
-        </p>
         <p className="text-sm font-body text-charcoal/60 leading-relaxed">
           {t('cashNote')}
         </p>

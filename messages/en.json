@@ -1,4 +1,5 @@
 {
+  "ownerApprove": "Confirm approval",
   "nav": {
     "home": "Home",
     "rooms": "Rooms",
@@ -168,7 +169,7 @@
       "female": "Female",
       "idLast4": "Passport / ID last 4 digits",
       "marketing": "I'd like to receive news about UNIT 2",
-      "cashNote": "No deposit required. Pay 350 THB / night in cash when you check in.",
+      "cashNote": "Pay in cash at check-in. Each bed costs 350 THB per night, or 300 THB per night for stays of 7 nights or more.",
       "submit": "Send Booking Request",
       "submitting": "Sending request…",
       "continue": "Send Booking Request",
@@ -201,7 +202,7 @@
     "pendingTitle": "Request Sent!",
     "subtitle": "Confirmation sent to {email}",
     "pendingBody": "We've received your request and will confirm within 24 hours. You'll get an email once approved.",
-    "pendingCashNote": "No payment now — you pay 350 THB / night in cash when you check in.",
+    "pendingCashNote": "Pay in cash at check-in. Each bed costs 350 THB per night, or 300 THB per night for stays of 7 nights or more.",
     "rejectionNote": "Owner's note:",
     "code": "Confirmation Code",
     "checkin": "Check-in",
@@ -334,7 +335,7 @@
       },
       "cancel": {
         "q": "What is the cancellation policy?",
-        "a": "Cancel more than 48 hours before check-in for a full deposit refund. Cancellations within 48 hours are non-refundable."
+        "a": "No deposit is collected. Sign in to cancel at least 48 hours before check-in. For later changes, contact us."
       },
       "tours": {
         "q": "Can I book tours without a room?",
