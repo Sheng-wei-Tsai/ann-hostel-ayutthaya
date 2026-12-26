@@ -1,3 +1,5 @@
+import { onlineBookingEnabled } from './online-booking'
+
 const hosted = 'https://annhostelinayutthaya.vercel.app'
 const retired = ['unit2', 'co'].join('.')
 
@@ -20,8 +22,14 @@ export function siteUrl(value = process.env.NEXT_PUBLIC_URL, production = proces
   return hosted
 }
 
-export function senderEmail(value: string | undefined, production = process.env.NODE_ENV === 'production') {
+/** Undefined means no email can be sent. Only allowed in production while online booking is off. */
+export function senderEmail(
+  value: string | undefined,
+  production = process.env.NODE_ENV === 'production',
+  required = onlineBookingEnabled(),
+) {
   if (!value && !production) return 'onboarding@resend.dev'
+  if (!value && !required) return undefined
   if (!value || isRetired(value.split('@').pop()!.toLowerCase())) {
     throw new Error('RESEND_FROM must be a verified sender email in production')
   }

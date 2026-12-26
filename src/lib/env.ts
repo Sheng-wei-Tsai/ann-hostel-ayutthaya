@@ -13,6 +13,7 @@ const schema = z.object({
   ADMIN_EMAIL: z.string().email('ADMIN_EMAIL must be a valid email'),
   RESEND_API_KEY: z.string().startsWith('re_', 'RESEND_API_KEY must start with re_'),
   NEXT_PUBLIC_URL: z.string().optional(),
+  // Required in production while ONLINE_BOOKING_ENABLED=true, see senderEmail().
   RESEND_FROM: z.string().email().optional(),
   CRON_SECRET: z.string().min(32, 'CRON_SECRET must be at least 32 characters'),
   OWNER_WHATSAPP_NUMBER: z
