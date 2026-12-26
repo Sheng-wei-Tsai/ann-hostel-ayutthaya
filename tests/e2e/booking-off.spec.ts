@@ -98,10 +98,11 @@ for (const [locale, messages] of LOCALES) {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(contact.title)
     })
 
-    test('no page keeps the online booking or email copy', async ({ page }) => {
-      const replaced = replacedStrings(messages as unknown as Tree)
-      expect(replaced.length).toBeGreaterThan(15)
-      for (const path of ['', '/rooms/male-dorm', '/tours', '/events', '/plan-around', '/faq', '/self-checkin', '/contact', '/about', '/book']) {
+    // One tab per page: repeated navigation in one tab can fail in Chromium with ERR_TOO_MANY_RETRIES.
+    for (const path of ['', '/rooms/male-dorm', '/tours', '/events', '/plan-around', '/faq', '/self-checkin', '/contact', '/about', '/book']) {
+      test(`${path || '/'} does not keep the online booking or email copy`, async ({ page }) => {
+        const replaced = replacedStrings(messages as unknown as Tree)
+        expect(replaced.length).toBeGreaterThan(15)
         await page.goto(`/${locale}${path}`)
         await expect(page.getByRole('contentinfo')).toBeVisible()
         if (path === '/faq') {
@@ -111,9 +112,9 @@ for (const [locale, messages] of LOCALES) {
           }
         }
         const shown = new Set(await visibleStrings(page))
-        expect.soft(replaced.filter(text => shown.has(text)), path || '/').toEqual([])
-      }
-    })
+        expect(replaced.filter(text => shown.has(text))).toEqual([])
+      })
+    }
 
     test('guest login says email sign-in is unavailable', async ({ page }) => {
       await page.goto(`/${locale}/guest/login`)
