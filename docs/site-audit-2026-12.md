@@ -2,7 +2,52 @@
 
 基準 3c8e2b8。P0 會阻斷交易、危及住客或誤導到第三方，P1 影響信任、權限或主要流程，P2 影響使用體驗或維護，P3 屬後續改善。行號以基準版為準。fixed 僅指本機修補，正式站未更新。
 
-共 44 項，P0 有 6 項、P1 有 21 項、P2 有 15 項、P3 有 2 項。已在本機修正 22 項，11 項需業主確認，11 項延後。跨多個問題的項目即使已修補一部分，仍以未完成狀態計算。上線前優先核實寄件人、正式網址、鎖盒與帳號安全，再驗證正式環境需要的服務設定。
+共 44 項，P0 有 6 項、P1 有 21 項、P2 有 15 項、P3 有 2 項。已在本機修正 25 項，11 項需業主確認，8 項延後。跨多個問題的項目即使已修補一部分，仍以未完成狀態計算。上線前優先核實寄件人、正式網址、鎖盒與帳號安全，再驗證正式環境需要的服務設定。
+
+## E2E 追查與無障礙複驗
+
+[逐案分類 CSV](site-audit-2026-12/e2e-classification.csv) 依瀏覽器、原始檔案、案例名稱列出兩輪曾失敗或需重試的全部 70 項，含原結果、主因及證據。每項只計第一個阻斷原因。ea42c1a 的 50 failed、8 flaky 之中，產品缺陷 5 項、測試缺陷 27 項、環境或負載 26 項。兩輪聯集依序為 5、29、36 項。環境類指當時的載入、操作或測試執行逾時，無法單靠計時證明 CPU 飽和。
+
+### 為什麼從 40 增至 50
+
+- 34 項持續失敗，16 項新增失敗，5 項恢復通過，1 項桌面訂房寬度檢查轉為 flaky。新增的是 Safari 活動 7 項、Safari 訂房 4 項、三個專案的首頁名稱各 1 項及手機 Chrome 頁尾 2 項。
+- 兩輪 Safari 都用 3 個 worker。活動頁 7 項失敗及簡中 1 項重試都卡在 page.goto，還沒執行內容斷言。開發伺服器紀錄顯示英文活動頁請求最長達 36,807 ms，超過 30 秒，前輪為 1,055 至 4,359 ms。以 d3cf2da 的程式快照（a03edb5 至該版只差文件與忽略規則）和 ea42c1a 各自建置，修補前以相同本機 HTTPS、mobile-safari、3 個 worker 跑 events.spec.ts，分別為 9 passed (7.1s) 與 9 passed (6.2s)。未重現活動頁功能退步，較符合開發時即時編譯及併發影響。
+- 原兩輪 Chrome 分別用 4 與 5 個 worker。另以相同正式建置方式、2 個 worker 跑兩種 Chrome 的首頁名稱、頁尾連結、版權年份、訂房載入及房型選單。前版 10 passed (52.6s)，Maps 版 2 failed、8 passed (32.0s)。只有名稱可重現，舊測試要求 UNIT 和 2 中間有空格。這是針對疑點的同條件比較，沒有重跑兩版所有案例。
+
+### 修補與證據
+
+- `5bd7b4a` 將本機和 CI 的 E2E 改用正式建置。WebKit 會依正式 CSP 將本機 HTTP 資源升級為 HTTPS，故以暫時憑證服務 localhost。CI 先在一次性 PostgreSQL 16 建表並載入種子。沿用原逾時及重試次數。
+- `9c94066` 將選單序號從無障礙名稱排除，保留 Tours 精確比對。隱藏的訂房按鈕使用布林 inert。訂房連結依曼谷日期和既有 1 至 30 晚規則檢查，過期日期顯示錯誤，網址無法直接跳過選床。
+- SSE 持續更新床位，原本等 networkidle 可能永不結束。改驗畫面可操作、日期預填、八個床位及性別限制。實際操作 Cookie 選項後再點選按鈕。導覽列測試捲過 2.8 倍視窗門檻，首頁驗正式全名，Escape 驗對話框收合及焦點歸還。
+- `b03fb0d` 使用既有色票提高對比，沒有變更品牌色。搭配前一筆的標題層級、具名星等圖像及可用鍵盤捲動的 Cookie 表格，公開頁測試等待字型及動畫穩定後執行 axe，保留 critical 門檻並強制檢查第 24 項四類規則。星等以元件原始碼測試驗證，未連線至正式 Places API，沒有將評論或分數寫死在網站。
+- 先跑失敗案例再修補。英文 20 條路徑各兩個尺寸，修補前共 1,704 個對比、12 個標題順序、1 個鍵盤捲動違規節點，修補後同樣 40 個樣本為 0。三專案導覽與無障礙重測 18 passed。
+
+### 畫面複核
+
+在 b03fb0d 本機正式建置以 Chromium 跑完整 axe，英、泰、簡中各 20 條路徑（含旅客登入、驗證及無效確認碼），每條測 390×844 與 1366×844。120 個樣本均無 axe 回報的違規。首屏掃描阻擋外部請求及 Service Worker，無法涵蓋所有互動、第三方內容、圖片背景及真實讀屏器體驗。
+
+人工核對[英文 FAQ 修正前](site-audit-2026-12/before-faq.png)仍發現紋理背景上的小標不清楚。底色 charcoal (#5A4A33) 搭配 brown (#7B5E1A) 的色票對比只有 1.40:1，改搭 cream (#FDF8EF) 為 8.06:1。先確認回歸測試 1 failed、3 passed，修正七頁後 4 passed，提交於 `364afa7`。色票比值未計入紋理。
+
+七頁修正後三語雙尺寸共 42 個樣本再次跑完整 axe，42 個都沒有回報違規或執行錯誤。畫面紀錄見[英文 FAQ 修正後](site-audit-2026-12/a11y-en-faq-390.png)、[簡中桌面聯絡頁](site-audit-2026-12/a11y-zh-contact-1366.png)及[泰文手機 Cookie 頁](site-audit-2026-12/a11y-th-cookies-390.png)。截圖仍可看到部分聯絡說明與法律內文沿用英文，這輪未改動文案或法律條款。
+
+### 頁尾連結複測
+
+b03fb0d 全套為 345 passed (3.8m)。364afa7 複跑為 344 passed、1 failed (3.9m)。手機 Chrome 的 footer.spec.ts:22 在同一分頁反覆導頁，首次於 /en/location、重試於 /en/contact 出現 ERR_TOO_MANY_RETRIES，屬瀏覽器導頁環境問題，未取得 HTTP 回應，不能判定網址失效。這和較早的開發環境 30 秒逾時不同。
+
+`c67ff24` 改驗頁尾實際輸出的 10 個導覽連結、順序及每個目的地的 GET 結果。原本只巡訪預設網址、要求狀態小於 400，目前每筆都須為 200。三個專案單跑為 3 passed (14.8s)。
+
+### 最終檢查（本機 c67ff24）
+
+前四項並行，完成後建置一次，再以兩個 worker 跑完整三專案。每個專案各 115 項，含新增的 Cookie 表格鍵盤測試。沒有失敗、重試或跳過。未觸發遠端 CI，未部署。
+
+|指令|實際輸出摘要|exit|
+|---|---|---|
+|pnpm typecheck|tsc --noEmit，無診斷|0|
+|pnpm lint|✔ No ESLint warnings or errors（另有 next lint 淘汰提示）|0|
+|pnpm translate:check|✅ All 498 EN keys are present in TH and ZH|0|
+|pnpm test:run|Test Files 33 passed (33) · Tests 331 passed (331) · Duration 7.23s|0|
+|pnpm build|✓ Compiled successfully in 5.2s · ✓ Generating static pages (68/68)|0|
+|pnpm test:e2e --workers=2|345 passed (3.5m)|0|
 
 ## 檢查範圍與實測
 
@@ -39,9 +84,9 @@
 |21|P2|src/app/[locale]/{privacy,terms,cookies,refund}/page.tsx:14–21|四頁仍為 2025-05-01 英文版，泰中附翻譯中提示；日期較早不代表失效。|needs owner|
 |22|P2|src/app/[locale]/page.tsx:37,94,352、contact/page.tsx:54、messages/th.json:93、db/seed.ts:94、tours/page.tsx:37|地址拼寫、IG 帳號不一致。首頁備援 499/599/799、seed 450/350/280、行程頁 1490/2190/1690，品項也不同。|needs owner|
 |23|P2|src/middleware.ts:44、src/sw.ts:103|offline 被改寫為 /en/offline；sw.js、manifest、icons 也未排除，開發瀏覽器報 script behind a redirect。|fixed|
-|24|P2|ReviewsStrip.tsx:10、events/page.tsx:290、cookies/page.tsx:48、tests/e2e/helpers.ts:10|完整 axe 的 108 個成功樣本都有對比違規，27 個標題跳級，6 個星等 ARIA 錯誤，6 個捲動區不能鍵盤操作。既有測試停用對比且僅查 critical。|deferred|
+|24|P2|ReviewsStrip.tsx:10、events/page.tsx:290、cookies/page.tsx:48、tests/e2e/helpers.ts:10|完整 axe 的 108 個成功樣本都有對比違規，27 個標題跳級，6 個星等 ARIA 錯誤，6 個捲動區不能鍵盤操作。已修正四類問題，公開頁測試重新啟用對比並驗這四類規則。|fixed|
 |25|P2|src/app/[locale]/page.tsx:740、book/page.tsx:38|TH 首頁及訂房兩種尺寸共 4 次 React #418。強制載入延遲圖的 zh 首頁資源最大 3,540,320 bytes，不代表首屏或實際 LCP。|deferred|
-|26|P2|CLAUDE.md:66,156、AGENT.md:28、PLAN.md:5、docs/v1.1-backlog.md:10、.env.example:17、.github/workflows/verify.yml:71|Stripe、測試工具、排程、翻譯、功能清單過時；verify 無 Lighthouse 或 build。CI 只裝 Chromium 卻含 WebKit。pnpm 11 忽略 overrides 導致 frozen 安裝失敗。|fixed|
+|26|P2|CLAUDE.md:66,156、AGENT.md:28、PLAN.md:5、docs/v1.1-backlog.md:10、.env.example:17、.github/workflows/verify.yml:71|Stripe、測試工具、排程、翻譯、功能清單過時；原 verify 無 Lighthouse 或 build，現含 build，Lighthouse 獨立執行。CI 只裝 Chromium 卻含 WebKit。pnpm 11 忽略 overrides 導致 frozen 安裝失敗。|fixed|
 |27|P3|src/app/api/admin/chat/route.ts:82|[Anthropic 模型表](https://platform.claude.com/docs/en/models/haiku-4-5/overview)仍列 claude-haiku-4-5-20251001，[退役清單](https://platform.claude.com/docs/en/about-claude/model-deprecations)未見停用證據，保留現有版本；未測帳戶權限。|deferred|
 |28|P3|docs/v1.1-backlog.md:5、PLAN.md:13|團體訂房、多幣別、行程結帳、繁中、改版與跨主版升級另案。|deferred|
 |29|P1|src/app/admin/(protected)/calendar/page.tsx:9|12 月傳 2026-13-31 到 PostgreSQL，1 月也會算出第 0 月。改用 UTC 年月進位，測試跨年與閏年。|fixed|
@@ -56,9 +101,9 @@
 |38|P1|src/components/marketing/AvailabilitySection.tsx:34|一床有任一晚可用就被列為整段可訂。改計每晚都可用的床，測試含缺夜與部分已訂。|fixed|
 |39|P2|src/components/booking/DateRangePicker.tsx:23,78、NavAvailabilityDot.tsx:7|UTC 午夜與住宿地日期相差七小時。泰語星期一伺服器與瀏覽器分別顯示「จั」及「จ.」，造成文字不符。統一曼谷日界及三語星期標籤。|fixed|
 |40|P1|src/lib/google-events.ts:159、events/page.tsx:23,35|停用第三方網路後，本機排程仍寫入五筆 static- 節慶。已停用此來源、排除舊快取推算資料，並檢查快取活動與航班過期時間。既有人工種入的 admin 資料仍待老闆逐筆核對。|fixed|
-|41|P2|src/components/marketing/HeroBookCta.tsx:24、src/components/booking/StickyBookBar.tsx:62|React 開發模式警告 inert 空字串會被視為 false。需再驗證隱藏 CTA 的焦點和鍵盤行為。|deferred|
+|41|P2|src/components/marketing/HeroBookCta.tsx:24、src/components/booking/StickyBookBar.tsx:62|React 開發模式警告 inert 空字串會被視為 false。已改用布林值並驗證隱藏按鈕的 inert 狀態。|fixed|
 |42|P2|src/components/legal/CookieConsentBanner.tsx:52、book/page.tsx:149|390×844 首訪泰文訂房頁 Cookie 橫幅遮住部分繼續按鈕。可先選擇同意或拒絕。應檢查底部留白及鍵盤焦點。|deferred|
-|43|P2|tests/e2e/booking-flow.spec.ts:34、i18n.spec.ts:27、pages.spec.ts:71、navigation.spec.ts:61,94,103|公開頁含長連線，等待 networkidle 逾時。SiteNav.tsx:34 等到捲動 2.8 倍視窗高度才變色，測試只捲 100 px。NavMobile.tsx:149 的序號進入連結名稱，實查文字 04Tours，精確名稱 Tours 匹配零項，測試在 Escape 前失敗。需保留原驗收意圖，改檢查實際可操作狀態及導覽語意。|deferred|
+|43|P2|tests/e2e/booking-flow.spec.ts:34、i18n.spec.ts:27、pages.spec.ts:71、navigation.spec.ts:61,94,103|公開頁含長連線，等待 networkidle 逾時。SiteNav.tsx:34 等到捲動 2.8 倍視窗高度才變色，測試只捲 100 px。NavMobile.tsx:149 的序號進入連結名稱，實查文字 04Tours，精確名稱 Tours 匹配零項，測試在 Escape 前失敗。已隱藏裝飾序號，改檢查實際可操作狀態及導覽語意。|fixed|
 |44|P1|src/app/[locale]/terms/page.tsx:108、messages/en.json:288、src/lib/calendar.ts:74|條款第 5 節退房寫 11:00，其他頁和行事曆寫 12:00。業主指定 Google Maps 為商家事實依據，已按商家頁統一為 12:00，未更改法務生效日期。|fixed|
 
 ## Google Maps 商家資料核對
@@ -163,7 +208,7 @@ PLAN 第 1、2 階段已具備相片、圖庫、房型及自助入住頁，第 3
 - 三個排程缺憑證均 401。有測試憑證並封鎖外部網路時，housekeeping 釋出一筆，Places 207、events-flights 200（此時發現 40，後續以測試驗證無憑證時不再提供假資料）。不代表外部同步成功。SSE 第一次通知測試等待逾時，重測先確認 PostgreSQL LISTEN，再送本機 NOTIFY，取得 availability_reset、connected、availability_reset，兩晚各八床。過大區間 400。
 - 以本機 production server 重查 robots、sitemap，兩者皆 200 並使用正式備援網址。三種語言 opengraph-image 皆為 200 image/png，offline、manifest 與 sw.js 均 200。未對正式站執行這些登入或資料操作。
 
-## 商家資料更新後完整驗證
+## 商家資料更新後完整驗證（修復 E2E 前）
 
 在 ea42c1a 重新執行。測試先驗出舊地址、商家資料、條款和 seed 不符。開發伺服器另發現頁尾首頁連結缺少 hostelName，補上回歸測試後修正。當時執行中的 Chrome 已中止（130），修正後完整重跑。以下為最後結果，未把局部重試合併進通過數。
 
