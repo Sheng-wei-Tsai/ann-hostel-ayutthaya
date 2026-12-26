@@ -27,7 +27,7 @@ export function HeroBookCta() {
         'fixed z-40 transition-all duration-300',
         // Offset above the iOS home indicator via the position, not inflated padding.
         'right-4 md:right-8',
-        'bottom-[calc(1.25rem+env(safe-area-inset-bottom))] md:bottom-[calc(2rem+env(safe-area-inset-bottom))]',
+        'bottom-[calc(1.25rem+env(safe-area-inset-bottom)+var(--consent-height,0px))] md:bottom-[calc(2rem+env(safe-area-inset-bottom)+var(--consent-height,0px))]',
         visible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 translate-y-4 pointer-events-none',
