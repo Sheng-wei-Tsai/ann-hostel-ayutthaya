@@ -143,6 +143,7 @@
       "payment": "ชำระเงิน"
     },
     "dates": {
+      "weekdays": "อา จ อ พ พฤ ศ ส",
       "checkIn": "วันเช็คอิน",
       "checkOut": "วันเช็คเอาท์",
       "nights": "{count} คืน",

@@ -143,6 +143,7 @@
       "payment": "Payment"
     },
     "dates": {
+      "weekdays": "Su Mo Tu We Th Fr Sa",
       "checkIn": "Check-in Date",
       "checkOut": "Check-out Date",
       "nights": "{count} night",

@@ -5,6 +5,7 @@ import { useState, useCallback, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react'
 import { useTranslations, useLocale } from 'next-intl'
 import { cn, formatDate } from '@/lib/utils'
+import { bangkokDate } from '@/lib/stay-window'
 import { calculateNights } from '@/lib/pricing'
 
 interface DateRangePickerProps {
@@ -16,12 +17,6 @@ interface DateRangePickerProps {
   /** Show two months side-by-side on lg+ screens */
   doubleMonth?: boolean
   className?: string
-}
-
-// Day/month labels derived at runtime via Intl — see MonthGrid
-
-function toYMD(date: Date): string {
-  return date.toISOString().slice(0, 10)
 }
 
 function addMonths(date: Date, n: number): Date {
@@ -69,16 +64,12 @@ function MonthGrid({
 }: MonthGridProps) {
   const t = useTranslations('book.dates')
   const locale = useLocale()
-  const today = toYMD(new Date())
+  const today = bangkokDate()
   const daysInMonth = getDaysInMonth(year, month)
   const firstDay = getFirstDayOfWeek(year, month)
 
-  // Locale-aware day/month labels via Intl
-  const dayNames = useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(locale, { weekday: 'short' })
-    // Jan 7 2024 was a Sunday — iterate Sun→Sat
-    return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2024, 0, 7 + i)))
-  }, [locale])
+  // ICU weekday abbreviations differ across browsers and Node, especially in Thai.
+  const dayNames = t('weekdays').split(' ')
   const monthLabel = useMemo(() =>
     new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(year, month)),
     [locale, year, month]
@@ -128,7 +119,7 @@ function MonthGrid({
       <div className="grid grid-cols-7 mb-2 border-b border-charcoal/10 pb-2">
         {dayNames.map((d) => (
           <div key={d} className="text-center font-mono text-[10px] uppercase tracking-wider text-charcoal/35 py-1">
-            {d.slice(0, 2)}
+            {d}
           </div>
         ))}
       </div>
@@ -192,11 +183,11 @@ export function DateRangePicker({
 }: DateRangePickerProps) {
   const t = useTranslations('book.dates')
   const locale = useLocale()
-  const today = toYMD(new Date())
+  const today = bangkokDate()
   const min = minDate ?? today
 
   const [viewDate, setViewDate] = useState<Date>(() => {
-    const base = checkIn ? new Date(`${checkIn}T00:00:00`) : new Date()
+    const base = new Date(`${checkIn ?? today}T00:00:00`)
     base.setDate(1)
     return base
   })

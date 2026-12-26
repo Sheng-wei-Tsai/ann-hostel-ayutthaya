@@ -12,15 +12,13 @@ import { useAvailabilityStream } from '@/lib/hooks/useAvailabilityStream'
 import { DateRangePicker } from '@/components/booking/DateRangePicker'
 import { Link } from '@/lib/i18n'
 
-function toYMD(d: Date): string {
-  return d.toISOString().slice(0, 10)
-}
+import { bangkokDate, countAvailableBeds } from '@/lib/stay-window'
 
 export function AvailabilitySection() {
   const t = useTranslations('home.availability')
 
-  const today = toYMD(new Date())
-  const defaultOut = toYMD(new Date(Date.now() + 2 * 86_400_000))
+  const today = bangkokDate(new Date())
+  const defaultOut = bangkokDate(new Date(Date.now() + 2 * 86_400_000))
 
   const [checkIn, setCheckIn] = useState<string | null>(today)
   const [checkOut, setCheckOut] = useState<string | null>(defaultOut)
@@ -31,10 +29,7 @@ export function AvailabilitySection() {
     enabled: !!(checkIn && checkOut),
   })
 
-  // Count available beds across all genders for the selected range
-  const uniqueAvailableBeds = new Set(
-    beds.filter((b) => b.status === 'available').map((b) => b.bedId)
-  ).size
+  const uniqueAvailableBeds = checkIn && checkOut ? countAvailableBeds(beds, checkIn, checkOut) : 0
 
   const allBooked = beds.length > 0 && uniqueAvailableBeds === 0
   const hasSelection = !!(checkIn && checkOut)

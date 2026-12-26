@@ -9,6 +9,7 @@ import { headers } from 'next/headers'
 import { and, eq, inArray, gte, lt } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
 import { beds, blackouts, guests, reservations, reservationBeds, rooms } from '@db/schema'
+import { bangkokDate } from '@/lib/stay-window'
 import { calculateNights, calculateEffectiveTotal } from '@/lib/pricing'
 import { generateConfirmationCode } from '@/lib/utils'
 import { sendBookingRequestReceived, sendOwnerApprovalRequest } from '@/lib/email-tasks'
@@ -57,7 +58,7 @@ export async function createPendingReservation(
   }
   const input = parsed.data
 
-  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Bangkok' }).format(new Date())
+  const today = bangkokDate()
   if (!z.string().date().safeParse(input.checkIn).success ||
       !z.string().date().safeParse(input.checkOut).success || input.checkIn < today) {
     return { ok: false, error: 'Invalid stay dates' }
