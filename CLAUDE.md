@@ -51,7 +51,7 @@ pnpm verify
 
 ---
 
-Run `pnpm build` separately. Lighthouse is a manual check. Use `pnpm exec playwright install chromium webkit` before the browser suite. Never run build and dev against the same .next directory.
+The verification script builds before E2E. Lighthouse is a manual check. Use `pnpm exec playwright install chromium webkit` before the browser suite. Never run build and dev against the same .next directory.
 
 ## All pnpm Scripts
 
@@ -62,9 +62,9 @@ Run `pnpm build` separately. Lighthouse is a manual check. Use `pnpm exec playwr
 | `pnpm start` | Run production build locally | After `build` |
 | `pnpm test` | Vitest in watch mode | During development |
 | `pnpm test:run` | Vitest single-pass (unit + integration) | CI |
-| `pnpm test:e2e` | Playwright headless | CI |
+| `pnpm test:e2e` | Playwright on localhost HTTPS (OpenSSL, run pnpm build first) | CI |
 | `pnpm test:e2e:ui` | Playwright with UI debugger | Debugging e2e |
-| `pnpm verify` | typecheck + lint + translate:check + test:run + test:e2e | Before every commit |
+| `pnpm verify` | typecheck + lint + translate:check + test:run + build + test:e2e | Before every commit |
 | `pnpm typecheck` | `tsc --noEmit` strict mode | After changing types |
 | `pnpm lint` | next lint | After changing code |
 | `pnpm lint:fix` | eslint --fix | After changing code |

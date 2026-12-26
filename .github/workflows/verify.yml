@@ -20,6 +20,7 @@ jobs:
       AUTH_SECRET: ci_test_auth_secret_thirty_two_chars_min
       GUEST_AUTH_SECRET: ci_test_guest_secret_thirty_two_chars_min
       ADMIN_EMAIL: ci@example.com
+      RESEND_FROM: ci@example.com
       RESEND_API_KEY: re_ci_placeholder_key
       NEXT_PUBLIC_URL: http://localhost:3000
       CRON_SECRET: ci_test_cron_secret_thirty_two_chars_xx
@@ -66,6 +67,14 @@ jobs:
 
       - name: Unit + integration tests
         run: pnpm test:run
+
+      - name: Prepare the disposable CI database
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+
+      - name: Production build
+        run: pnpm build
 
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium webkit
