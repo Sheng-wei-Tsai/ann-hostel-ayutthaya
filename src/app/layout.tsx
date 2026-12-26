@@ -1,3 +1,4 @@
+import { siteUrl } from '@/lib/site-url'
 import type { Metadata, Viewport } from 'next'
 
 export const viewport: Viewport = {
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
     '泰国大城民宿',
     '大城联合办公',
   ],
-  metadataBase: new URL(process.env.NEXT_PUBLIC_URL ?? 'http://localhost:3000'),
+  metadataBase: new URL(siteUrl()),
   openGraph: {
     type: 'website',
     siteName: 'UNIT 2 Hostel',

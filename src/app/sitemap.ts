@@ -1,6 +1,7 @@
+import { siteUrl } from '@/lib/site-url'
 import type { MetadataRoute } from 'next'
 
-const BASE_URL = (process.env.NEXT_PUBLIC_URL ?? 'https://unit2.co').replace(/\/$/, '')
+const BASE_URL = siteUrl()
 const LOCALES = ['en', 'th', 'zh'] as const
 
 const ROUTES = [

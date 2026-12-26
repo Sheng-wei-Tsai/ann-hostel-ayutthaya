@@ -98,7 +98,6 @@ export async function sendConfirmationEmail(
       checkIn: row.reservation.checkIn,
       checkOut: row.reservation.checkOut,
       totalThb: row.reservation.totalThb,
-      depositThb: 0,
       locale,
     }),
   })

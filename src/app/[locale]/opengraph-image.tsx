@@ -1,3 +1,4 @@
+import { siteUrl } from '@/lib/site-url'
 import { ImageResponse } from 'next/og'
 import { getTranslations } from 'next-intl/server'
 
@@ -99,7 +100,7 @@ export default async function OgImage({
             opacity: 0.7,
           }}
         >
-          unit2.co
+          {new URL(siteUrl()).hostname}
         </div>
       </div>
     ),

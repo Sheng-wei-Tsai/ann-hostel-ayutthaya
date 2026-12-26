@@ -30,7 +30,7 @@ interface SendEmailResult {
 export async function sendEmail(options: SendEmailOptions): Promise<SendEmailResult> {
   const resend = getResend()
   const { data, error } = await resend.emails.send({
-    from: 'UNIT 2 Hostel <noreply@unit2.co>',
+    from: `UNIT 2 Hostel <${env.RESEND_FROM}>`,
     to: options.to,
     subject: options.subject,
     react: options.react,

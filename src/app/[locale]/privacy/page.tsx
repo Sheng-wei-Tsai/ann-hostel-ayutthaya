@@ -1,3 +1,4 @@
+import { siteUrl } from '@/lib/site-url'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
@@ -55,7 +56,7 @@ export default async function PrivacyPage({
               77/5 Ho Rattanachai, Ayutthaya 13000, Thailand. Email: <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold underline">{CONTACT_EMAIL}</a>.
             </p>
             <p className="mt-2">
-              This notice applies to guests who book or enquire through our website (<em>unit2.co</em>) and
+              This notice applies to guests who book or enquire through our website (<em>{new URL(siteUrl()).hostname}</em>) and
               covers our obligations under Thailand&apos;s Personal Data Protection Act B.E. 2562 (PDPA) and,
               where applicable, the EU General Data Protection Regulation (GDPR).
             </p>

@@ -1,3 +1,4 @@
+import { siteUrl } from '@/lib/site-url'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
@@ -57,7 +58,7 @@ export default async function GuestProfilePage({
     account.calendarToken = token
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_URL ?? 'https://unit2.co'
+  const baseUrl = siteUrl()
   const webcalUrl = `webcal://${baseUrl.replace(/^https?:\/\//, '')}/api/calendar/saved-flights/${account.calendarToken}`
   const httpsCalUrl = `${baseUrl}/api/calendar/saved-flights/${account.calendarToken}`
 

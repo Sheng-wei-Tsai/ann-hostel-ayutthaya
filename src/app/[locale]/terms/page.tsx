@@ -1,3 +1,4 @@
+import { siteUrl } from '@/lib/site-url'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
@@ -51,7 +52,7 @@ export default async function TermsPage({
           <section>
             <h2 className="font-display text-xl text-charcoal mb-3">1. The Booking</h2>
             <p>
-              When you submit a booking request on unit2.co, your selected beds are placed in a
+              When you submit a booking request on {new URL(siteUrl()).hostname}, your selected beds are placed in a
               <strong> pending hold</strong> for up to 48 hours while the owner reviews your request.
               No payment is taken at this stage.
             </p>

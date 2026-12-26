@@ -1,3 +1,4 @@
+import { siteUrl } from '@/lib/site-url'
 import {
   Html,
   Head,
@@ -6,6 +7,7 @@ import {
   Section,
   Heading,
   Text,
+  Link,
   Hr,
   Row,
   Column,
@@ -19,7 +21,6 @@ interface Props {
   checkIn: string
   checkOut: string
   totalThb: number
-  depositThb: number
   locale: string
 }
 
@@ -32,7 +33,7 @@ const copy = {
     codeLabel: 'Confirmation Code',
     checkIn: 'Check-in',
     checkOut: 'Check-out',
-    deposit: 'Deposit Paid',
+    payNote: 'Pay in cash at check-in. Each bed costs 350 THB per night, or 300 THB per night for stays of 7 nights or more.',
     total: 'Total',
     lockboxNote: 'Your lockbox code will be revealed 24 hours before check-in at:',
     address: '77/5 Ho Rattanachai, Ayutthaya, Thailand',
@@ -47,7 +48,7 @@ const copy = {
     codeLabel: 'รหัสการจอง',
     checkIn: 'วันเช็คอิน',
     checkOut: 'วันเช็คเอาต์',
-    deposit: 'มัดจำที่ชำระแล้ว',
+    payNote: 'ชำระเงินสดเมื่อเช็คอิน ราคาเตียงละ 350 บาทต่อคืน พักตั้งแต่ 7 คืนขึ้นไป ราคาเตียงละ 300 บาทต่อคืน',
     total: 'ยอดรวม',
     lockboxNote: 'รหัสล็อคตู้เก็บสัมภาระจะถูกเปิดเผย 24 ชั่วโมงก่อนเช็คอินที่:',
     address: '77/5 โฮ รัตนาไชย อยุธยา ประเทศไทย',
@@ -62,7 +63,7 @@ const copy = {
     codeLabel: '预订确认码',
     checkIn: '入住日期',
     checkOut: '退房日期',
-    deposit: '已付押金',
+    payNote: '入住时以现金支付。每张床每晚 350 泰铢，连住 7 晚及以上每晚 300 泰铢。',
     total: '总计',
     lockboxNote: '入住前 24 小时，您可在以下链接获取储物柜密码：',
     address: '泰国大城府 Ho Rattanachai 77/5',
@@ -77,11 +78,10 @@ export function ReservationConfirmed({
   checkIn,
   checkOut,
   totalThb,
-  depositThb,
   locale,
 }: Props) {
   const t = copy[locale as keyof typeof copy] ?? copy.en
-  const confirmUrl = `${process.env.NEXT_PUBLIC_URL}/${locale}/reservations/${reservationCode}`
+  const confirmUrl = `${siteUrl()}/${locale}/confirmation/${reservationCode}`
 
   return (
     <Html lang={locale === 'th' ? 'th' : locale === 'zh' ? 'zh' : 'en'}>
@@ -145,15 +145,13 @@ export function ReservationConfirmed({
             <Hr style={{ borderColor: '#E8DCC4', margin: '16px 0' }} />
             <Row>
               <Column>
-                <Text style={{ color: '#6C5242', fontSize: 12, margin: 0, letterSpacing: 1 }}>{t.deposit}</Text>
-                <Text style={{ color: '#2B2420', fontSize: 16, margin: '4px 0 0' }}>{depositThb.toLocaleString()} THB</Text>
-              </Column>
-              <Column>
                 <Text style={{ color: '#6C5242', fontSize: 12, margin: 0, letterSpacing: 1 }}>{t.total}</Text>
                 <Text style={{ color: '#2B2420', fontSize: 16, margin: '4px 0 0' }}>{totalThb.toLocaleString()} THB</Text>
               </Column>
             </Row>
           </Section>
+
+          <Text>{t.payNote}</Text>
 
           {/* Lockbox note */}
           <Section style={{ backgroundColor: '#FAF4E7', border: '1px solid #E8DCC4', borderRadius: 8, padding: '16px 24px', margin: '24px 0' }}>
@@ -161,7 +159,7 @@ export function ReservationConfirmed({
               {t.lockboxNote}
             </Text>
             <Text style={{ color: '#C89B4A', fontSize: 14, margin: '8px 0 0' }}>
-              {confirmUrl}
+              <Link href={confirmUrl}>{confirmUrl}</Link>
             </Text>
           </Section>
 

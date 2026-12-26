@@ -1,3 +1,4 @@
+import { siteUrl } from '@/lib/site-url'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import Image from 'next/image'
@@ -322,7 +323,7 @@ const TOURS_JSONLD_STR = JSON.stringify({
   provider: {
     '@type': 'TourOperator',
     name: 'UNIT 2 Hostel Ayutthaya',
-    url: 'https://unit2.co',
+    url: siteUrl(),
     telephone: '+66990022486',
   },
   itemListElement: TOURS.map((tour, index) => ({

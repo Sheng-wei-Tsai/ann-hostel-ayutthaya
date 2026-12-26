@@ -264,7 +264,7 @@ ADMIN_EMAIL=                   # unittwo.ayu@gmail.com
 RESEND_API_KEY=                # re_...
 
 # App
-NEXT_PUBLIC_URL=               # https://unit2.co (or http://localhost:3000)
+NEXT_PUBLIC_URL=               # https://annhostelinayutthaya.vercel.app (or http://localhost:3000)
 
 # Booking approval (cash on arrival — no Stripe)
 OWNER_WHATSAPP_NUMBER=         # E.164 format, e.g. +66990022486
