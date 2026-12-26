@@ -20,6 +20,7 @@ jobs:
       AUTH_SECRET: ci_test_auth_secret_thirty_two_chars_min
       GUEST_AUTH_SECRET: ci_test_guest_secret_thirty_two_chars_min
       ADMIN_EMAIL: ci@example.com
+      ONLINE_BOOKING_ENABLED: "true"
       RESEND_FROM: ci@example.com
       RESEND_API_KEY: re_ci_placeholder_key
       NEXT_PUBLIC_URL: http://localhost:3000
@@ -81,3 +82,62 @@ jobs:
 
       - name: E2E tests
         run: pnpm test:e2e
+
+  # The launch configuration: no online booking and no verified email sender.
+  booking-off:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/unit2_test?sslmode=disable
+      AUTH_SECRET: ci_test_auth_secret_thirty_two_chars_min
+      GUEST_AUTH_SECRET: ci_test_guest_secret_thirty_two_chars_min
+      ADMIN_EMAIL: ci@example.com
+      RESEND_API_KEY: re_ci_placeholder_key
+      NEXT_PUBLIC_URL: http://localhost:3000
+      CRON_SECRET: ci_test_cron_secret_thirty_two_chars_xx
+      OWNER_WHATSAPP_NUMBER: "+66990022486"
+      ANTHROPIC_API_KEY: sk-ant-ci-placeholder
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: unit2_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Prepare the disposable CI database
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+
+      - name: Production build
+        run: pnpm build
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium webkit
+
+      - name: E2E tests
+        run: pnpm test:e2e:booking-off
