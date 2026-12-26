@@ -14,6 +14,7 @@ import { calculateNights, calculateEffectiveTotal } from '@/lib/pricing'
 import { generateConfirmationCode } from '@/lib/utils'
 import { sendBookingRequestReceived, sendOwnerApprovalRequest } from '@/lib/email-tasks'
 import { logger } from '@/lib/logger'
+import { boundedArray } from '@/lib/bounded-array'
 import { bookingLimiter } from '@/lib/ratelimit'
 
 const PENDING_TTL_MS = 48 * 60 * 60 * 1000  // 48 hours — owner response window
@@ -23,7 +24,7 @@ const PENDING_TTL_MS = 48 * 60 * 60 * 1000  // 48 hours — owner response windo
 const schema = z.object({
   checkIn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Must be YYYY-MM-DD'),
   checkOut: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Must be YYYY-MM-DD'),
-  bedIds: z.array(z.number().int().positive()).min(1).max(4),
+  bedIds: boundedArray(z.number().int().positive(), { min: 1, max: 4 }),
   guest: z.object({
     fullName: z.string().min(2).max(120),
     email: z.string().email(),

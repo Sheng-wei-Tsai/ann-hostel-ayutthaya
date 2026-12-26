@@ -7,17 +7,17 @@ import { getDb } from '@/lib/db'
 import { env } from '@/lib/env'
 import { reservations } from '@db/schema'
 import { sql } from 'drizzle-orm'
+import { boundedArray } from '@/lib/bounded-array'
 import { chatLimiter } from '@/lib/ratelimit'
 
 const bodySchema = z.object({
-  messages: z
-    .array(
-      z.object({
-        role: z.enum(['user', 'assistant']),
-        content: z.string().max(4000),
-      })
-    )
-    .max(50),
+  messages: boundedArray(
+    z.object({
+      role: z.enum(['user', 'assistant']),
+      content: z.string().max(4000),
+    }),
+    { max: 50 },
+  ),
 })
 
 const SYSTEM_PROMPT = `You are the operations assistant for UNIT 2 Co-working Space & Hostel in Ayutthaya, Thailand.
