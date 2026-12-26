@@ -58,3 +58,6 @@ yarn-error.log*
 /public/workbox-*.js
 /public/workbox-*.js.map
 .claude/settings.local.json
+
+# Local Orca context-guard snapshots are specific to each worktree.
+/HANDOFF.md
