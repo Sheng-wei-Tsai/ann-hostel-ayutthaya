@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import createMiddleware from 'next-intl/middleware'
 import { routing } from './lib/i18n'
 
@@ -32,17 +32,19 @@ export default function middleware(request: NextRequest) {
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set('x-nonce', nonce)
 
-  const response = intlMiddleware(
-    new NextRequest(request, { headers: requestHeaders })
-  )
+  requestHeaders.set('x-site-path', request.nextUrl.pathname)
+  requestHeaders.set('Content-Security-Policy', csp)
+  const response = request.nextUrl.pathname.startsWith('/admin')
+    ? NextResponse.next({ request: { headers: requestHeaders } })
+    : intlMiddleware(new NextRequest(request, { headers: requestHeaders }))
 
   response.headers.set('Content-Security-Policy', csp)
   return response
 }
 
 export const config = {
-  // Match only locale-prefixed paths — exclude admin, api, and static files
+  // Serve PWA resources directly. Admin uses the same nonce without localization.
   matcher: [
-    '/((?!_next|api|admin|favicon.ico|brand|photos|assets|robots.txt|sitemap.xml).*)',
+    '/((?!_next|api|offline|sw[.]js|manifest[.]webmanifest|icons|favicon.ico|brand|photos|assets|robots.txt|sitemap.xml).*)',
   ],
 }

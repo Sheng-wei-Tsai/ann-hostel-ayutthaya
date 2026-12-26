@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { verifyGuestMagicLink } from '@/server/guest-auth'
 import { Link } from '@/lib/i18n'
 import { AlertTriangle } from 'lucide-react'
 
@@ -19,12 +18,7 @@ export default async function GuestVerifyPage({
     return <VerifyError locale={locale} message={t('expired')} backLabel={t('backToLogin')} />
   }
 
-  const session = await verifyGuestMagicLink(token)
-  if (!session) {
-    return <VerifyError locale={locale} message={t('expired')} backLabel={t('backToLogin')} />
-  }
-
-  redirect(`/${locale}/guest/profile`)
+  redirect(`/api/auth/guest?locale=${locale}&token=${encodeURIComponent(token)}`)
 }
 
 function VerifyError({ locale, message, backLabel }: { locale: string; message: string; backLabel: string }) {

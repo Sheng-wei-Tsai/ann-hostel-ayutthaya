@@ -1,3 +1,6 @@
+import { getGuestSession } from '@/server/guest-auth'
+import { Link } from '@/lib/i18n'
+import { siteUrl } from '@/lib/site-url'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
@@ -41,6 +44,9 @@ export default async function ConfirmationPage({
   if (!row) notFound()
 
   const { reservation, guest } = row
+  const session = await getGuestSession()
+  const owner = session?.email.toLowerCase() === guest.email.toLowerCase()
+  const nav = await getTranslations({ locale, namespace: 'nav' })
 
   const reservedBeds = await db
     .select({ label: beds.label })
@@ -55,11 +61,12 @@ export default async function ConfirmationPage({
   const hoursUntilCheckin = (checkInDate.getTime() - now.getTime()) / 3_600_000
   const showLockbox = hoursUntilCheckin <= 24 && hoursUntilCheckin >= 0
 
-  const [lockbox] = await db
-    .select({ code: lockboxCodes.code })
-    .from(lockboxCodes)
-    .where(eq(lockboxCodes.reservationId, reservation.id))
-    .limit(1)
+  const codes = owner && showLockbox && reservation.status === 'confirmed'
+    ? await db.select({ code: lockboxCodes.code, label: beds.label })
+        .from(lockboxCodes)
+        .innerJoin(beds, eq(beds.id, lockboxCodes.bedId))
+        .where(eq(lockboxCodes.reservationId, reservation.id))
+    : []
 
   const isPendingApproval = reservation.status === 'pending_owner_approval'
   const isConfirmed = reservation.status === 'confirmed'
@@ -74,7 +81,7 @@ export default async function ConfirmationPage({
   const tCal = await getTranslations({ locale, namespace: 'calendar' })
   const calCheckIn = new Date(`${reservation.checkIn}T14:00:00+07:00`)
   const calCheckOut = new Date(`${reservation.checkOut}T12:00:00+07:00`)
-  const baseUrl = process.env.NEXT_PUBLIC_URL ?? ''
+  const baseUrl = siteUrl()
   const googleCalendarUrl = generateGoogleCalendarUrl({
     title: `UNIT 2 Hostel — ${code}`,
     start: calCheckIn,
@@ -102,7 +109,11 @@ export default async function ConfirmationPage({
           <h1 className="font-display text-3xl text-brown mb-2">
             {isPendingApproval ? t('pendingTitle') : t('title')}
           </h1>
-          <p className="font-body text-charcoal/60">{t('subtitle', { email: guest.email })}</p>
+          {owner ? (
+            <p className="font-body text-charcoal/60">{t('subtitle', { email: guest.email })}</p>
+          ) : (
+            <Link href="/guest/login" className="block text-brown underline">{nav('signIn')}</Link>
+          )}
           <Badge variant={statusVariant} className="mt-3">
             {isPendingApproval
               ? t('status.pending_owner_approval')
@@ -161,14 +172,18 @@ export default async function ConfirmationPage({
           </div>
         </div>
 
+        {isConfirmed && <p className="text-sm text-charcoal">{t('pendingCashNote')}</p>}
+
         {/* Lockbox — only shown on confirmed reservations */}
         {isConfirmed && (
           <div className="bg-gold/10 border border-gold/30 rounded-2xl p-5">
             <h2 className="font-display text-lg text-brown mb-2">{t('lockbox.title')}</h2>
-            {showLockbox && lockbox ? (
-              <p className="font-mono text-2xl text-brown font-bold tracking-widest">
-                {t('lockbox.reveal', { code: lockbox.code })}
-              </p>
+            {codes.length ? (
+              codes.map(box => (
+                <p key={box.label} className="font-mono text-2xl text-brown font-bold tracking-widest">
+                  {box.label} · {t('lockbox.reveal', { code: box.code })}
+                </p>
+              ))
             ) : (
               <p className="text-sm font-body text-charcoal/60">{t('lockbox.available')}</p>
             )}
@@ -195,7 +210,7 @@ export default async function ConfirmationPage({
             />
           )}
 
-          {['confirmed', 'pending', 'pending_owner_approval'].includes(reservation.status) && (
+          {owner && ['confirmed', 'pending', 'pending_owner_approval'].includes(reservation.status) && (
             <CancelButton
               code={code}
               cancelLabel={t('cancel')}
