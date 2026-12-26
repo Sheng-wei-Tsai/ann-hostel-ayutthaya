@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.59 has no Ubuntu 26.04 build
     timeout-minutes: 20
 
     env:
@@ -85,7 +85,7 @@ jobs:
 
   # The launch configuration: no online booking and no verified email sender.
   booking-off:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.59 has no Ubuntu 26.04 build
     timeout-minutes: 20
 
     env:
