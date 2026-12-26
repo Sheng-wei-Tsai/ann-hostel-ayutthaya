@@ -3,7 +3,7 @@
 // No real email is sent — we only verify the UI behaviour.
 
 import { test, expect } from '@playwright/test'
-import { assertNoA11yViolations, dismissDevOverlay } from './helpers'
+import { assertNoA11yViolations } from './helpers'
 
 // ─── Auth gate ───────────────────────────────────────────────────────────────
 
@@ -22,10 +22,8 @@ test('Admin login page renders email input and submit button', async ({ page }) 
 
 test('Admin login — submitting non-admin email shows success state (enumeration-safe)', async ({ page }) => {
   await page.goto('/admin/login')
-  await page.waitForLoadState('networkidle')
-  await dismissDevOverlay(page)
+  await expect(page.getByRole('textbox', { name: /email/i })).toBeVisible()
   await page.getByRole('textbox', { name: /email/i }).fill('attacker@example.com')
-  await dismissDevOverlay(page)
   await page.getByRole('button', { name: /send|sign in|magic link/i }).click()
   // Should show a success/check message regardless of whether email exists
   await expect(
@@ -37,8 +35,7 @@ test('Admin login — submitting non-admin email shows success state (enumeratio
 
 test('Admin login — submitting empty email shows validation', async ({ page }) => {
   await page.goto('/admin/login')
-  await page.waitForLoadState('networkidle')
-  await dismissDevOverlay(page)
+  await expect(page.getByRole('textbox', { name: /email/i })).toBeVisible()
   await page.getByRole('button', { name: /send|sign in|magic link/i }).click()
   // Browser native validation or custom — either way, should NOT navigate away
   await expect(page).toHaveURL(/\/admin\/login/)
@@ -46,7 +43,7 @@ test('Admin login — submitting empty email shows validation', async ({ page })
 
 test('Admin login page has no critical accessibility violations', async ({ page }) => {
   await page.goto('/admin/login')
-  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('textbox', { name: /email/i })).toBeVisible()
   await assertNoA11yViolations(page)
 })
 

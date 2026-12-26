@@ -5,6 +5,7 @@ import { useState, useCallback, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react'
 import { useTranslations, useLocale } from 'next-intl'
 import { cn, formatDate } from '@/lib/utils'
+import { bangkokDate } from '@/lib/stay-window'
 import { calculateNights } from '@/lib/pricing'
 
 interface DateRangePickerProps {
@@ -16,12 +17,6 @@ interface DateRangePickerProps {
   /** Show two months side-by-side on lg+ screens */
   doubleMonth?: boolean
   className?: string
-}
-
-// Day/month labels derived at runtime via Intl — see MonthGrid
-
-function toYMD(date: Date): string {
-  return date.toISOString().slice(0, 10)
 }
 
 function addMonths(date: Date, n: number): Date {
@@ -69,16 +64,12 @@ function MonthGrid({
 }: MonthGridProps) {
   const t = useTranslations('book.dates')
   const locale = useLocale()
-  const today = toYMD(new Date())
+  const today = bangkokDate()
   const daysInMonth = getDaysInMonth(year, month)
   const firstDay = getFirstDayOfWeek(year, month)
 
-  // Locale-aware day/month labels via Intl
-  const dayNames = useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(locale, { weekday: 'short' })
-    // Jan 7 2024 was a Sunday — iterate Sun→Sat
-    return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2024, 0, 7 + i)))
-  }, [locale])
+  // ICU weekday abbreviations differ across browsers and Node, especially in Thai.
+  const dayNames = t('weekdays').split(' ')
   const monthLabel = useMemo(() =>
     new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(year, month)),
     [locale, year, month]
@@ -101,7 +92,7 @@ function MonthGrid({
           type="button"
           onClick={onPrev}
           className={cn(
-            'text-charcoal/40 hover:text-brown transition-colors',
+            'text-charcoal/90 hover:text-brown transition-colors',
             !showPrev && 'invisible'
           )}
           aria-label={t('prevMonth')}
@@ -115,7 +106,7 @@ function MonthGrid({
           type="button"
           onClick={onNext}
           className={cn(
-            'text-charcoal/40 hover:text-brown transition-colors',
+            'text-charcoal/90 hover:text-brown transition-colors',
             !showNext && 'invisible'
           )}
           aria-label={t('nextMonth')}
@@ -127,8 +118,8 @@ function MonthGrid({
       {/* Day-of-week labels */}
       <div className="grid grid-cols-7 mb-2 border-b border-charcoal/10 pb-2">
         {dayNames.map((d) => (
-          <div key={d} className="text-center font-mono text-[10px] uppercase tracking-wider text-charcoal/35 py-1">
-            {d.slice(0, 2)}
+          <div key={d} className="text-center font-mono text-[10px] uppercase tracking-wider text-charcoal/90 py-1">
+            {d}
           </div>
         ))}
       </div>
@@ -160,7 +151,7 @@ function MonthGrid({
                 'relative min-h-[44px] w-full flex items-center justify-center font-mono text-sm tabular-nums',
                 'transition-colors duration-fast',
                 disabled && 'text-charcoal/15 cursor-not-allowed',
-                !disabled && !isEndpoint && 'text-charcoal/70 hover:text-brown cursor-pointer',
+                !disabled && !isEndpoint && 'text-charcoal/90 hover:text-brown cursor-pointer',
                 inRange && 'bg-sand/40 text-charcoal',
                 isToday && !isEndpoint && 'text-brown',
                 isEndpoint && 'bg-brown text-cream font-semibold z-10',
@@ -192,11 +183,11 @@ export function DateRangePicker({
 }: DateRangePickerProps) {
   const t = useTranslations('book.dates')
   const locale = useLocale()
-  const today = toYMD(new Date())
+  const today = bangkokDate()
   const min = minDate ?? today
 
   const [viewDate, setViewDate] = useState<Date>(() => {
-    const base = checkIn ? new Date(`${checkIn}T00:00:00`) : new Date()
+    const base = new Date(`${checkIn ?? today}T00:00:00`)
     base.setDate(1)
     return base
   })
@@ -294,11 +285,11 @@ export function DateRangePicker({
         <div className="mt-8 pt-6 border-t border-charcoal/10">
           {checkOut ? (
             <div className="flex items-baseline justify-between font-body">
-              <div className="flex items-baseline gap-3 text-sm text-charcoal/70">
+              <div className="flex items-baseline gap-3 text-sm text-charcoal/90">
                 <span className="font-mono tabular-nums">
                   {formatDate(checkIn, locale, { day: 'numeric', month: 'short' })}
                 </span>
-                <span className="text-charcoal/30">→</span>
+                <span className="text-charcoal/90">→</span>
                 <span className="font-mono tabular-nums">
                   {formatDate(checkOut, locale, { day: 'numeric', month: 'short' })}
                 </span>
@@ -310,7 +301,7 @@ export function DateRangePicker({
               </span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-charcoal/40">
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-charcoal/90">
               <CalendarDays size={12} strokeWidth={1.25} />
               <span>{t('selectCheckout')}</span>
             </div>

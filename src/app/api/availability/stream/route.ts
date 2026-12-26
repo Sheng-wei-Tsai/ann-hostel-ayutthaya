@@ -3,6 +3,7 @@
 // Sends initial availability_reset on connect; re-sends on invalidate notify.
 // Fluid Compute Node.js runtime required (long-lived connection, not Edge).
 
+import { calculateNights } from '@/lib/pricing'
 import { logger } from '@/lib/logger'
 import { env } from '@/lib/env'
 import { getDb } from '@/lib/db'
@@ -89,6 +90,10 @@ export async function GET(request: Request) {
   const from = url.searchParams.get('from') ?? ''
   const to = url.searchParams.get('to') ?? ''
   const hasRange = DATE_RE.test(from) && DATE_RE.test(to) && from < to
+
+  if ((from || to) && (!hasRange || !(calculateNights(from, to) <= 366))) {
+    return new Response('Invalid range', { status: 400 })
+  }
 
   const ip = getClientIp(request)
   const current = ipConnectionCount.get(ip) ?? 0

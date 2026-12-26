@@ -22,7 +22,7 @@ function TranslationPending({ locale }: { locale: string }) {
   const msg = notice[locale]
   if (!msg) return null
   return (
-    <div className="bg-sand/40 border border-sand rounded-lg px-5 py-3 mb-8 text-sm text-charcoal/70">
+    <div className="bg-sand/40 border border-sand rounded-lg px-5 py-3 mb-8 text-sm text-charcoal/90">
       {msg}
     </div>
   )
@@ -39,9 +39,9 @@ export default async function CookiesPage({
   return (
     <main className="bg-cream min-h-[100dvh]">
       <div className="max-w-3xl mx-auto px-5 pt-28 pb-20">
-        <p className="eyebrow text-gold/60 mb-4 uppercase tracking-widest text-xs">Legal</p>
+        <p className="eyebrow text-brown mb-4 uppercase tracking-widest text-xs">Legal</p>
         <h1 className="font-display text-4xl md:text-5xl text-charcoal mb-2">{t('cookiesTitle')}</h1>
-        <p className="text-sm text-charcoal/40 mb-10">Effective: {EFFECTIVE_DATE}</p>
+        <p className="text-sm text-charcoal/90 mb-10">Effective: {EFFECTIVE_DATE}</p>
 
         <TranslationPending locale={locale} />
 
@@ -56,9 +56,9 @@ export default async function CookiesPage({
           </section>
 
           <section>
-            <h2 className="font-display text-xl text-charcoal mb-3">Cookies We Use</h2>
+            <h2 id="cookie-table-heading" className="font-display text-xl text-charcoal mb-3">Cookies We Use</h2>
 
-            <div className="overflow-x-auto">
+            <div role="region" aria-labelledby="cookie-table-heading" tabIndex={0} className="overflow-x-auto focus-visible:ring-2 focus-visible:ring-brown">
               <table className="w-full text-sm border-collapse mt-2">
                 <thead>
                   <tr className="border-b border-charcoal/10">
@@ -114,7 +114,7 @@ export default async function CookiesPage({
             <h2 className="font-display text-xl text-charcoal mb-3">Third-Party Cookies</h2>
             <p>
               Google Analytics cookies (<code>_ga</code>) are set by Google LLC. Google&apos;s privacy
-              policy applies: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-gold underline">policies.google.com/privacy</a>.
+              policy applies: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-brown underline">policies.google.com/privacy</a>.
               We configure Google Analytics with IP anonymisation enabled.
             </p>
           </section>

@@ -1,5 +1,6 @@
 'use client'
 
+import { hostel } from '@/lib/hostel'
 import { Suspense, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import Link from 'next/link'
@@ -113,7 +114,7 @@ export function NavMobile({ locale, guestSession, scrolled = true }: NavMobilePr
             <Dialog.Close asChild>
               <Link
                 href={`/${locale}`}
-                aria-label={t('homeLabel')}
+                aria-label={t('homeLabel', { hostelName: hostel.name })}
                 className="flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
               >
                 <Logo className="h-11 w-11" variant="dark" />
@@ -138,7 +139,7 @@ export function NavMobile({ locale, guestSession, scrolled = true }: NavMobilePr
             style={{ animationDelay: '60ms' }}
           >
             <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold/70" />
-            <span className="eyebrow text-brown/75">{t('menuEyebrow')}</span>
+            <span className="eyebrow text-brown">{t('menuEyebrow')}</span>
             <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/25" />
           </div>
 
@@ -165,7 +166,7 @@ export function NavMobile({ locale, guestSession, scrolled = true }: NavMobilePr
                           isActive ? 'text-brown' : 'text-charcoal/85'
                         )}
                       >
-                        <span className="pt-2 font-mono text-[10px] tracking-[0.22em] text-gold/80">
+                        <span aria-hidden="true" className="pt-2 font-mono text-[10px] tracking-[0.22em] text-gold/80">
                           {num}
                         </span>
                         <span
@@ -190,7 +191,7 @@ export function NavMobile({ locale, guestSession, scrolled = true }: NavMobilePr
                                     'group inline-flex items-center gap-3 font-body text-[0.95rem] tracking-wide transition-colors',
                                     childActive
                                       ? 'text-brown'
-                                      : 'text-charcoal/65 hover:text-brown'
+                                      : 'text-charcoal/90 hover:text-brown'
                                   )}
                                 >
                                   <span
@@ -230,9 +231,10 @@ export function NavMobile({ locale, guestSession, scrolled = true }: NavMobilePr
                         )}
                       >
                         <span
+                          aria-hidden="true"
                           className={cn(
                             'pt-2 font-mono text-[10px] tracking-[0.22em] transition-colors',
-                            isActive ? 'text-brown/80' : 'text-gold/80'
+                            isActive ? 'text-brown' : 'text-gold/80'
                           )}
                         >
                           {num}
@@ -268,7 +270,7 @@ export function NavMobile({ locale, guestSession, scrolled = true }: NavMobilePr
           >
             <div className="flex items-center gap-4">
               <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold/70" />
-              <span className="eyebrow text-brown/75">{t('connectEyebrow')}</span>
+              <span className="eyebrow text-brown">{t('connectEyebrow')}</span>
               <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/25" />
             </div>
             <div className="mt-4">
@@ -286,14 +288,14 @@ export function NavMobile({ locale, guestSession, scrolled = true }: NavMobilePr
                 {guestSession ? (
                   <Link
                     href={`/${locale}/guest/profile`}
-                    className="font-body text-charcoal/65 underline-offset-4 hover:text-brown hover:underline"
+                    className="font-body text-charcoal/90 underline-offset-4 hover:text-brown hover:underline"
                   >
                     {t('myProfile')}
                   </Link>
                 ) : (
                   <Link
                     href={`/${locale}/guest/login`}
-                    className="font-body text-charcoal/65 underline-offset-4 hover:text-brown hover:underline"
+                    className="font-body text-charcoal/90 underline-offset-4 hover:text-brown hover:underline"
                   >
                     {t('signIn')}
                   </Link>

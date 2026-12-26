@@ -1,7 +1,7 @@
 // E2E: Footer — link integrity, social links a11y, locale parity, axe.
 
 import { test, expect } from '@playwright/test'
-import { assertNoA11yViolations, dismissDevOverlay } from './helpers'
+import { assertNoA11yViolations } from './helpers'
 
 const footerLinks = [
   '/en/rooms/male-dorm',
@@ -21,17 +21,21 @@ test.describe('Footer link integrity', () => {
 
   test('all footer nav links resolve without 404', async ({ page }) => {
     await page.goto('/en')
-    await dismissDevOverlay(page)
 
+    // Verify the actual hrefs and their HTTP responses. Repeated full navigations
+    // on the same tab can fail in Chromium with ERR_TOO_MANY_RETRIES.
+    const links = page.locator('footer nav a')
+    await expect(links).toHaveCount(footerLinks.length)
+    const hrefs = await links.evaluateAll(items => items.map(item => item.getAttribute('href')))
+    expect(hrefs).toEqual(footerLinks)
     for (const url of footerLinks) {
-      const response = await page.goto(url)
-      expect(response?.status(), `${url} returned non-2xx`).toBeLessThan(400)
+      const response = await page.request.get(url)
+      expect(response.status(), `${url} returned non-2xx`).toBe(200)
     }
   })
 
   test('footer social links have aria-label', async ({ page }) => {
     await page.goto('/en')
-    await dismissDevOverlay(page)
     const footer = page.locator('footer')
     const socialLinks = footer.locator('a[aria-label]')
     const count = await socialLinks.count()
@@ -40,7 +44,6 @@ test.describe('Footer link integrity', () => {
 
   test('external social links open in new tab with rel=noopener', async ({ page }) => {
     await page.goto('/en')
-    await dismissDevOverlay(page)
     const footer = page.locator('footer')
     const externalLinks = footer.locator('a[target="_blank"]')
     const count = await externalLinks.count()
@@ -52,7 +55,6 @@ test.describe('Footer link integrity', () => {
 
   test('no critical a11y violations on footer region', async ({ page }) => {
     await page.goto('/en')
-    await dismissDevOverlay(page)
     await assertNoA11yViolations(page)
   })
 })
@@ -61,7 +63,6 @@ test.describe('Footer locale parity', () => {
   for (const locale of ['en', 'th', 'zh'] as const) {
     test(`footer renders correctly in ${locale}`, async ({ page }) => {
       await page.goto(`/${locale}`)
-      await dismissDevOverlay(page)
       const footer = page.locator('footer')
       await expect(footer).toBeVisible()
       // Logo link should exist in footer
@@ -76,7 +77,6 @@ test.describe('Footer copyright', () => {
 
   test('copyright contains current year', async ({ page }) => {
     await page.goto('/en')
-    await dismissDevOverlay(page)
     const footer = page.locator('footer')
     const year = new Date().getFullYear().toString()
     await expect(footer).toContainText(year)

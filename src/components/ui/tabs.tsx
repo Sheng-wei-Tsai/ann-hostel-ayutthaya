@@ -29,7 +29,7 @@ export const TabsTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       'inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-1.5',
-      'text-sm font-body font-medium text-charcoal/60',
+      'text-sm font-body font-medium text-charcoal/90',
       'transition-all duration-fast',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brown focus-visible:ring-offset-1',
       'disabled:pointer-events-none disabled:opacity-50',

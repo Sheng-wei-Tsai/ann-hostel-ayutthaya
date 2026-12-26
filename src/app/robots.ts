@@ -1,6 +1,7 @@
+import { siteUrl } from '@/lib/site-url'
 import type { MetadataRoute } from 'next'
 
-const BASE_URL = (process.env.NEXT_PUBLIC_URL ?? 'https://unit2.co').replace(/\/$/, '')
+const BASE_URL = siteUrl()
 
 export default function robots(): MetadataRoute.Robots {
   return {

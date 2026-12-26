@@ -26,7 +26,7 @@ export function EditProfileForm({ account }: Props) {
       )}
 
       <div>
-        <label className="block text-xs font-body font-medium text-charcoal/50 uppercase tracking-wider mb-1">
+        <label className="block text-xs font-body font-medium text-charcoal/90 uppercase tracking-wider mb-1">
           {t('fullName')}
         </label>
         <input
@@ -41,7 +41,7 @@ export function EditProfileForm({ account }: Props) {
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-body font-medium text-charcoal/50 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-body font-medium text-charcoal/90 uppercase tracking-wider mb-1">
             {t('phone')}
           </label>
           <input
@@ -52,7 +52,7 @@ export function EditProfileForm({ account }: Props) {
           />
         </div>
         <div>
-          <label className="block text-xs font-body font-medium text-charcoal/50 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-body font-medium text-charcoal/90 uppercase tracking-wider mb-1">
             {t('country')}
           </label>
           <input
@@ -66,7 +66,7 @@ export function EditProfileForm({ account }: Props) {
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-body font-medium text-charcoal/50 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-body font-medium text-charcoal/90 uppercase tracking-wider mb-1">
             {t('gender')}
           </label>
           <select
@@ -80,7 +80,7 @@ export function EditProfileForm({ account }: Props) {
           </select>
         </div>
         <div>
-          <label className="block text-xs font-body font-medium text-charcoal/50 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-body font-medium text-charcoal/90 uppercase tracking-wider mb-1">
             {t('idLast4')}
           </label>
           <input
@@ -94,7 +94,7 @@ export function EditProfileForm({ account }: Props) {
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-sm font-body text-charcoal/70 cursor-pointer">
+      <label className="flex items-center gap-2 text-sm font-body text-charcoal/90 cursor-pointer">
         <input
           type="checkbox"
           name="marketingOptIn"

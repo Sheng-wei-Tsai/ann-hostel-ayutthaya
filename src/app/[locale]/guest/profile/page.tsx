@@ -1,3 +1,4 @@
+import { siteUrl } from '@/lib/site-url'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
@@ -57,7 +58,7 @@ export default async function GuestProfilePage({
     account.calendarToken = token
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_URL ?? 'https://unit2.co'
+  const baseUrl = siteUrl()
   const webcalUrl = `webcal://${baseUrl.replace(/^https?:\/\//, '')}/api/calendar/saved-flights/${account.calendarToken}`
   const httpsCalUrl = `${baseUrl}/api/calendar/saved-flights/${account.calendarToken}`
 
@@ -91,7 +92,7 @@ export default async function GuestProfilePage({
         <div className="flex items-center justify-between">
           <div>
             <h1 className="font-display text-3xl text-brown">{t('title')}</h1>
-            <p className="font-body text-sm text-charcoal/50 mt-1">{session.email}</p>
+            <p className="font-body text-sm text-charcoal/90 mt-1">{session.email}</p>
           </div>
           <form action={async () => { 'use server'; await guestSignOut() }}>
             <Button type="submit" variant="outline" size="sm">
@@ -120,7 +121,7 @@ export default async function GuestProfilePage({
           </div>
 
           {myFlights.length === 0 ? (
-            <p className="text-sm font-body text-charcoal/50">{t('noFlights')}</p>
+            <p className="text-sm font-body text-charcoal/90">{t('noFlights')}</p>
           ) : (
             <ul className="space-y-3">
               {myFlights.map((flight) => {
@@ -150,14 +151,14 @@ export default async function GuestProfilePage({
                       <div className="flex-1 min-w-0">
                         <p className="font-mono font-bold text-brown">{flight.flightNumber}</p>
                         {flight.airlineName && (
-                          <p className="text-xs font-body text-charcoal/60 truncate">{flight.airlineName}</p>
+                          <p className="text-xs font-body text-charcoal/90 truncate">{flight.airlineName}</p>
                         )}
-                        <p className="text-xs font-body text-charcoal/50 mt-0.5">
+                        <p className="text-xs font-body text-charcoal/90 mt-0.5">
                           {flight.arrivalAirport} · {formatDate(flight.arrivalDate, locale)}
                           {flight.departureCity && ` · from ${flight.departureCity}`}
                         </p>
                         {flight.notes && (
-                          <p className="text-xs font-body text-charcoal/40 mt-0.5">{flight.notes}</p>
+                          <p className="text-xs font-body text-charcoal/90 mt-0.5">{flight.notes}</p>
                         )}
                       </div>
                       <div className="shrink-0 flex flex-col items-end gap-2">
@@ -169,7 +170,7 @@ export default async function GuestProfilePage({
                                 href={icsUrl}
                                 download={`flight-${flight.flightNumber}.ics`}
                                 aria-label={t('subscribe.apple')}
-                                className="inline-flex items-center gap-1 text-[10px] font-body text-charcoal/50 hover:text-brown px-1.5 py-0.5 rounded border border-sand hover:border-brown/30 transition-colors"
+                                className="inline-flex items-center gap-1 text-[10px] font-body text-charcoal/90 hover:text-brown px-1.5 py-0.5 rounded border border-sand hover:border-brown/30 transition-colors"
                               >
                                 <CalendarDays className="w-2.5 h-2.5" aria-hidden="true" />
                                 Apple
@@ -181,7 +182,7 @@ export default async function GuestProfilePage({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={t('subscribe.google')}
-                                className="inline-flex items-center gap-1 text-[10px] font-body text-charcoal/50 hover:text-brown px-1.5 py-0.5 rounded border border-sand hover:border-brown/30 transition-colors"
+                                className="inline-flex items-center gap-1 text-[10px] font-body text-charcoal/90 hover:text-brown px-1.5 py-0.5 rounded border border-sand hover:border-brown/30 transition-colors"
                               >
                                 <CalendarDays className="w-2.5 h-2.5" aria-hidden="true" />
                                 Google
@@ -199,7 +200,7 @@ export default async function GuestProfilePage({
           {myFlights.length > 0 && (
             <>
               <SubscribeCalendarBlock webcalUrl={webcalUrl} httpsUrl={httpsCalUrl} />
-              <p className="text-xs font-body text-charcoal/40 mt-3">
+              <p className="text-xs font-body text-charcoal/90 mt-3">
                 {t('subscribeCalendarHint')}{' '}
                 <a
                   href={httpsCalUrl}
@@ -217,7 +218,7 @@ export default async function GuestProfilePage({
         <section>
           <h2 className="font-display text-xl text-brown mb-5">{t('pastBookings')}</h2>
           {pastBookings.length === 0 ? (
-            <p className="text-sm font-body text-charcoal/50">{t('noBookings')}</p>
+            <p className="text-sm font-body text-charcoal/90">{t('noBookings')}</p>
           ) : (
             <ul className="space-y-3">
               {pastBookings.map((res) => (
@@ -225,7 +226,7 @@ export default async function GuestProfilePage({
                   <div className="flex items-center justify-between gap-4">
                     <div>
                       <p className="font-mono font-bold text-brown tracking-widest">{res.code}</p>
-                      <p className="text-xs font-body text-charcoal/50">
+                      <p className="text-xs font-body text-charcoal/90">
                         {formatDate(res.checkIn, locale)} → {formatDate(res.checkOut, locale)}
                       </p>
                     </div>

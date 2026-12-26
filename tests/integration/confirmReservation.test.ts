@@ -150,3 +150,17 @@ describe('confirmReservation', () => {
     expect(auditRows[0]!.actor).toBe('owner')
   })
 })
+
+it('assigns a code only for the selected bed', async () => {
+  const r = await seedPendingReservation('B')
+  const bed = await getBedIdByLabel(db, 'male-dorm', 'B')
+  await confirmReservation(r.code)
+  const codes = await db.select().from(schema.lockboxCodes).where(eq(schema.lockboxCodes.reservationId, r.id))
+  expect(codes.map(c => c.bedId)).toEqual([bed])
+})
+
+it('refuses approval after expiry even before daily housekeeping', async () => {
+  const r = await seedPendingReservation()
+  await db.update(schema.reservations).set({ pendingExpiresAt: new Date(0) }).where(eq(schema.reservations.id, r.id))
+  expect((await confirmReservation(r.code)).ok).toBe(false)
+})

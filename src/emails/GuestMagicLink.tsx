@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import {
   Html, Head, Body, Container, Section, Heading, Text, Button, Hr, Preview,
 } from '@react-email/components'
@@ -14,7 +15,7 @@ const copy = {
     body: 'Click the button below to sign in. This link expires in 1 hour.',
     cta: 'Sign In',
     ignore: "If you didn't request this, you can safely ignore it.",
-    footer: '© UNIT 2 Co-working Space & Hostel, Ayutthaya',
+    footer: `© ${hostel.name}`,
   },
   th: {
     preview: 'ลิงค์เข้าสู่ระบบ UNIT 2 ของคุณ',
@@ -22,7 +23,7 @@ const copy = {
     body: 'คลิกปุ่มด้านล่างเพื่อเข้าสู่ระบบ ลิงค์นี้จะหมดอายุใน 1 ชั่วโมง',
     cta: 'เข้าสู่ระบบ',
     ignore: 'หากคุณไม่ได้ร้องขอ ให้ละเว้นอีเมลนี้',
-    footer: '© UNIT 2 Co-working Space & Hostel, อยุธยา',
+    footer: `© ${hostel.name}`,
   },
   zh: {
     preview: '您的 UNIT 2 登录链接',
@@ -30,7 +31,7 @@ const copy = {
     body: '点击下方按钮登录。此链接将在 1 小时后失效。',
     cta: '立即登录',
     ignore: '如果您未发起此请求，请忽略此邮件。',
-    footer: '© UNIT 2 联合办公空间 & 青旅，大城府',
+    footer: `© ${hostel.name}`,
   },
 }
 

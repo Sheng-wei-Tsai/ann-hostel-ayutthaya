@@ -23,7 +23,7 @@ function TranslationPending({ locale }: { locale: string }) {
   const msg = notice[locale]
   if (!msg) return null
   return (
-    <div className="bg-sand/40 border border-sand rounded-lg px-5 py-3 mb-8 text-sm text-charcoal/70">
+    <div className="bg-sand/40 border border-sand rounded-lg px-5 py-3 mb-8 text-sm text-charcoal/90">
       {msg}
     </div>
   )
@@ -40,9 +40,9 @@ export default async function RefundPage({
   return (
     <main className="bg-cream min-h-[100dvh]">
       <div className="max-w-3xl mx-auto px-5 pt-28 pb-20">
-        <p className="eyebrow text-gold/60 mb-4 uppercase tracking-widest text-xs">Legal</p>
+        <p className="eyebrow text-brown mb-4 uppercase tracking-widest text-xs">Legal</p>
         <h1 className="font-display text-4xl md:text-5xl text-charcoal mb-2">{t('refundTitle')}</h1>
-        <p className="text-sm text-charcoal/40 mb-10">Effective: {EFFECTIVE_DATE}</p>
+        <p className="text-sm text-charcoal/90 mb-10">Effective: {EFFECTIVE_DATE}</p>
 
         <TranslationPending locale={locale} />
 
@@ -86,7 +86,7 @@ export default async function RefundPage({
             <h2 className="font-display text-xl text-charcoal mb-3">Disputes</h2>
             <p>
               If you have a concern about your booking or stay, please contact us directly first:
-              <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold underline ml-1">{CONTACT_EMAIL}</a>.
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-brown underline ml-1">{CONTACT_EMAIL}</a>.
               We will do our best to resolve any issue promptly and fairly.
             </p>
           </section>

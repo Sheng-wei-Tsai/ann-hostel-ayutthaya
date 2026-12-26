@@ -23,7 +23,7 @@ export function NavDesktop({ locale, scrolled = true }: NavDesktopProps) {
   const t = useTranslations('nav')
   const pathname = usePathname()
 
-  const inactiveColor = scrolled ? 'text-charcoal/65' : 'text-cream/75'
+  const inactiveColor = scrolled ? 'text-charcoal/90' : 'text-cream/85'
   const activeColor   = scrolled ? 'text-brown' : 'text-cream'
   const hoverColor    = scrolled ? 'hover:text-brown' : 'hover:text-cream'
 
@@ -73,14 +73,14 @@ export function NavDesktop({ locale, scrolled = true }: NavDesktopProps) {
                     isActiveRoute(pathname, item.href) && 'text-brown font-medium'
                   )}
                 >
-                  <BedDouble size={15} className="text-terracotta shrink-0" aria-hidden="true" />
+                  <BedDouble size={15} className="text-brown shrink-0" aria-hidden="true" />
                   {t(item.labelKey as Parameters<typeof t>[0])}
                 </Link>
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <Link href={`/${locale}/book`} className="text-terracotta font-medium text-xs">
+              <Link href={`/${locale}/book`} className="text-brown font-medium text-xs">
                 {t('viewAllRooms')} →
               </Link>
             </DropdownMenuItem>

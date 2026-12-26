@@ -131,7 +131,7 @@ export default async function RoomPage({
       <div className="max-w-content mx-auto px-5 py-10 sm:py-12 grid md:grid-cols-3 gap-8 md:gap-10">
         {/* Left: description + amenities — order-2 on mobile so booking panel surfaces first */}
         <div className="md:col-span-2 order-2 md:order-1 space-y-8">
-          <p className="font-body text-charcoal/70 leading-relaxed text-base">{description}</p>
+          <p className="font-body text-charcoal/90 leading-relaxed text-base">{description}</p>
 
           <PhotoGallery images={galleryImages} />
 
@@ -142,10 +142,10 @@ export default async function RoomPage({
             <ul className="grid grid-cols-2 gap-x-8 gap-y-3">
               {amenities.map((item, i) => (
                 <li key={item} className="flex items-start gap-3">
-                  <span className="font-body text-[11px] font-medium text-gold/70 tabular-nums leading-5 shrink-0 w-5 text-right">
+                  <span className="font-body text-[11px] font-medium text-brown tabular-nums leading-5 shrink-0 w-5 text-right">
                     {String(i + 1).padStart(2, '0')}
                   </span>
-                  <span className="text-sm font-body text-charcoal/70">{item}</span>
+                  <span className="text-sm font-body text-charcoal/90">{item}</span>
                 </li>
               ))}
             </ul>
@@ -155,8 +155,8 @@ export default async function RoomPage({
             <h2 className="font-display text-2xl text-brown mb-5">{t('houseRules')}</h2>
             <ul className="space-y-2">
               {Object.values(t.raw('houseRulesList') as Record<string, string>).map((rule) => (
-                <li key={rule} className="flex items-start gap-2 text-sm font-body text-charcoal/70">
-                  <span className="text-gold mt-0.5 shrink-0">•</span>
+                <li key={rule} className="flex items-start gap-2 text-sm font-body text-charcoal/90">
+                  <span className="text-brown mt-0.5 shrink-0">•</span>
                   {rule}
                 </li>
               ))}
@@ -168,7 +168,7 @@ export default async function RoomPage({
         <aside className="md:col-span-1 order-1 md:order-2">
           <div className="md:sticky md:top-24 rounded-2xl border border-sand bg-cream shadow-card p-5 sm:p-6 space-y-4">
             <div>
-              <p className="text-sm font-body font-medium text-charcoal/70 mb-3">{t('selectBed')}</p>
+              <p className="text-sm font-body font-medium text-charcoal/90 mb-3">{t('selectBed')}</p>
               <div className="grid grid-cols-4 gap-2">
                 {resolvedBedList.map((bed) => {
                   const isActive = bed.status === 'active'
@@ -192,14 +192,14 @@ export default async function RoomPage({
                       title={t('maintenance')}
                       className="flex items-center justify-center rounded-xl border-2 border-sand/40 bg-sand/20 p-3 text-center cursor-not-allowed opacity-50"
                     >
-                      <span className="font-display text-lg text-charcoal/30 leading-none">
+                      <span className="font-display text-lg text-charcoal/90 leading-none">
                         {bed.label}
                       </span>
                     </div>
                   )
                 })}
               </div>
-              <p className="text-xs font-body text-charcoal/40 text-center mt-3">
+              <p className="text-xs font-body text-charcoal/90 text-center mt-3">
                 {t('selectDates')}
               </p>
             </div>

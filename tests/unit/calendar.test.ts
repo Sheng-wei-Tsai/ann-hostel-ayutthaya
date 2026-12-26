@@ -46,7 +46,7 @@ describe('generateBookingIcs', () => {
 
   it('includes the hostel address as LOCATION', () => {
     const ics = generateBookingIcs(base)
-    expect(ics).toContain('LOCATION:77/5 Ho Rattanachai\\, Ayutthaya 13000\\, Thailand')
+    expect(ics).toContain('LOCATION:77 5\\, Ho Rattanachai\\, Phra Nakhon Si Ayutthaya District\\, Phra Nakhon Si Ayutthaya 13000\\, Thailand')
   })
 
   it('includes the confirmation code in SUMMARY', () => {

@@ -1,5 +1,5 @@
 // Webcal subscription feed for a guest's saved flights.
-// URL: webcal://unit2.co/api/calendar/saved-flights/{token}
+// URL: webcal://{site-host}/api/calendar/saved-flights/{token}
 // iOS Calendar, macOS Calendar, and Google Calendar (add by URL) poll this.
 // Token is per-guest, high-entropy, stored in guestAccounts.calendarToken.
 

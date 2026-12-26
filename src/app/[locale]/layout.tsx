@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations } from 'next-intl/server'
@@ -101,19 +102,23 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'home.hero' })
+  const path = (await headers()).get('x-site-path') ?? `/${locale}`
+  const suffix = path.replace(/^\/(en|th|zh)(?=\/|$)/, '')
+  const privatePage = /^\/(guest|confirmation)(\/|$)/.test(suffix)
 
   return {
     title: {
-      template: '%s | UNIT 2 Hostel Ayutthaya',
+      template: `%s | ${hostel.name}`,
       default: `UNIT 2 — ${t('tagline')}`,
     },
     description: t('subheadline'),
-    alternates: {
-      canonical: `/${locale}`,
+    ...(privatePage && { robots: { index: false, follow: false } }),
+    alternates: privatePage ? null : {
+      canonical: `/${locale}${suffix}`,
       languages: Object.fromEntries(
         routing.locales.map((l) => [
           localeLangMap[l] ?? l,
-          `/${l}`,
+          `/${l}${suffix}`,
         ])
       ),
     },

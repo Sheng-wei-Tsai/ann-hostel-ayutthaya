@@ -33,8 +33,7 @@ export function HeroBookCta() {
           : 'opacity-0 translate-y-4 pointer-events-none',
       )}
       aria-hidden={!visible}
-      // @ts-expect-error — `inert` is a valid HTML attribute, types lag the spec
-      inert={!visible ? '' : undefined}
+      inert={!visible}
     >
       <Link
         href={`/${locale}/book`}
@@ -76,7 +75,7 @@ export function HeroBookCta() {
         </svg>
 
         <span className="flex flex-col items-start leading-none gap-1">
-          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-cream/65">
+          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-cream/90">
             350 THB · night
           </span>
           <span className="font-display text-base lowercase tracking-tight">

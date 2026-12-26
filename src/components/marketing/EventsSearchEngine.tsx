@@ -55,13 +55,13 @@ export function EventsSearchEngine({ events, curatedEvents, locale }: EventsSear
     <div className="space-y-5">
       {/* Search bar */}
       <div className="relative">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal/40 pointer-events-none" />
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal/90 pointer-events-none" />
         <input
           type="search"
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder={t('searchPlaceholder')}
-          className="w-full pl-11 pr-4 py-3 rounded-xl border border-sand bg-cream font-body text-charcoal placeholder:text-charcoal/40 focus:outline-none focus:ring-2 focus:ring-brown/20 focus:border-brown/40 transition-colors"
+          className="w-full pl-11 pr-4 py-3 rounded-xl border border-sand bg-cream font-body text-charcoal placeholder:text-charcoal/90 focus:outline-none focus:ring-2 focus:ring-brown/20 focus:border-brown/40 transition-colors"
         />
       </div>
 
@@ -89,7 +89,7 @@ export function EventsSearchEngine({ events, curatedEvents, locale }: EventsSear
               className={`px-3 py-1.5 rounded-full text-sm font-body capitalize transition-colors ${
                 category === cat
                   ? 'bg-terracotta text-cream'
-                  : 'bg-cream text-charcoal/60 border border-sand hover:bg-sand/40'
+                  : 'bg-cream text-charcoal/90 border border-sand hover:bg-sand/40'
               }`}
             >
               {t(`category.${cat}`)}
@@ -103,7 +103,7 @@ export function EventsSearchEngine({ events, curatedEvents, locale }: EventsSear
             onClick={() => setViewMode('grid')}
             title={t('gridView')}
             className={`p-1.5 rounded-md transition-colors ${
-              viewMode === 'grid' ? 'bg-cream shadow-sm text-brown' : 'text-charcoal/40 hover:text-charcoal'
+              viewMode === 'grid' ? 'bg-cream shadow-sm text-brown' : 'text-charcoal/90 hover:text-charcoal'
             }`}
           >
             <LayoutGrid className="w-4 h-4" />
@@ -112,7 +112,7 @@ export function EventsSearchEngine({ events, curatedEvents, locale }: EventsSear
             onClick={() => setViewMode('timeline')}
             title={t('timelineView')}
             className={`p-1.5 rounded-md transition-colors ${
-              viewMode === 'timeline' ? 'bg-cream shadow-sm text-brown' : 'text-charcoal/40 hover:text-charcoal'
+              viewMode === 'timeline' ? 'bg-cream shadow-sm text-brown' : 'text-charcoal/90 hover:text-charcoal'
             }`}
           >
             <AlignLeft className="w-4 h-4" />
@@ -122,14 +122,14 @@ export function EventsSearchEngine({ events, curatedEvents, locale }: EventsSear
 
       {/* Result count */}
       {isFiltered && (
-        <p className="text-sm font-body text-charcoal/50">
+        <p className="text-sm font-body text-charcoal/90">
           {filtered.length} {t('searchResults')}
         </p>
       )}
 
       {/* Results */}
       {filtered.length === 0 ? (
-        <p className="py-12 text-center text-charcoal/50 font-body">{t('noEvents')}</p>
+        <p className="py-12 text-center text-charcoal/90 font-body">{t('noEvents')}</p>
       ) : viewMode === 'grid' ? (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map(event =>

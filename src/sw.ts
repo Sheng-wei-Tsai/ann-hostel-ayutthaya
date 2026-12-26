@@ -20,6 +20,10 @@ const serwist = new Serwist({
   clientsClaim: true,
   navigationPreload: true,
   runtimeCaching: [
+    {
+      matcher: ({ url }) => /^\/(?:en|th|zh)\/(?:guest|confirmation)(?:\/|$)|^\/api\/(?:auth|calendar)\//.test(url.pathname),
+      handler: new NetworkOnly(),
+    },
     // ── Never cache: SSE stream ──────────────────────────────────────────────
     {
       matcher: /\/api\/availability\/stream/,

@@ -1,0 +1,71 @@
+﻿專案,原檔案與行號,原測試名稱,d3cf2da,ea42c1a,主因,證據與處理
+desktop-chrome,booking-flow.spec.ts:30,Book page — pre-fill dates via query params advances to Step 2,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+desktop-chrome,booking-flow.spec.ts:50,Book page — Step 2 shows bed seat map after selecting dates,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+desktop-chrome,booking-flow.spec.ts:73,Golden #3: Mixed-gender bed selection is not possible (beds locked per room),failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+desktop-chrome,booking-flow.spec.ts:109,Golden #8: Mobile sticky book bar › Home page has sticky CTA visible on mobile,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。另修正隱藏按鈕 inert。
+desktop-chrome,booking-flow.spec.ts:128,Golden #8: Mobile sticky book bar › Book page is usable at 390px viewport,failed,flaky,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+desktop-chrome,booking-flow.spec.ts:141,Book page shows error when server action fails,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。另發現過期預填日期仍可前進，已修正產品。
+desktop-chrome,i18n.spec.ts:25,TH home page renders Thai characters,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+desktop-chrome,i18n.spec.ts:34,ZH home page renders Chinese characters,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+desktop-chrome,navigation.spec.ts:61,Desktop navigation › navbar gains backdrop class after scrolling 24px,failed,failed,測試缺陷,捲動 100px 未跨過 2.8 倍視窗高度，預期類別尚不成立。
+desktop-chrome,navigation.spec.ts:94,Mobile navigation › opens the Sheet drawer on hamburger click,failed,failed,產品缺陷,選單序號進入名稱，精確 Tours 找到 0 個。
+desktop-chrome,navigation.spec.ts:103,Mobile navigation › Escape closes the mobile drawer,failed,failed,產品缺陷,選單序號進入名稱，精確 Tours 找到 0 個。修後 Escape 測試另誤抓首頁日期連結，改驗對話框收合和焦點。
+desktop-chrome,pages.spec.ts:40,Home page has key content,passed,failed,測試缺陷,改名後舊正規式要求 UNIT 與 2 之間有空白，改驗頁尾正式全名。
+desktop-chrome,pages.spec.ts:69,Home page has no critical accessibility violations,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+desktop-chrome,pages.spec.ts:75,About page has no critical accessibility violations,failed,passed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+desktop-chrome,pages.spec.ts:81,Contact page has no critical accessibility violations,failed,passed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+mobile-chrome,booking-flow.spec.ts:30,Book page — pre-fill dates via query params advances to Step 2,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+mobile-chrome,booking-flow.spec.ts:50,Book page — Step 2 shows bed seat map after selecting dates,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+mobile-chrome,booking-flow.spec.ts:73,Golden #3: Mixed-gender bed selection is not possible (beds locked per room),failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+mobile-chrome,booking-flow.spec.ts:109,Golden #8: Mobile sticky book bar › Home page has sticky CTA visible on mobile,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。另修正隱藏按鈕 inert。
+mobile-chrome,booking-flow.spec.ts:128,Golden #8: Mobile sticky book bar › Book page is usable at 390px viewport,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+mobile-chrome,booking-flow.spec.ts:141,Book page shows error when server action fails,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。另發現過期預填日期仍可前進，已修正產品。
+mobile-chrome,footer.spec.ts:22,Footer link integrity › all footer nav links resolve without 404,passed,failed,環境／負載,檢查頁尾連結時切換頁面超過 30 秒。原版測試單一 worker 兩項合計 5.0 秒通過。
+mobile-chrome,footer.spec.ts:77,Footer copyright › copyright contains current year,passed,failed,環境／負載,整例超過 30 秒。原版測試單一 worker 兩項合計 5.0 秒通過。
+mobile-chrome,i18n.spec.ts:25,TH home page renders Thai characters,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+mobile-chrome,i18n.spec.ts:34,ZH home page renders Chinese characters,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+mobile-chrome,i18n.spec.ts:56,Book page loads in en,passed,flaky,環境／負載,訂房頁 5 秒內找不到 h1，重試通過。兩版均另跑相同並行數比較。
+mobile-chrome,navigation.spec.ts:19,Desktop navigation › Rooms dropdown opens and shows dorm links,passed,flaky,環境／負載,原測試 30 秒逾時，重試即通過。兩版均另跑相同並行數比較。
+mobile-chrome,navigation.spec.ts:61,Desktop navigation › navbar gains backdrop class after scrolling 24px,failed,failed,測試缺陷,捲動 100px 未跨過 2.8 倍視窗高度，預期類別尚不成立。
+mobile-chrome,navigation.spec.ts:94,Mobile navigation › opens the Sheet drawer on hamburger click,failed,failed,產品缺陷,選單序號進入名稱，精確 Tours 找到 0 個。
+mobile-chrome,navigation.spec.ts:103,Mobile navigation › Escape closes the mobile drawer,failed,failed,產品缺陷,選單序號進入名稱，精確 Tours 找到 0 個。修後 Escape 測試另誤抓首頁日期連結，改驗對話框收合和焦點。
+mobile-chrome,pages.spec.ts:40,Home page has key content,passed,failed,測試缺陷,改名後舊正規式要求 UNIT 與 2 之間有空白，改驗頁尾正式全名。
+mobile-chrome,pages.spec.ts:69,Home page has no critical accessibility violations,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+mobile-chrome,pages.spec.ts:75,About page has no critical accessibility violations,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+mobile-chrome,pages.spec.ts:81,Contact page has no critical accessibility violations,failed,failed,測試缺陷,等 networkidle 30 秒逾時，頁面含持續接收庫存的 SSE，改等畫面狀態。
+mobile-safari,admin.spec.ts:10,Admin dashboard redirects to /admin/login when unauthenticated,flaky,passed,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,admin.spec.ts:17,Admin login page renders email input and submit button,flaky,passed,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,admin.spec.ts:23,Admin login — submitting non-admin email shows success state (enumeration-safe),flaky,passed,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,admin.spec.ts:61,/admin/calendar redirects to login when unauthenticated,flaky,passed,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,admin.spec.ts:61,/admin/reservations redirects to login when unauthenticated,flaky,passed,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,admin.spec.ts:70,Admin verify page with invalid token shows error or redirects,flaky,flaky,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,booking-flow.spec.ts:19,Book page — Step 1 renders date picker,passed,flaky,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,booking-flow.spec.ts:30,Book page — pre-fill dates via query params advances to Step 2,passed,flaky,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,booking-flow.spec.ts:50,Book page — Step 2 shows bed seat map after selecting dates,failed,failed,測試缺陷,步驟二未出現，重試時載入逾時。正式建置重現 networkidle 卡住，實際拒絕 Cookie 後按下一步可看到八床。
+mobile-safari,booking-flow.spec.ts:109,Golden #8: Mobile sticky book bar › Home page has sticky CTA visible on mobile,passed,failed,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,booking-flow.spec.ts:128,Golden #8: Mobile sticky book bar › Book page is usable at 390px viewport,passed,failed,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,booking-flow.spec.ts:141,Book page shows error when server action fails,passed,failed,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,booking-flow.spec.ts:151,Confirmation page with unknown code returns 404,passed,failed,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,events.spec.ts:7,Events page loads in English,passed,failed,環境／負載,開發伺服器 page.goto 30 秒逾時。兩版正式建置同為三個 worker，9/9 通過。
+mobile-safari,events.spec.ts:13,Events page loads in Thai,passed,failed,環境／負載,開發伺服器 page.goto 30 秒逾時。兩版正式建置同為三個 worker，9/9 通過。
+mobile-safari,events.spec.ts:19,Events page loads in Chinese,passed,flaky,環境／負載,開發伺服器 page.goto 30 秒逾時。兩版正式建置同為三個 worker，9/9 通過。
+mobile-safari,events.spec.ts:25,Events page has no accessibility violations,passed,failed,環境／負載,開發伺服器 page.goto 30 秒逾時。兩版正式建置同為三個 worker，9/9 通過。
+mobile-safari,events.spec.ts:35,Events tab is active by default,passed,failed,環境／負載,開發伺服器 page.goto 30 秒逾時。兩版正式建置同為三個 worker，9/9 通過。
+mobile-safari,events.spec.ts:41,Flights tab switches panel,passed,failed,環境／負載,開發伺服器 page.goto 30 秒逾時。兩版正式建置同為三個 worker，9/9 通過。
+mobile-safari,events.spec.ts:47,"Home page ""Explore & Arrive"" section links to events",passed,failed,環境／負載,開發伺服器 page.goto 30 秒逾時。兩版正式建置同為三個 worker，9/9 通過。
+mobile-safari,events.spec.ts:54,Events page is reachable from nav,passed,failed,環境／負載,開發伺服器 page.goto 30 秒逾時。兩版正式建置同為三個 worker，9/9 通過。
+mobile-safari,footer.spec.ts:22,Footer link integrity › all footer nav links resolve without 404,failed,failed,環境／負載,檢查頁尾連結時切換頁面超過 30 秒。
+mobile-safari,footer.spec.ts:32,Footer link integrity › footer social links have aria-label,passed,flaky,環境／負載,整例超過 30 秒。
+mobile-safari,navigation.spec.ts:19,Desktop navigation › Rooms dropdown opens and shows dorm links,failed,failed,環境／負載,開發環境點擊後找不到選單項。未改產品前，以相同三個 worker 跑正式建置即可通過，另以 Playwright WebKit確認 aria-expanded=true。
+mobile-safari,navigation.spec.ts:28,Desktop navigation › Rooms dropdown closes on Escape,failed,failed,環境／負載,開發環境點擊後找不到選單項。未改產品前，以相同三個 worker 跑正式建置即可通過，另以 Playwright WebKit確認 aria-expanded=true。
+mobile-safari,navigation.spec.ts:61,Desktop navigation › navbar gains backdrop class after scrolling 24px,failed,failed,測試缺陷,捲動 100px 未跨過 2.8 倍視窗高度，預期類別尚不成立。
+mobile-safari,navigation.spec.ts:94,Mobile navigation › opens the Sheet drawer on hamburger click,failed,failed,產品缺陷,選單序號進入名稱，精確 Tours 找到 0 個。
+mobile-safari,navigation.spec.ts:124,Locale switcher › switching locale on /en/tours → /th/tours preserves path,failed,failed,環境／負載,開發環境點擊後找不到選單項。未改產品前，以相同三個 worker 跑正式建置即可通過，另以 Playwright WebKit確認 aria-expanded=true。
+mobile-safari,navigation.spec.ts:135,Locale switcher › switching locale on /en/tours → /zh/tours preserves path,failed,failed,環境／負載,開發環境點擊後找不到選單項。未改產品前，以相同三個 worker 跑正式建置即可通過，另以 Playwright WebKit確認 aria-expanded=true。
+mobile-safari,pages.spec.ts:24,Co-working page loads (EN),failed,passed,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,pages.spec.ts:24,Tours page loads (EN),failed,passed,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,pages.spec.ts:32,Male Dorm page renders without server error,failed,passed,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,pages.spec.ts:40,Home page has key content,passed,failed,測試缺陷,改名後舊正規式要求 UNIT 與 2 之間有空白，改驗頁尾正式全名。
+mobile-safari,pages.spec.ts:57,FAQ page renders,flaky,passed,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,pages.spec.ts:62,404 page — invalid route returns 404,flaky,passed,環境／負載,page.goto 超過 30 秒，未到原斷言。
+mobile-safari,plan-around.spec.ts:22,Plan Around page — EN › duration picker switches plan via URL,failed,failed,環境／負載,開發環境點擊後網址未變。修補前正式建置相同引擎測試即通過，另驗證網址出現 duration=1d。

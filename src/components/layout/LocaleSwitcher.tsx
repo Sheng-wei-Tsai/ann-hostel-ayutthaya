@@ -38,8 +38,8 @@ export function LocaleSwitcher({ locale, tone = 'dark', label }: LocaleSwitcherP
     'flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-body transition-colors',
     'focus-visible:outline-none focus-visible:ring-2',
     tone === 'light'
-      ? 'text-cream/70 hover:text-cream focus-visible:ring-gold'
-      : 'text-charcoal/60 hover:text-brown focus-visible:ring-brown'
+      ? 'text-cream/85 hover:text-cream focus-visible:ring-gold'
+      : 'text-charcoal/90 hover:text-brown focus-visible:ring-brown'
   )
 
   return (
@@ -61,7 +61,7 @@ export function LocaleSwitcher({ locale, tone = 'dark', label }: LocaleSwitcherP
               )}
             >
               <span>{l.label}</span>
-              <span className="text-xs text-charcoal/40 ml-3">{l.short}</span>
+              <span className="text-xs text-charcoal/90 ml-3">{l.short}</span>
             </Link>
           </DropdownMenuItem>
         ))}

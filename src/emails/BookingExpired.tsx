@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import {
   Html, Head, Body, Container, Section, Heading, Text, Hr, Preview, Font,
 } from '@react-email/components'
@@ -18,9 +19,9 @@ const copy = {
     body: "Your booking request has expired because we didn't confirm it within 48 hours. We're sorry for the inconvenience.",
     codeLabel: 'Booking Reference',
     suggestion: 'Please submit a new request on our website, or contact us directly on WhatsApp to check current availability.',
-    contact: 'WhatsApp +66 990022486 or email unittwo.ayu@gmail.com',
-    address: '77/5 Ho Rattanachai, Ayutthaya, Thailand',
-    footer: '© UNIT 2 Co-working Space & Hostel, Ayutthaya',
+    contact: `WhatsApp ${hostel.phone} or email unittwo.ayu@gmail.com`,
+    address: hostel.address('en'),
+    footer: `© ${hostel.name}`,
   },
   th: {
     preview: 'คำขอจองที่ UNIT 2 ของคุณหมดอายุแล้ว',
@@ -29,9 +30,9 @@ const copy = {
     body: 'คำขอจองของคุณหมดอายุแล้ว เนื่องจากเราไม่สามารถยืนยันได้ภายใน 48 ชั่วโมง ขออภัยในความไม่สะดวก',
     codeLabel: 'รหัสอ้างอิงการจอง',
     suggestion: 'กรุณาส่งคำขอใหม่บนเว็บไซต์ หรือติดต่อเราทาง WhatsApp เพื่อตรวจสอบห้องว่าง',
-    contact: 'WhatsApp +66 990022486 หรืออีเมล unittwo.ayu@gmail.com',
-    address: '77/5 โฮ รัตนาไชย อยุธยา ประเทศไทย',
-    footer: '© UNIT 2 Co-working Space & Hostel, อยุธยา',
+    contact: `WhatsApp ${hostel.phone} หรืออีเมล unittwo.ayu@gmail.com`,
+    address: hostel.address('th'),
+    footer: `© ${hostel.name}`,
   },
   zh: {
     preview: 'UNIT 2 预订申请已过期',
@@ -40,9 +41,9 @@ const copy = {
     body: '由于我们未能在 48 小时内确认，您的预订申请已过期。对此造成的不便深表歉意。',
     codeLabel: '预订参考编号',
     suggestion: '请在我们的网站重新提交申请，或通过 WhatsApp 直接联系我们查询当前可用情况。',
-    contact: 'WhatsApp +66 990022486 或发邮件至 unittwo.ayu@gmail.com',
-    address: '泰国大城府 Ho Rattanachai 77/5',
-    footer: '© UNIT 2 联合办公空间 & 旅馆，大城府',
+    contact: `WhatsApp ${hostel.phone} 或发邮件至 unittwo.ayu@gmail.com`,
+    address: hostel.address('zh'),
+    footer: `© ${hostel.name}`,
   },
 }
 

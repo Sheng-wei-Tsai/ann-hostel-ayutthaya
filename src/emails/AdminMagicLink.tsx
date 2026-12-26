@@ -20,7 +20,7 @@ export function AdminMagicLink({ magicUrl }: Props) {
 
           <Section>
             <Text style={{ color: '#2B2420', fontSize: 16, lineHeight: 1.6 }}>
-              Click the button below to log in to your admin dashboard. This link expires in 24 hours.
+              Click the button below to log in to your admin dashboard. This link expires in 15 minutes.
             </Text>
             <Button
               href={magicUrl}

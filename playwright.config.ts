@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const DEV_PORT = process.env.DEV_PORT ?? '3000'
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${DEV_PORT}`
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? `https://localhost:${DEV_PORT}`
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -11,6 +11,8 @@ export default defineConfig({
   workers: process.env.CI ? 1 : 2,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
+    // Only the loopback test server has an ephemeral, self-signed certificate.
+    ignoreHTTPSErrors: !process.env.PLAYWRIGHT_BASE_URL,
     baseURL: BASE_URL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
@@ -39,14 +41,11 @@ export default defineConfig({
       use: { ...devices['iPhone 14'] },
     },
   ],
-  webServer: {
-    command: `pnpm dev --port ${DEV_PORT}`,
+  webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
+    command: 'node scripts/e2e-server.mjs',
     url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
+    ignoreHTTPSErrors: true,
+    reuseExistingServer: false,
     timeout: 120_000,
-    // Do not pass NODE_ENV=test — Next.js skips .env.local when NODE_ENV=test,
-    // causing the dev server's env validation to fail. Playwright assertions do
-    // not depend on NODE_ENV; keep the server in development mode so .env.local
-    // is loaded normally.
   },
 })

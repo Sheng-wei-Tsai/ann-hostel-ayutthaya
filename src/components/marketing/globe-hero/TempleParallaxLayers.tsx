@@ -1,5 +1,6 @@
 'use client'
 
+import { hostel } from '@/lib/hostel'
 import { useRef, useEffect } from 'react'
 import Image from 'next/image'
 import { phase3Progress } from './cameraPath'
@@ -122,7 +123,7 @@ export function TempleParallaxLayers({ progress, checkAvailabilityLabel }: Templ
             <circle cx="5.5" cy="5.5" r="2.2" fill="#FAF4E7"/>
           </svg>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-cream/85 whitespace-nowrap">
-            77/5 · ho ratthanachai
+            {hostel.street}
           </span>
         </div>
         <div className="w-px h-6 bg-gold/40" />

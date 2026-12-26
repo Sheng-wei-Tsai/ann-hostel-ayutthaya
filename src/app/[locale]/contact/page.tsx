@@ -1,6 +1,7 @@
+import { hostel, hostelValues } from '@/lib/hostel'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { MessageCircle, MessageSquare, Instagram, Mail, Facebook, MapPin, Clock, ArrowUpRight, Anchor, Landmark, Trees } from 'lucide-react'
 import { RevealOnScroll } from '@/components/ui/reveal-on-scroll'
 
@@ -15,15 +16,16 @@ export async function generateMetadata({
 }
 
 function ContactContent() {
+  const facts = hostelValues(useLocale())
   const t = useTranslations('contact')
 
   const channels = [
     {
       key: 'whatsapp',
       Icon: MessageCircle,
-      href: 'https://wa.me/66990022486',
+      href: hostel.whatsapp,
       label: t('whatsapp'),
-      value: '+66 990 022 486',
+      value: hostel.phone,
       note: 'Fastest response',
       external: true,
       accent: 'group-hover:text-gold',
@@ -82,11 +84,11 @@ function ContactContent() {
       {/* Header */}
       <div className="relative max-w-content mx-auto px-5 pt-24 pb-12 sm:pt-28 sm:pb-20">
         <RevealOnScroll>
-          <p className="eyebrow text-gold/50 mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
+          <p className="eyebrow text-cream mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-tight mb-4 text-balance">
             {t('title')}
           </h1>
-          <p className="font-body text-cream/45 text-base sm:text-lg max-w-md">
+          <p className="font-body text-cream/85 text-base sm:text-lg max-w-md">
             {t('subtitle')}
           </p>
         </RevealOnScroll>
@@ -108,15 +110,15 @@ function ContactContent() {
 
                 <div className="relative">
                   <div className="flex items-start justify-between mb-6 sm:mb-8">
-                    <Icon size={24} className={`text-cream/30 transition-colors duration-fast ${accent}`} strokeWidth={1.5} />
-                    <ArrowUpRight size={14} className="text-cream/20 group-hover:text-gold/50 transition-colors duration-fast" />
+                    <Icon size={24} className={`text-cream/85 transition-colors duration-fast ${accent}`} strokeWidth={1.5} />
+                    <ArrowUpRight size={14} className="text-cream/85 group-hover:text-gold/50 transition-colors duration-fast" />
                   </div>
 
-                  <p className="eyebrow text-cream/30 mb-2">{label}</p>
+                  <p className="eyebrow text-cream/85 mb-2">{label}</p>
                   <p className="font-body font-medium text-cream/80 group-hover:text-cream transition-colors duration-fast mb-3 truncate">
                     {value}
                   </p>
-                  <p className="text-xs font-body text-cream/25 group-hover:text-cream/40 transition-colors duration-fast">
+                  <p className="text-xs font-body text-cream/85 group-hover:text-cream/85 transition-colors duration-fast">
                     {note}
                   </p>
 
@@ -161,16 +163,16 @@ function ContactContent() {
                   <div className="flex h-12 w-12 items-center justify-center rounded-full border border-gold/30 bg-cream/[0.04] text-gold/70 group-hover:text-gold group-hover:border-gold/60 transition-colors duration-base">
                     <MapPin size={20} strokeWidth={1.5} />
                   </div>
-                  <ArrowUpRight size={16} className="text-cream/25 group-hover:text-gold/60 transition-colors duration-fast" />
+                  <ArrowUpRight size={16} className="text-cream/85 group-hover:text-gold/60 transition-colors duration-fast" />
                 </div>
 
-                <p className="eyebrow text-gold/50 mb-3">{t('addressLabel')}</p>
+                <p className="eyebrow text-cream mb-3">{t('addressLabel')}</p>
 
                 <p className="font-display text-2xl sm:text-3xl text-cream leading-tight mb-2 text-balance">
-                  {t('soi')}
+                  {t('soi', { hostelName: hostel.name })}
                 </p>
-                <p className="font-body text-sm text-cream/55 mb-6">
-                  {t('address')}
+                <p className="font-body text-sm text-cream/85 mb-6">
+                  {t('address', facts)}
                 </p>
 
                 <div className="flex items-center gap-3">
@@ -181,7 +183,7 @@ function ContactContent() {
                 </div>
 
                 {/* Hours sub-row */}
-                <div className="mt-8 pt-6 border-t border-cream/[0.08] flex items-center gap-3 text-cream/45">
+                <div className="mt-8 pt-6 border-t border-cream/[0.08] flex items-center gap-3 text-cream/85">
                   <Clock size={14} className="text-gold/45 shrink-0" />
                   <p className="text-xs font-body">{t('hours')}</p>
                 </div>
@@ -190,7 +192,7 @@ function ContactContent() {
 
             {/* Nearby landmarks */}
             <div className="rounded-2xl border border-cream/[0.08] bg-cream/[0.02] p-6 sm:p-8">
-              <p className="eyebrow text-gold/50 mb-5">{t('nearbyLabel')}</p>
+              <p className="eyebrow text-cream mb-5">{t('nearbyLabel')}</p>
 
               <ul className="flex flex-col">
                 {[
@@ -210,7 +212,7 @@ function ContactContent() {
                         {name}
                       </p>
                     </div>
-                    <span className="shrink-0 font-mono text-[11px] tracking-[0.08em] text-gold/70 bg-gold/[0.08] border border-gold/20 rounded-full px-3 py-1">
+                    <span className="shrink-0 font-mono text-[11px] tracking-[0.08em] text-cream bg-gold/[0.08] border border-gold/20 rounded-full px-3 py-1">
                       {dist}
                     </span>
                   </li>
@@ -224,7 +226,7 @@ function ContactContent() {
   )
 }
 
-const MAPS_URL = 'https://maps.app.goo.gl/Db9vsTvzqVaszwa77?g_st=ic'
+const MAPS_URL = hostel.maps
 
 export default function ContactPage() {
   return <ContactContent />

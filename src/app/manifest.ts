@@ -1,8 +1,9 @@
+import { hostel } from '@/lib/hostel'
 import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'UNIT 2 Hostel Ayutthaya',
+    name: hostel.name,
     short_name: 'UNIT 2',
     description: 'Hostel beds & co-working space in Ayutthaya. 350 THB/night.',
     start_url: '/',

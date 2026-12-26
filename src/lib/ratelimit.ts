@@ -41,13 +41,13 @@ function isBuildPhase(): boolean {
 
 function ensureRedis(): Redis | null {
   if (initialised) return redis
-  initialised = true
 
   if (env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN) {
     redis = new Redis({
       url: env.UPSTASH_REDIS_REST_URL,
       token: env.UPSTASH_REDIS_REST_TOKEN,
     })
+    initialised = true
     return redis
   }
 
@@ -61,6 +61,7 @@ function ensureRedis(): Redis | null {
     )
   }
 
+  initialised = true
   logger.warn('ratelimit.upstash_not_configured', {
     message: 'Rate limiting disabled — set UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN',
   })
