@@ -20,3 +20,11 @@ it('builds and serves the production app for browser tests', () => {
   expect(ci).toContain('RESEND_FROM:')
   expect(source('playwright.config.ts')).not.toContain('pnpm dev')
 })
+
+it('uses opaque light labels on dark textured headers where axe cannot infer contrast', () => {
+  for (const slug of ['faq', 'about', 'contact', 'events', 'location', 'coworking', 'self-checkin']) {
+    const page = source(`src/app/[locale]/${slug}/page.tsx`)
+    expect.soft(page.match(/eyebrow text-[\w/]+/)?.[0], slug).toBe('eyebrow text-cream')
+  }
+  expect(source('src/app/[locale]/self-checkin/page.tsx')).toContain('eyebrow text-cream">{t(\'stepLabel\'')
+})

@@ -99,7 +99,7 @@ function AboutContent() {
         <div className="relative max-w-content mx-auto px-5 pt-24 pb-0 sm:pt-28">
           <RevealOnScroll>
             <div className="max-w-3xl">
-              <p className="eyebrow text-gold/60 mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA · THAILAND</p>
+              <p className="eyebrow text-cream mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA · THAILAND</p>
               <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-[1.05] mb-5 sm:mb-6 text-balance">
                 {t('title')}
               </h1>
@@ -179,7 +179,7 @@ function AboutContent() {
             {t('pullQuote')}
           </blockquote>
           <div className="mt-10 w-12 h-px bg-gold/40 mx-auto" />
-          <p className="mt-4 eyebrow text-gold/40">UNIT 2 HOSTEL · AYUTTHAYA</p>
+          <p className="mt-4 eyebrow text-cream">UNIT 2 HOSTEL · AYUTTHAYA</p>
         </RevealOnScroll>
       </section>
 
@@ -268,7 +268,7 @@ function AboutContent() {
                   <MapPin size={24} strokeWidth={1.5} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="eyebrow text-gold/70 mb-2">{t('contact.addressTitle')}</p>
+                  <p className="eyebrow text-brown mb-2">{t('contact.addressTitle')}</p>
                   <p className="font-display text-2xl sm:text-3xl text-brown leading-tight mb-1 text-balance">
                     {t('contact.soi', facts)}
                   </p>

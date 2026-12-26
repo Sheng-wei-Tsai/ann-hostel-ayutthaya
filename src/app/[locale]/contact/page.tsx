@@ -84,7 +84,7 @@ function ContactContent() {
       {/* Header */}
       <div className="relative max-w-content mx-auto px-5 pt-24 pb-12 sm:pt-28 sm:pb-20">
         <RevealOnScroll>
-          <p className="eyebrow text-gold/50 mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
+          <p className="eyebrow text-cream mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-tight mb-4 text-balance">
             {t('title')}
           </h1>
@@ -166,7 +166,7 @@ function ContactContent() {
                   <ArrowUpRight size={16} className="text-cream/85 group-hover:text-gold/60 transition-colors duration-fast" />
                 </div>
 
-                <p className="eyebrow text-gold/50 mb-3">{t('addressLabel')}</p>
+                <p className="eyebrow text-cream mb-3">{t('addressLabel')}</p>
 
                 <p className="font-display text-2xl sm:text-3xl text-cream leading-tight mb-2 text-balance">
                   {t('soi', { hostelName: hostel.name })}
@@ -192,7 +192,7 @@ function ContactContent() {
 
             {/* Nearby landmarks */}
             <div className="rounded-2xl border border-cream/[0.08] bg-cream/[0.02] p-6 sm:p-8">
-              <p className="eyebrow text-gold/50 mb-5">{t('nearbyLabel')}</p>
+              <p className="eyebrow text-cream mb-5">{t('nearbyLabel')}</p>
 
               <ul className="flex flex-col">
                 {[
@@ -212,7 +212,7 @@ function ContactContent() {
                         {name}
                       </p>
                     </div>
-                    <span className="shrink-0 font-mono text-[11px] tracking-[0.08em] text-gold/70 bg-gold/[0.08] border border-gold/20 rounded-full px-3 py-1">
+                    <span className="shrink-0 font-mono text-[11px] tracking-[0.08em] text-cream bg-gold/[0.08] border border-gold/20 rounded-full px-3 py-1">
                       {dist}
                     </span>
                   </li>

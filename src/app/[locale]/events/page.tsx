@@ -131,7 +131,7 @@ export default async function EventsPage({
         />
 
         <div className="relative max-w-content mx-auto px-5 pt-24 pb-10 sm:pt-28 sm:pb-14">
-          <p className="eyebrow text-gold/50 mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
+          <p className="eyebrow text-cream mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-tight mb-4 text-balance max-w-2xl">
             {t('title')}
           </h1>

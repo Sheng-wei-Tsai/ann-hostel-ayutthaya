@@ -54,7 +54,7 @@ function CoworkingContent() {
 
         <div className="relative max-w-content mx-auto px-5 pt-24 pb-12 sm:pt-28 sm:pb-16 w-full">
           <RevealOnScroll>
-            <p className="eyebrow text-gold/50 mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
+            <p className="eyebrow text-cream mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
             <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-tight mb-5 sm:mb-6 text-balance max-w-3xl">
               {t('featuredTitle')}
             </h1>

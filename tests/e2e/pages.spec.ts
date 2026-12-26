@@ -1,5 +1,5 @@
 // E2E: Public page smoke tests — all routes load and are accessible.
-// Tests run against the dev server (no DB required for static/marketing pages).
+// Tests run against a production build with the disposable database.
 
 import { test, expect } from '@playwright/test'
 import { assertNoA11yViolations } from './helpers'

@@ -33,7 +33,7 @@ function FaqContent() {
 
         <div className="relative max-w-3xl mx-auto px-5 pt-24 pb-12 sm:pt-28 sm:pb-20">
           <RevealOnScroll>
-            <p className="eyebrow text-brown mb-4 sm:mb-5">FAQ</p>
+            <p className="eyebrow text-cream mb-4 sm:mb-5">FAQ</p>
             <h1 className="font-display text-4xl sm:text-5xl md:text-6xl text-cream leading-tight mb-4 text-balance">
               {t('title')}
             </h1>

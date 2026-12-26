@@ -64,7 +64,7 @@ function SelfCheckinContent() {
 
         <div className="relative max-w-content mx-auto px-5 pt-24 pb-12 sm:pt-28 sm:pb-16 w-full">
           <RevealOnScroll>
-            <p className="eyebrow text-gold/50 mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
+            <p className="eyebrow text-cream mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
             <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-tight mb-4 sm:mb-5 text-balance max-w-2xl">
               {t('title')}
             </h1>
@@ -74,7 +74,7 @@ function SelfCheckinContent() {
 
             {/* Steps pill */}
             <div className="inline-flex items-center gap-3 rounded-full border border-cream/10 bg-cream/[0.06] px-4 sm:px-5 py-2 sm:py-2.5">
-              <span className="font-display text-gold">{STEPS.length}</span>
+              <span className="font-display text-cream">{STEPS.length}</span>
               <span className="font-body text-sm text-cream/85">{t('stepsPill')}</span>
             </div>
           </RevealOnScroll>
@@ -109,8 +109,8 @@ function SelfCheckinContent() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-charcoal/25 to-transparent" />
                       {/* Step badge */}
-                      <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-charcoal/80 backdrop-blur-sm rounded-full px-3 sm:px-4 py-1 sm:py-1.5 border border-cream/10">
-                        <span className="eyebrow text-brown">{t('stepLabel', { n: i + 1 })}</span>
+                      <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-charcoal backdrop-blur-sm rounded-full px-3 sm:px-4 py-1 sm:py-1.5 border border-cream/10">
+                        <span className="eyebrow text-cream">{t('stepLabel', { n: i + 1 })}</span>
                       </div>
                     </div>
                   </div>
