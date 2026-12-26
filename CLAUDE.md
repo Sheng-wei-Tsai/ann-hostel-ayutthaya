@@ -32,7 +32,7 @@ pnpm install --frozen-lockfile  # pnpm 10, Node 22
 # 2. Environment
 cp .env.example .env.local
 # Fill: DATABASE_URL, AUTH_SECRET, GUEST_AUTH_SECRET, ADMIN_EMAIL,
-#       RESEND_API_KEY, RESEND_FROM, NEXT_PUBLIC_URL, CRON_SECRET, OWNER_WHATSAPP_NUMBER
+#       RESEND_API_KEY, RESEND_FROM, ONLINE_BOOKING_ENABLED=true (for the booking flow), NEXT_PUBLIC_URL, CRON_SECRET, OWNER_WHATSAPP_NUMBER
 
 # 3. Database
 pnpm db:generate    # generate migration files from schema
@@ -63,8 +63,9 @@ The verification script builds before E2E. Lighthouse is a manual check. Use `pn
 | `pnpm test` | Vitest in watch mode | During development |
 | `pnpm test:run` | Vitest single-pass (unit + integration) | CI |
 | `pnpm test:e2e` | Playwright on localhost HTTPS (OpenSSL, run pnpm build first) | CI |
+| `pnpm test:e2e:booking-off` | Booking-off Playwright suite (build first with `ONLINE_BOOKING_ENABLED` and `RESEND_FROM` unset) | CI |
 | `pnpm test:e2e:ui` | Playwright with UI debugger | Debugging e2e |
-| `pnpm verify` | typecheck + lint + translate:check + test:run + build + test:e2e | Before every commit |
+| `pnpm verify` | typecheck + lint + translate:check + test:run, then build + E2E with booking on, then again with booking off | Before every commit |
 | `pnpm typecheck` | `tsc --noEmit` strict mode | After changing types |
 | `pnpm lint` | next lint | After changing code |
 | `pnpm lint:fix` | eslint --fix | After changing code |
@@ -176,6 +177,13 @@ Server Component
 3. Add the key to both with complete translations. Key parity alone does not validate content.
 4. Never delete a key from EN without removing it from TH and ZH in the same commit.
 
+## Online Booking Switch
+
+- `onlineBookingEnabled()` in `src/lib/online-booking.ts` is the only place that reads `ONLINE_BOOKING_ENABLED`. Do not read the variable anywhere else.
+- Any new public action that saves a booking or promises an email must check it on the server first.
+- `bookingOff` in `messages/*.json` mirrors the keys it replaces when booking is off. If you add or change copy that tells guests to book online or wait for an email, add the matching `bookingOff` string in all three locales.
+- `emailConfigured()` in `src/lib/resend.ts` decides whether email sign-in is offered.
+
 ## Adding a New Room Type
 
 (Unlikely in v1, but for future reference.)
@@ -267,10 +275,13 @@ ADMIN_EMAIL=                   # unittwo.ayu@gmail.com
 
 # Email
 RESEND_API_KEY=                # re_...
-RESEND_FROM=                   # verified bare address required for production builds and runtime
+RESEND_FROM=                   # verified bare address, required in production while ONLINE_BOOKING_ENABLED=true
 
 # App
 NEXT_PUBLIC_URL=               # https://annhostelinayutthaya.vercel.app (or http://localhost:3000)
+
+# Online booking (only the exact value `true` is on, unset is off)
+ONLINE_BOOKING_ENABLED=        # Off: /book shows WhatsApp/phone, server refuses requests, RESEND_FROM optional
 
 # Booking approval (cash on arrival)
 OWNER_WHATSAPP_NUMBER=         # E.164 format, e.g. +66990022486
