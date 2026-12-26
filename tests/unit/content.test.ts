@@ -61,3 +61,15 @@ it('bounds availability snapshots before loading the grid', () => {
 it('pins patched versions of vulnerable tooling within its existing major', () => {
   expect(source('pnpm-lock.yaml')).not.toMatch(/^  (vitest@3\.2\.4|shell-quote@1\.8\.3|cross-spawn@7\.0\.6):/m)
 })
+it('states the real admin link TTL and cash policy', () => {
+  for (const file of ['src/app/admin/login/LoginForm.tsx','src/emails/AdminMagicLink.tsx','src/server/actions/sendMagicLink.ts','src/app/api/admin/auth/route.ts']) {
+    expect(source(file)).not.toContain('24 hours')
+  }
+  expect(source('src/app/api/admin/chat/route.ts')).not.toContain('non-refundable')
+})
+it('serves offline with a nonce and no locale redirect', () => {
+  expect(source('src/middleware.ts')).toContain("pathname === '/offline'")
+})
+it('announces the booking step and provides a visible label for keyboard users', () => {
+  expect(source('src/app/[locale]/book/page.tsx')).toContain('aria-current={active')
+})

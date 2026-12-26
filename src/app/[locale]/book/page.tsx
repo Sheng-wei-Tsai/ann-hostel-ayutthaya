@@ -145,7 +145,10 @@ function BookPageInner({ locale }: { locale: string }) {
             </h1>
           </header>
 
-          <nav aria-label="Booking steps" className="flex flex-wrap items-baseline gap-x-5 gap-y-2 sm:gap-6 mb-10 sm:mb-14 font-mono text-xs">
+          <p aria-live="polite" className="text-sm text-brown mb-2">
+            {t('stepProgress', { current: stepIndex + 1, total: STEPS.length, stepName: t(`steps.${step}`) })}
+          </p>
+          <nav aria-label={t('title')} className="flex flex-wrap items-baseline gap-x-5 gap-y-2 sm:gap-6 mb-10 sm:mb-14 font-mono text-xs">
             {stepIndex > 0 && (
               <button
                 onClick={() => setStep(STEPS[stepIndex - 1]!)}
@@ -163,6 +166,7 @@ function BookPageInner({ locale }: { locale: string }) {
                   key={s}
                   type="button"
                   onClick={() => done && setStep(s)}
+                  aria-current={active ? 'step' : undefined}
                   disabled={!done}
                   className={cn(
                     'flex items-baseline gap-2 lowercase tracking-wider transition-colors',

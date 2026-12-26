@@ -34,7 +34,7 @@ export default function middleware(request: NextRequest) {
 
   requestHeaders.set('x-site-path', request.nextUrl.pathname)
   requestHeaders.set('Content-Security-Policy', csp)
-  const response = request.nextUrl.pathname.startsWith('/admin')
+  const response = request.nextUrl.pathname.startsWith('/admin') || request.nextUrl.pathname === '/offline'
     ? NextResponse.next({ request: { headers: requestHeaders } })
     : intlMiddleware(new NextRequest(request, { headers: requestHeaders }))
 
@@ -45,6 +45,6 @@ export default function middleware(request: NextRequest) {
 export const config = {
   // Serve PWA resources directly. Admin uses the same nonce without localization.
   matcher: [
-    '/((?!_next|api|offline|sw[.]js|manifest[.]webmanifest|icons|favicon.ico|brand|photos|assets|robots.txt|sitemap.xml).*)',
+    '/((?!_next|api|sw[.]js|manifest[.]webmanifest|icons|favicon.ico|brand|photos|assets|robots.txt|sitemap.xml).*)',
   ],
 }

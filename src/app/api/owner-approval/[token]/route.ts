@@ -4,7 +4,7 @@
 // GET  /api/owner-approval/:token  — show decision form
 // POST /api/owner-approval/:token  — apply signed decision
 
-import { ownerApprove } from '../../../../../messages/en.json'
+import messages from '../../../../../messages/en.json'
 import { rejectPendingReservation } from '@/server/actions/rejectPendingReservation'
 import { type NextRequest, NextResponse } from 'next/server'
 import { peekApprovalToken, verifyApprovalToken } from '@/lib/owner-approval-token'
@@ -103,10 +103,10 @@ export async function GET(
   }
 
   if (decision === 'approve') {
-    return html(`<div class="card"><h1>${escapeHtml(ownerApprove)}</h1>
+    return html(`<div class="card"><h1>${escapeHtml(messages.ownerApprove)}</h1>
       <p class="code">${escapeHtml(code)}</p>
       <p>${escapeHtml(guest.fullName)} · ${escapeHtml(res.checkIn)} → ${escapeHtml(res.checkOut)}</p>
-      <form method="POST"><button class="btn approve" type="submit">${escapeHtml(ownerApprove)}</button></form></div>`)
+      <form method="POST"><button class="btn approve" type="submit">${escapeHtml(messages.ownerApprove)}</button></form></div>`)
   }
 
   // decision === 'reject' → show form
