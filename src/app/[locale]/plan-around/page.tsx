@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { Suspense } from 'react'
@@ -36,7 +37,7 @@ export async function generateMetadata({
       description: t('subtitle'),
       type: 'website',
       locale,
-      siteName: 'UNIT 2 Hostel Ayutthaya',
+      siteName: hostel.name,
     },
   }
 }
@@ -71,7 +72,7 @@ export default async function PlanAroundPage({ params, searchParams }: PlanAroun
   const whatsappMsg = encodeURIComponent(
     `Hi! I'm interested in the ${durationLabels[duration]} plan from UNIT 2. Can you help me arrange a bicycle rental?`
   )
-  const whatsappUrl = `https://wa.me/66990022486?text=${whatsappMsg}`
+  const whatsappUrl = `${hostel.whatsapp}?text=${whatsappMsg}`
 
   return (
     <main id="main-content">
@@ -205,11 +206,11 @@ export default async function PlanAroundPage({ params, searchParams }: PlanAroun
           </div>
           <h2 className="font-display text-3xl md:text-4xl text-brown mb-3">{t('mapLegend')}</h2>
           <p className="font-body text-sm text-charcoal/45">
-            {t('mapHostelNote')}
+            {t('mapHostelNote', { hostelName: hostel.name })}
           </p>
         </RevealOnScroll>
 
-        <GoogleMapEmbed height={420} className="mb-6" placeId={process.env.GOOGLE_HOSTEL_PLACE_ID} />
+        <GoogleMapEmbed height={420} className="mb-6" placeId={hostel.placeId} />
 
         {/* Static stop legend */}
         <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-2 pt-4 border-t border-sand">

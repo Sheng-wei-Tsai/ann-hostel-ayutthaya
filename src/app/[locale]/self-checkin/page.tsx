@@ -1,6 +1,7 @@
+import { hostel, hostelValues } from '@/lib/hostel'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { MapPin, Key, KeyRound, BedDouble, Wifi, Phone } from 'lucide-react'
 import { COMMON_PHOTOS, ROOM_PHOTOS } from '@/lib/photos'
@@ -36,6 +37,7 @@ export default async function SelfCheckinPage({
 }
 
 function SelfCheckinContent() {
+  const facts = hostelValues(useLocale())
   const t = useTranslations('selfCheckin')
 
   return (
@@ -125,7 +127,7 @@ function SelfCheckinContent() {
                       {t(`${step.key}.title`)}
                     </h2>
                     <p className="font-body text-charcoal/65 leading-relaxed text-base">
-                      {t(`${step.key}.body`)}
+                      {t(`${step.key}.body`, facts)}
                     </p>
                   </div>
                 </div>
@@ -144,9 +146,9 @@ function SelfCheckinContent() {
             </div>
             <div>
               <h3 className="font-display text-2xl text-cream mb-3">{t('needHelp')}</h3>
-              <p className="font-body text-cream/50 leading-relaxed max-w-lg mb-6">{t('helpBody')}</p>
+              <p className="font-body text-cream/50 leading-relaxed max-w-lg mb-6">{t('helpBody', facts)}</p>
               <a
-                href="https://wa.me/66990022486"
+                href={hostel.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-body font-medium"

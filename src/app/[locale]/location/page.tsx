@@ -1,5 +1,6 @@
+import { hostel, hostelValues } from '@/lib/hostel'
 import type { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { MapPin, ExternalLink, Landmark, Waves, Train, Store, Anchor, type LucideIcon } from 'lucide-react'
 import { GoogleMapEmbed } from '@/components/marketing/GoogleMapEmbed'
 import { RevealOnScroll } from '@/components/ui/reveal-on-scroll'
@@ -57,7 +58,7 @@ function formatDistance(meters: number): string {
 
 export default async function LocationPage() {
   const t = await getTranslations('location')
-  const hostelPlaceId = process.env.GOOGLE_HOSTEL_PLACE_ID
+  const facts = hostelValues(await getLocale())
 
   // Fetch live walking distances from DB cache (populated by cron)
   const db = getDb()
@@ -114,9 +115,9 @@ export default async function LocationPage() {
               {t('title')}
             </h1>
             {/* Address pill */}
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-cream/10 bg-cream/[0.06] px-4 sm:px-5 py-2.5 max-w-full">
+            <div className="inline-flex items-center gap-2.5 rounded-2xl border border-cream/10 bg-cream/[0.06] px-4 sm:px-5 py-2.5 max-w-full">
               <MapPin size={13} className="text-gold/60 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-              <span className="font-body text-sm text-cream/55 truncate">{t('address')}</span>
+              <span className="font-body text-sm text-cream/55 break-words">{t('address', facts)}</span>
             </div>
           </RevealOnScroll>
         </div>
@@ -129,9 +130,9 @@ export default async function LocationPage() {
 
             {/* Map — spans 2 cols */}
             <RevealOnScroll className="lg:col-span-2 space-y-4">
-              <GoogleMapEmbed height={420} placeId={hostelPlaceId} />
+              <GoogleMapEmbed height={420} placeId={hostel.placeId} />
               <a
-                href="https://maps.app.goo.gl/Db9vsTvzqVaszwa77"
+                href={hostel.maps}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-sm font-body text-terracotta hover:underline"

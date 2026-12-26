@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations } from 'next-intl/server'
@@ -107,7 +108,7 @@ export async function generateMetadata({
 
   return {
     title: {
-      template: '%s | UNIT 2 Hostel Ayutthaya',
+      template: `%s | ${hostel.name}`,
       default: `UNIT 2 — ${t('tagline')}`,
     },
     description: t('subheadline'),

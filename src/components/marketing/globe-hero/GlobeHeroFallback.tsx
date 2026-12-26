@@ -1,5 +1,6 @@
 'use client'
 
+import { hostel } from '@/lib/hostel'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { Logo } from '@/components/brand/Logo'
@@ -76,7 +77,7 @@ export function GlobeHeroFallback() {
           <div className="absolute bottom-8 right-8 z-10 flex items-center gap-3 bg-charcoal/60 backdrop-blur-md px-3 py-2 border-t border-b border-cream/40">
             <span className="h-1.5 w-1.5 rounded-full bg-cream" aria-hidden />
             <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-cream">
-              14.3570°N · 100.5777°E
+              {hostel.latitude}°N · {hostel.longitude}°E
             </span>
           </div>
         </div>

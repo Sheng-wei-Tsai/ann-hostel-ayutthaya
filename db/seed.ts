@@ -1,3 +1,6 @@
+import zh from '../messages/zh.json'
+import th from '../messages/th.json'
+import en from '../messages/en.json'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
 import { sql, eq } from 'drizzle-orm'
@@ -25,9 +28,9 @@ async function seed() {
           'ห้องนอนรวมชายสำหรับ 4 คน สะอาด สว่าง มีเตียง 2 ชั้น แต่ละเตียงมีม่านส่วนตัว ไฟอ่านหนังสือ ปลั๊กไฟ และพอร์ต USB เตียงมีป้ายกำกับ A–D',
         descriptionZh:
           '干净明亮的男生四人宿舍，配备双层床。每张床均设有隐私帘、个人照明灯、电源插座和USB接口，床铺标有A–D。',
-        amenitiesEn: ['Bunk beds (A–D)', 'Privacy curtains', 'Private bathroom', 'Air conditioning', 'Wi-Fi', 'Personal locker', 'Reading light', 'Power + USB'],
-        amenitiesTh: ['เตียง 2 ชั้น (A–D)', 'ม่านส่วนตัว', 'ห้องน้ำส่วนตัว', 'เครื่องปรับอากาศ', 'Wi-Fi', 'ล็อกเกอร์', 'ไฟอ่านหนังสือ', 'ปลั๊ก + USB'],
-        amenitiesZh: ['双层床 (A–D)', '隐私帘', '独立浴室', '空调', 'Wi-Fi', '储物柜', '阅读灯', '电源 + USB'],
+        amenitiesEn: ['Bunk beds (A–D)', 'Privacy curtains', 'Private bathroom', 'Air conditioning', en.home.amenities.wifi, en.home.amenities.parking, 'Personal locker', 'Reading light', 'Power + USB'],
+        amenitiesTh: ['เตียง 2 ชั้น (A–D)', 'ม่านส่วนตัว', 'ห้องน้ำส่วนตัว', 'เครื่องปรับอากาศ', th.home.amenities.wifi, th.home.amenities.parking, 'ล็อกเกอร์', 'ไฟอ่านหนังสือ', 'ปลั๊ก + USB'],
+        amenitiesZh: ['双层床 (A–D)', '隐私帘', '独立浴室', '空调', zh.home.amenities.wifi, zh.home.amenities.parking, '储物柜', '阅读灯', '电源 + USB'],
       },
       {
         code: 'female-dorm',
@@ -40,9 +43,9 @@ async function seed() {
           'ห้องนอนรวมหญิงสำหรับ 4 คน เงียบสงบ มีเตียงเดี่ยว แต่ละเตียงคั่นด้วยม่านตั้งแต่พื้นถึงเพดาน มีห้องน้ำส่วนตัว แอร์ Wi-Fi และล็อกเกอร์',
         descriptionZh:
           '宁静的女生四人宿舍，配备单人床。每张床均以落地隐私帘分隔，设有独立浴室、空调、Wi-Fi及个人储物柜。',
-        amenitiesEn: ['Single beds (A–D)', 'Floor-to-ceiling curtains', 'Private bathroom', 'Air conditioning', 'Wi-Fi', 'Personal locker', 'Reading light', 'Power + USB'],
-        amenitiesTh: ['เตียงเดี่ยว (A–D)', 'ม่านตั้งแต่พื้นถึงเพดาน', 'ห้องน้ำส่วนตัว', 'เครื่องปรับอากาศ', 'Wi-Fi', 'ล็อกเกอร์', 'ไฟอ่านหนังสือ', 'ปลั๊ก + USB'],
-        amenitiesZh: ['单人床 (A–D)', '落地帘', '独立浴室', '空调', 'Wi-Fi', '储物柜', '阅读灯', '电源 + USB'],
+        amenitiesEn: ['Single beds (A–D)', 'Floor-to-ceiling curtains', 'Private bathroom', 'Air conditioning', en.home.amenities.wifi, en.home.amenities.parking, 'Personal locker', 'Reading light', 'Power + USB'],
+        amenitiesTh: ['เตียงเดี่ยว (A–D)', 'ม่านตั้งแต่พื้นถึงเพดาน', 'ห้องน้ำส่วนตัว', 'เครื่องปรับอากาศ', th.home.amenities.wifi, th.home.amenities.parking, 'ล็อกเกอร์', 'ไฟอ่านหนังสือ', 'ปลั๊ก + USB'],
+        amenitiesZh: ['单人床 (A–D)', '落地帘', '独立浴室', '空调', zh.home.amenities.wifi, zh.home.amenities.parking, '储物柜', '阅读灯', '电源 + USB'],
       },
     ])
     .onConflictDoNothing()

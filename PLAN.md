@@ -111,7 +111,7 @@ Run `pnpm verify` and `pnpm build` separately with pnpm 10. See the audit for ac
 
  - No API key, no npm package, no billing — use
  https://www.google.com/maps?q=14.3569,100.5680&z=15&output=embed
- - Hostel coordinates: 14.3569° N, 100.5680° E (77/5 Ho Ratthanachai, Ayutthaya)
+ - Hostel coordinates: 14.3570115° N, 100.5777252° E (Unit2 Hostel Ayutthaya, see `src/lib/hostel.ts`)
  - Falls back gracefully (the existing "Get Directions" link stays below)
 
  3.2 Create map component

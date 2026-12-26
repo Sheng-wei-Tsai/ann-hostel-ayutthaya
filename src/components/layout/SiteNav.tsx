@@ -1,5 +1,6 @@
 'use client'
 
+import { hostel } from '@/lib/hostel'
 import { useState, useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -55,7 +56,7 @@ export function SiteNav({ locale, guestSession }: SiteNavProps) {
         {/* Brand */}
         <Link
           href={`/${locale}`}
-          aria-label={t('homeLabel')}
+          aria-label={t('homeLabel', { hostelName: hostel.name })}
           className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 rounded-lg"
         >
           <Logo className="w-10 h-10 lg:w-12 lg:h-12" variant={scrolled ? 'dark' : 'light'} />

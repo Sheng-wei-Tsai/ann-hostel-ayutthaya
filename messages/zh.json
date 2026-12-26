@@ -25,7 +25,7 @@
     "selectLanguage": "选择语言",
     "skipToContent": "跳至主要内容",
     "viewAllRooms": "查看所有客房",
-    "homeLabel": "UNIT 2 大城青年旅馆 — 首页",
+    "homeLabel": "{hostelName} — 首页",
     "socialInstagram": "UNIT 2 Instagram",
     "socialWhatsapp": "WhatsApp 联系我们",
     "socialEmail": "发邮件给我们",
@@ -34,7 +34,7 @@
   },
   "home": {
     "meta": {
-      "title": "UNIT 2 — 大城联合办公空间 & 青年旅馆",
+      "title": "{hostelName} — 大城联合办公空间 & 青年旅馆",
       "description": "大城唯一联合办公青年旅馆。4床男/女宿舍，独立卫浴，自助入住，世界遗产古庙步行可达，350泰铢/晚。"
     },
     "hero": {
@@ -76,6 +76,7 @@
       "title": "包含设施",
       "ac": "空调",
       "wifi": "免费Wi-Fi",
+      "parking": "免费停车",
       "bathroom": "独立浴室",
       "locker": "个人储物柜",
       "selfCheckin": "自助入住",
@@ -92,7 +93,7 @@
     },
     "location": {
       "title": "找到我们",
-      "address": "泰国大城府 Ho Rattanachai 路 77/5 号",
+      "address": "{hostelAddress}",
       "distance1": "距拉差布拉那寺 1.3 公里",
       "distance2": "距大城历史公园 3 公里",
       "distance3": "距便利店 1.2 公里"
@@ -259,7 +260,7 @@
     "hours": "周一至周六：9:00–20:00",
     "closed": "周日休息",
     "features": {
-      "wifi": "高速 Wi-Fi",
+      "wifi": "免费高速 Wi-Fi",
       "desk": "专属办公桌",
       "coffee": "咖啡与茶",
       "quiet": "安静环境",
@@ -268,7 +269,7 @@
       "whiteboard": "白板"
     },
     "ctaText": "有问题？通过WhatsApp联系我们",
-    "ctaPhone": "+66 990022486",
+    "ctaPhone": "{hostelPhone}",
     "featuredTitle": "古都中的办公桌",
     "featuredSubtitle": "在历史的环绕中工作，走出门便是UNESCO世界遗产寺庙。",
     "price": "69 泰铢 / 人 / 小时",
@@ -276,7 +277,7 @@
   },
   "location": {
     "title": "位置与景点",
-    "address": "乍佩隆船码头巷 · 泰国大城府 13000，Ho Rattanachai 路 77/5 号",
+    "address": "{hostelAddress}",
     "getDirections": "获取路线",
     "nearbyTitle": "周边景点"
   },
@@ -285,15 +286,15 @@
     "storyTitle": "我们的故事",
     "story": "UNIT 2 是位于泰国大城府核心地带的联合办公空间与青年旅馆。我们专为现代独立旅行者而设计——白天高效办公，晚上好好休息，随时出发探索千年古都。",
     "selfCheckinTitle": "自助入住",
-    "selfCheckinText": "每张床位均配备独立密码锁。14:00 后随时入住，12:00 前退房。",
+    "selfCheckinText": "每张床位均配备独立密码锁。{checkInTime} 后随时入住，{checkOutTime} 前退房。",
     "contact": {
       "title": "联系我们",
       "subtitle": "随时联系我们 — 我们将在几小时内回复。",
-      "phone": "+66 990022486",
+      "phone": "{hostelPhone}",
       "email": "unittwo.ayu@gmail.com",
       "instagram": "Unit2 Hostel Ayutthaya",
       "whatsappLabel": "WhatsApp",
-      "whatsappValue": "+66 990 022 486",
+      "whatsappValue": "{hostelPhone}",
       "lineLabel": "LINE",
       "lineValue": "@536nhgtd",
       "facebookLabel": "Facebook",
@@ -302,8 +303,8 @@
       "instagramValue": "@unit2hostel.ayutthaya",
       "emailLabel": "电子邮件",
       "addressTitle": "在大城找到我们",
-      "soi": "乍佩隆船码头巷 (Soi Tha Rot Chao Phrom)",
-      "addressFull": "泰国大城府 13000，Ho Rattanachai 路 77/5 号",
+      "soi": "{hostelName}",
+      "addressFull": "{hostelAddress}",
       "openInMaps": "在 Google 地图中打开"
     },
     "selfCheckinLink": "查看完整指南 →",
@@ -321,7 +322,7 @@
     "items": {
       "checkin": {
         "q": "入住和退房时间是什么？",
-        "a": "14:00 起入住，12:00 前退房。通过密码锁可 24 小时自助入住。"
+        "a": "{checkInTime} 起入住，{checkOutTime} 前退房。通过密码锁可 24 小时自助入住。"
       },
       "mixed": {
         "q": "宿舍是男女混住吗？",
@@ -355,11 +356,11 @@
     "facebook": "Facebook",
     "addressLabel": "地址",
     "hoursLabel": "营业时间",
-    "address": "77/5 Ho Rattanachai, 大城 13000",
+    "address": "{hostelAddress}",
     "hours": "每日开放 · 24小时自助入住",
     "line": "LINE",
     "soiLabel": "巷",
-    "soi": "乍佩隆船码头巷 (Soi Tha Rot Chao Phrom)",
+    "soi": "{hostelName}",
     "openInMaps": "在 Google 地图中打开",
     "nearbyLabel": "周边地标",
     "landmarkPier": "乍佩隆市场码头",
@@ -370,11 +371,11 @@
     "landmarkParkDist": "3 公里"
   },
   "footer": {
-    "soi": "乍佩隆船码头巷",
-    "address": "77/5 Ho Rattanachai, 大城 13000, 泰国",
+    "soi": "{hostelName}",
+    "address": "{hostelAddress}",
     "houseRules": "旅馆规定",
     "privacy": "隐私政策",
-    "copyright": "© {year} UNIT 2 联合办公空间 & 青年旅馆",
+    "copyright": "© {year} {hostelName}",
     "tagline": "位于大城府中心的联合办公空间与青旅",
     "explore": "探索",
     "maleDorm": "男生宿舍",
@@ -529,7 +530,7 @@
     "subtitle": "您入住所需的一切，全天候24小时",
     "step1": {
       "title": "抵达UNIT 2",
-      "body": "我们的地址是泰国大城77/5 Ho Rattanachai。入住时间从14:00开始。旅馆距大城火车站和市中心寺庙步行即可抵达。"
+      "body": "我们的地址是{hostelAddress}。入住时间从{checkInTime}开始。旅馆距大城火车站和市中心寺庙步行即可抵达。"
     },
     "step2": {
       "title": "找到钥匙箱",
@@ -545,10 +546,10 @@
     },
     "step5": {
       "title": "Wi-Fi和退房",
-      "body": "Wi-Fi名称：UNIT2_Hostel。密码在钥匙箱内的欢迎卡上。退房时间为中午12:00前。请将门卡归还至密码箱并按任意键锁定。"
+      "body": "Wi-Fi名称：UNIT2_Hostel。密码在钥匙箱内的欢迎卡上。退房时间为中午{checkOutTime}前。请将门卡归还至密码箱并按任意键锁定。"
     },
     "needHelp": "需要帮助？",
-    "helpBody": "如有任何问题，请通过LINE或WhatsApp联系我们：+66 990022486。我们通常在15分钟内回复。",
+    "helpBody": "如有任何问题，请通过LINE或WhatsApp联系我们：{hostelPhone}。我们通常在15分钟内回复。",
     "stepLabel": "步骤 {n}",
     "stepsPill": "简单步骤",
     "whatsappCta": "通过WhatsApp联系我们"
@@ -594,7 +595,7 @@
     "ctaBook": "预订床位",
     "ctaWhatsapp": "咨询自行车租赁",
     "mapLegend": "景点地图",
-    "mapHostelNote": "所有景点均可从UNIT 2大城青年旅馆轻松抵达。",
+    "mapHostelNote": "所有景点均可从 {hostelName} 轻松抵达。",
     "ctaHeadline": "准备好出发了吗？",
     "ctaBody": "在UNIT 2预订床位，以此作为探索指南。我们离第一座寺庙仅几步之遥。",
     "minutesAbbr": "合计",

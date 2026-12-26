@@ -25,7 +25,7 @@
     "selectLanguage": "Select language",
     "skipToContent": "Skip to main content",
     "viewAllRooms": "View all rooms",
-    "homeLabel": "UNIT 2 Hostel Ayutthaya — home",
+    "homeLabel": "{hostelName} — home",
     "socialInstagram": "UNIT 2 on Instagram",
     "socialWhatsapp": "Contact us on WhatsApp",
     "socialEmail": "Email us",
@@ -34,7 +34,7 @@
   },
   "home": {
     "meta": {
-      "title": "UNIT 2 — Co-working Space & Hostel, Ayutthaya",
+      "title": "{hostelName} — Co-working Space & Hostel, Ayutthaya",
       "description": "Ayutthaya's only co-working hostel. 4-bed male & female-only dorms with en-suite bathroom, self check-in, steps from UNESCO temples. 350 THB / night."
     },
     "hero": {
@@ -76,6 +76,7 @@
       "title": "What's Included",
       "ac": "Air Conditioning",
       "wifi": "Free Wi-Fi",
+      "parking": "Free parking",
       "bathroom": "Private Bathroom",
       "locker": "Personal Locker",
       "selfCheckin": "Self Check-in",
@@ -92,7 +93,7 @@
     },
     "location": {
       "title": "Find Us",
-      "address": "77/5, Ho Rattanachai, Ayutthaya 13000",
+      "address": "{hostelAddress}",
       "distance1": "1.3 km to Wat Rachaburana",
       "distance2": "3 km to Ayutthaya Historical Park",
       "distance3": "1.2 km to convenience store"
@@ -259,7 +260,7 @@
     "hours": "Mon–Sat: 9:00–20:00",
     "closed": "Closed Sundays",
     "features": {
-      "wifi": "High-speed Wi-Fi",
+      "wifi": "Free high-speed Wi-Fi",
       "desk": "Dedicated desks",
       "coffee": "Coffee & tea",
       "quiet": "Quiet environment",
@@ -268,7 +269,7 @@
       "whiteboard": "Whiteboard"
     },
     "ctaText": "Questions? Message us on WhatsApp",
-    "ctaPhone": "+66 990022486",
+    "ctaPhone": "{hostelPhone}",
     "featuredTitle": "Your desk in the ancient capital",
     "featuredSubtitle": "Work surrounded by history. Step outside and you're minutes from UNESCO World Heritage temples.",
     "price": "69 THB / person / hour",
@@ -276,7 +277,7 @@
   },
   "location": {
     "title": "Location & Attractions",
-    "address": "Soi Tha Rot Chao Phrom · 77/5 Ho Rattanachai, Ayutthaya 13000, Thailand",
+    "address": "{hostelAddress}",
     "getDirections": "Get Directions",
     "nearbyTitle": "Nearby Attractions"
   },
@@ -285,15 +286,15 @@
     "storyTitle": "Our Story",
     "story": "UNIT 2 is a co-working space & hostel in the heart of Ayutthaya, one of Thailand's most remarkable ancient cities. We built this space for travellers who want to stay productive, sleep well, and explore the ruins — all from the same spot.",
     "selfCheckinTitle": "Self Check-in",
-    "selfCheckinText": "Every bed has its own lockbox. Check in any time after 14:00, check out by 12:00.",
+    "selfCheckinText": "Every bed has its own lockbox. Check in any time after {checkInTime}, check out by {checkOutTime}.",
     "contact": {
       "title": "Contact Us",
       "subtitle": "Reach us any time — we reply within hours.",
-      "phone": "+66 990022486",
+      "phone": "{hostelPhone}",
       "email": "unittwo.ayu@gmail.com",
       "instagram": "Unit2 Hostel Ayutthaya",
       "whatsappLabel": "WhatsApp",
-      "whatsappValue": "+66 990 022 486",
+      "whatsappValue": "{hostelPhone}",
       "lineLabel": "LINE",
       "lineValue": "@536nhgtd",
       "facebookLabel": "Facebook",
@@ -302,8 +303,8 @@
       "instagramValue": "@unit2hostel.ayutthaya",
       "emailLabel": "Email",
       "addressTitle": "Find us in Ayutthaya",
-      "soi": "Soi Tha Rot Chao Phrom",
-      "addressFull": "77/5 Ho Rattanachai, Ayutthaya 13000",
+      "soi": "{hostelName}",
+      "addressFull": "{hostelAddress}",
       "openInMaps": "Open in Google Maps"
     },
     "selfCheckinLink": "View full guide →",
@@ -321,7 +322,7 @@
     "items": {
       "checkin": {
         "q": "What are the check-in and check-out times?",
-        "a": "Check-in is from 14:00. Check-out is by 12:00. Self check-in available 24/7 via lockbox."
+        "a": "Check-in is from {checkInTime}. Check-out is by {checkOutTime}. Self check-in available 24/7 via lockbox."
       },
       "mixed": {
         "q": "Are the dorms mixed gender?",
@@ -355,11 +356,11 @@
     "facebook": "Facebook",
     "addressLabel": "Find us",
     "hoursLabel": "Open",
-    "address": "77/5 Ho Rattanachai, Ayutthaya 13000",
+    "address": "{hostelAddress}",
     "hours": "Every day · 24-hour self check-in",
     "line": "LINE",
     "soiLabel": "Soi",
-    "soi": "Soi Tha Rot Chao Phrom",
+    "soi": "{hostelName}",
     "openInMaps": "Open in Google Maps",
     "nearbyLabel": "Nearby",
     "landmarkPier": "Chao Phrom Market Pier",
@@ -371,7 +372,7 @@
   },
   "footer": {
     "tagline": "Co-working Space & Hostel in the heart of Ayutthaya.",
-    "soi": "Soi Tha Rot Chao Phrom",
+    "soi": "{hostelName}",
     "explore": "Explore",
     "maleDorm": "Male Dorm",
     "femaleDorm": "Female Dorm",
@@ -379,10 +380,10 @@
     "coWorking": "Co-working",
     "faq": "FAQ",
     "contact": "Contact",
-    "address": "77/5 Ho Rattanachai, Ayutthaya 13000, Thailand",
+    "address": "{hostelAddress}",
     "houseRules": "House Rules",
     "privacy": "Privacy Policy",
-    "copyright": "© {year} UNIT 2 Co-working Space & Hostel",
+    "copyright": "© {year} {hostelName}",
     "stay": "Stay",
     "visit": "Visit",
     "reachUs": "Reach Us",
@@ -529,7 +530,7 @@
     "subtitle": "Everything you need to check in smoothly, 24/7",
     "step1": {
       "title": "Arrive at UNIT 2",
-      "body": "Find us at 77/5 Ho Rattanachai, Ayutthaya. Check-in is available from 14:00. The hostel is a short walk from the Ayutthaya train station and city centre temples."
+      "body": "Find us at {hostelAddress}. Check-in is available from {checkInTime}. The hostel is a short walk from the Ayutthaya train station and city centre temples."
     },
     "step2": {
       "title": "Locate the Key Box",
@@ -545,12 +546,12 @@
     },
     "step5": {
       "title": "Wi-Fi & Checkout",
-      "body": "Wi-Fi network: UNIT2_Hostel. Password is on the welcome card inside the key box. Checkout is by 12:00 noon. Return the key card to the lockbox and press any key to lock it."
+      "body": "Wi-Fi network: UNIT2_Hostel. Password is on the welcome card inside the key box. Checkout is by {checkOutTime} noon. Return the key card to the lockbox and press any key to lock it."
     },
     "stepLabel": "STEP {n}",
     "stepsPill": "simple steps",
     "needHelp": "Need Help?",
-    "helpBody": "If you have any trouble, contact us via LINE or WhatsApp at +66 990022486. We typically respond within 15 minutes.",
+    "helpBody": "If you have any trouble, contact us via LINE or WhatsApp at {hostelPhone}. We typically respond within 15 minutes.",
     "whatsappCta": "Message us on WhatsApp"
   },
   "errors": {
@@ -594,7 +595,7 @@
     "ctaBook": "Reserve a bed",
     "ctaWhatsapp": "Ask about bike rental",
     "mapLegend": "Map of stops",
-    "mapHostelNote": "All stops within easy reach of UNIT 2 Hostel, Ayutthaya.",
+    "mapHostelNote": "All stops within easy reach of {hostelName}.",
     "ctaHeadline": "Ready to explore?",
     "ctaBody": "Book a bed at UNIT 2 and use this as your guide. We're steps from the first temple.",
     "minutesAbbr": "total",

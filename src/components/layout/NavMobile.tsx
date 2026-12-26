@@ -1,5 +1,6 @@
 'use client'
 
+import { hostel } from '@/lib/hostel'
 import { Suspense, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import Link from 'next/link'
@@ -113,7 +114,7 @@ export function NavMobile({ locale, guestSession, scrolled = true }: NavMobilePr
             <Dialog.Close asChild>
               <Link
                 href={`/${locale}`}
-                aria-label={t('homeLabel')}
+                aria-label={t('homeLabel', { hostelName: hostel.name })}
                 className="flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
               >
                 <Logo className="h-11 w-11" variant="dark" />

@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import * as React from 'react'
 import Image from 'next/image'
 import { Clock, Users, Landmark, ArrowRight } from 'lucide-react'
@@ -27,7 +28,7 @@ interface TourCardProps {
 // and confirmation emails), with the tour name prefilled.
 function tourWhatsappUrl(title: string): string {
   const text = encodeURIComponent(`Hi UNIT 2! I'd like to book the "${title}" tour.`)
-  return `https://wa.me/66990022486?text=${text}`
+  return `${hostel.whatsapp}?text=${text}`
 }
 
 export function TourCard({ tour, onAddToBooking, className, variant = 'default' }: TourCardProps) {

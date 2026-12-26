@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import { siteUrl } from '@/lib/site-url'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
@@ -104,8 +105,8 @@ export default async function TermsPage({
           <section>
             <h2 className="font-display text-xl text-charcoal mb-3">5. Check-in &amp; Check-out</h2>
             <ul className="list-disc pl-5 space-y-1.5">
-              <li>Check-in: from 14:00 (self-check-in available with lockbox code sent in confirmation email).</li>
-              <li>Check-out: by 11:00.</li>
+              <li>Check-in: from {hostel.checkIn} (self-check-in available with lockbox code sent in confirmation email).</li>
+              <li>Check-out: by {hostel.checkOut}.</li>
               <li>Early check-in and late check-out subject to availability — contact us in advance.</li>
             </ul>
           </section>

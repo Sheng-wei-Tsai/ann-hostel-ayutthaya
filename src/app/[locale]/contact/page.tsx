@@ -1,6 +1,7 @@
+import { hostel, hostelValues } from '@/lib/hostel'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { MessageCircle, MessageSquare, Instagram, Mail, Facebook, MapPin, Clock, ArrowUpRight, Anchor, Landmark, Trees } from 'lucide-react'
 import { RevealOnScroll } from '@/components/ui/reveal-on-scroll'
 
@@ -15,15 +16,16 @@ export async function generateMetadata({
 }
 
 function ContactContent() {
+  const facts = hostelValues(useLocale())
   const t = useTranslations('contact')
 
   const channels = [
     {
       key: 'whatsapp',
       Icon: MessageCircle,
-      href: 'https://wa.me/66990022486',
+      href: hostel.whatsapp,
       label: t('whatsapp'),
-      value: '+66 990 022 486',
+      value: hostel.phone,
       note: 'Fastest response',
       external: true,
       accent: 'group-hover:text-gold',
@@ -167,10 +169,10 @@ function ContactContent() {
                 <p className="eyebrow text-gold/50 mb-3">{t('addressLabel')}</p>
 
                 <p className="font-display text-2xl sm:text-3xl text-cream leading-tight mb-2 text-balance">
-                  {t('soi')}
+                  {t('soi', { hostelName: hostel.name })}
                 </p>
                 <p className="font-body text-sm text-cream/55 mb-6">
-                  {t('address')}
+                  {t('address', facts)}
                 </p>
 
                 <div className="flex items-center gap-3">
@@ -224,7 +226,7 @@ function ContactContent() {
   )
 }
 
-const MAPS_URL = 'https://maps.app.goo.gl/Db9vsTvzqVaszwa77?g_st=ic'
+const MAPS_URL = hostel.maps
 
 export default function ContactPage() {
   return <ContactContent />

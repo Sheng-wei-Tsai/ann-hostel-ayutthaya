@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { useTranslations } from 'next-intl'
@@ -64,7 +65,7 @@ function FaqContent() {
                 </AccordionTrigger>
                 <AccordionContent className="pl-10 sm:pl-11 pb-5 sm:pb-7">
                   <p className="font-body text-base text-charcoal/60 leading-relaxed">
-                    {t(`items.${key}.a`)}
+                    {t(`items.${key}.a`, { checkInTime: hostel.checkIn, checkOutTime: hostel.checkOut })}
                   </p>
                 </AccordionContent>
               </AccordionItem>
@@ -77,7 +78,7 @@ function FaqContent() {
           <div className="mt-12 sm:mt-16 text-center">
             <p className="font-body text-charcoal/45 text-sm mb-4">Still have questions?</p>
             <a
-              href="https://wa.me/66990022486"
+              href={hostel.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-body font-medium"

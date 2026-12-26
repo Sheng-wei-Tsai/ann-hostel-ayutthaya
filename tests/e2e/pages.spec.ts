@@ -45,8 +45,8 @@ test('Home page has key content', async ({ page }) => {
 
 test('About page shows contact info', async ({ page }) => {
   await page.goto('/en/about')
-  // Phone number from CLAUDE.md
-  await expect(page.getByText(/990022486/).first()).toBeVisible()
+  // Verified international telephone number
+  await expect(page.getByText('+66 99 002 2486', { exact: true }).first()).toBeVisible()
 })
 
 test('Contact page renders', async ({ page }) => {

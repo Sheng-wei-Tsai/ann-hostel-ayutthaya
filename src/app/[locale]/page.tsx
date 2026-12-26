@@ -1,10 +1,11 @@
+import { hostel, hostelValues } from '@/lib/hostel'
 import { siteUrl } from '@/lib/site-url'
 import { unstable_cache } from 'next/cache'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import { Wind, Wifi, Droplets, Lock, KeyRound, Laptop, Landmark } from 'lucide-react'
+import { Wind, Wifi, Car, Droplets, Lock, KeyRound, Laptop, Landmark } from 'lucide-react'
 import { KranokDivider } from '@/components/brand/KranokDivider'
 import { LotusBreak } from '@/components/brand/LotusBreak'
 import { GlobeHeroWrapper } from '@/components/marketing/globe-hero/GlobeHeroWrapper'
@@ -26,33 +27,34 @@ import type { ItineraryDuration } from '@/lib/itineraries'
 
 const HOSTEL_JSONLD = {
   '@context': 'https://schema.org',
-  '@type': 'LodgingBusiness',
-  name: 'UNIT 2 Hostel Ayutthaya',
+  '@type': 'Hotel',
+  name: hostel.name,
   description:
     'Boutique hostel in the heart of Ayutthaya\'s UNESCO World Heritage city. 4-bed male and female dorms, co-working space, curated local tours.',
   url: siteUrl(),
-  telephone: '+66990022486',
+  telephone: hostel.e164,
   email: 'unittwo.ayu@gmail.com',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: '77/5, Ho Rattanachai',
-    addressLocality: 'Ayutthaya',
-    addressRegion: 'Phra Nakhon Si Ayutthaya',
-    postalCode: '13000',
+    streetAddress: hostel.street,
+    addressLocality: hostel.district,
+    addressRegion: hostel.province,
+    postalCode: hostel.postalCode,
     addressCountry: 'TH',
   },
   geo: {
     '@type': 'GeoCoordinates',
-    latitude: 14.3570,
-    longitude: 100.5777,
+    latitude: hostel.latitude,
+    longitude: hostel.longitude,
   },
   priceRange: '฿',
-  checkinTime: '14:00',
-  checkoutTime: '12:00',
+  checkinTime: hostel.checkIn,
+  checkoutTime: hostel.checkOut,
   numberOfRooms: 2,
   petsAllowed: false,
-  smokingAllowed: false,
+  hasMap: hostel.maps,
   amenityFeature: [
+    { '@type': 'LocationFeatureSpecification', name: 'Free parking', value: true },
     { '@type': 'LocationFeatureSpecification', name: 'Free WiFi', value: true },
     { '@type': 'LocationFeatureSpecification', name: 'Air Conditioning', value: true },
     { '@type': 'LocationFeatureSpecification', name: 'Lockers', value: true },
@@ -104,9 +106,9 @@ export async function generateMetadata({
   const { locale } = await params
   const meta = await getTranslations({ locale, namespace: 'home.meta' })
   const description = meta('description')
-  const title = meta('title')
+  const title = meta('title', { hostelName: hostel.name })
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: {
       canonical: `/${locale}`,
@@ -122,7 +124,7 @@ export async function generateMetadata({
       description,
       type: 'website',
       locale,
-      siteName: 'UNIT 2 Hostel Ayutthaya',
+      siteName: hostel.name,
       url: `/${locale}`,
     },
     twitter: {
@@ -241,6 +243,7 @@ function AmenitiesSection() {
   const amenities = [
     { key: 'ac' as const, Icon: Wind },
     { key: 'wifi' as const, Icon: Wifi },
+    { key: 'parking' as const, Icon: Car },
     { key: 'bathroom' as const, Icon: Droplets },
     { key: 'locker' as const, Icon: Lock },
     { key: 'selfCheckin' as const, Icon: KeyRound },
@@ -280,6 +283,7 @@ function AmenitiesSection() {
 
 // Location section — two-column editorial layout
 function LocationSection() {
+  const facts = hostelValues(useLocale())
   const t = useTranslations('home.location')
 
   const distances = [t('distance1'), t('distance2'), t('distance3')]
@@ -296,7 +300,7 @@ function LocationSection() {
             {t('title')}
           </h2>
           <p className="font-body text-base text-charcoal/55 leading-relaxed">
-            {t('address')}
+            {t('address', facts)}
           </p>
         </RevealOnScroll>
 
@@ -644,26 +648,23 @@ export default async function HomePage({
   const hostelPlaceId = process.env.GOOGLE_HOSTEL_PLACE_ID
   const enrichedJsonLd: Record<string, unknown> = { ...HOSTEL_JSONLD }
 
-  if (hostelPlaceId) {
+  if (hostelPlaceId === hostel.placeId) {
     const { getDb } = await import('@/lib/db')
     const { cachedPlaceDetails } = await import('@db/schema')
     const { eq } = await import('drizzle-orm')
     const db = getDb()
-    const [hostel] = await db
+    const [cachedHostel] = await db
       .select()
       .from(cachedPlaceDetails)
       .where(eq(cachedPlaceDetails.placeId, hostelPlaceId))
       .limit(1)
 
-    if (hostel) {
-      if (hostel.lat && hostel.lng) {
-        enrichedJsonLd.geo = { '@type': 'GeoCoordinates', latitude: hostel.lat, longitude: hostel.lng }
-      }
-      if (hostel.rating && hostel.userRatingCount) {
+    if (cachedHostel) {
+      if (cachedHostel.rating && cachedHostel.userRatingCount) {
         enrichedJsonLd.aggregateRating = {
           '@type': 'AggregateRating',
-          ratingValue: hostel.rating,
-          reviewCount: hostel.userRatingCount,
+          ratingValue: cachedHostel.rating,
+          reviewCount: cachedHostel.userRatingCount,
           bestRating: 5,
           worstRating: 1,
         }

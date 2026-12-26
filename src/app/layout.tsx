@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import { siteUrl } from '@/lib/site-url'
 import type { Metadata, Viewport } from 'next'
 
@@ -10,7 +11,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    template: '%s | UNIT 2 Hostel Ayutthaya',
+    template: `%s | ${hostel.name}`,
     default: 'UNIT 2 — Co-working Space & Hostel, Ayutthaya',
   },
   description:

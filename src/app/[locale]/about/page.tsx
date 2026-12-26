@@ -1,6 +1,7 @@
+import { hostel, hostelValues } from '@/lib/hostel'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { Phone, Mail, Instagram, ArrowRight, MessageCircle, MessageSquare, Facebook, MapPin, ArrowUpRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -20,6 +21,7 @@ export async function generateMetadata({
 }
 
 function AboutContent() {
+  const facts = hostelValues(useLocale())
   const t = useTranslations('about')
 
   const stats = [
@@ -33,9 +35,9 @@ function AboutContent() {
     {
       key: 'whatsapp',
       Icon: MessageCircle,
-      href: 'https://wa.me/66990022486',
+      href: hostel.whatsapp,
       label: t('contact.whatsappLabel'),
-      value: t('contact.whatsappValue'),
+      value: t('contact.whatsappValue', facts),
       external: true,
     },
     {
@@ -65,9 +67,9 @@ function AboutContent() {
     {
       key: 'phone',
       Icon: Phone,
-      href: `tel:${t('contact.phone')}`,
+      href: hostel.tel,
       label: t('contact.title'),
-      value: t('contact.phone'),
+      value: t('contact.phone', facts),
       external: false,
     },
     {
@@ -207,7 +209,7 @@ function AboutContent() {
                   {t('selfCheckinTitle')}
                 </h2>
                 <p className="font-body text-charcoal/65 leading-relaxed text-lg mb-8">
-                  {t('selfCheckinText')}
+                  {t('selfCheckinText', facts)}
                 </p>
                 <Link
                   href="/self-checkin"
@@ -268,10 +270,10 @@ function AboutContent() {
                 <div className="flex-1 min-w-0">
                   <p className="eyebrow text-gold/70 mb-2">{t('contact.addressTitle')}</p>
                   <p className="font-display text-2xl sm:text-3xl text-brown leading-tight mb-1 text-balance">
-                    {t('contact.soi')}
+                    {t('contact.soi', facts)}
                   </p>
                   <p className="font-body text-sm text-charcoal/60">
-                    {t('contact.addressFull')}
+                    {t('contact.addressFull', facts)}
                   </p>
                 </div>
                 <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-gold/40 px-4 py-2 text-xs font-body font-medium tracking-[0.08em] uppercase text-brown group-hover:bg-gold/15 group-hover:border-gold/70 transition-colors duration-base">
@@ -312,7 +314,7 @@ function AboutContent() {
   )
 }
 
-const MAPS_URL = 'https://maps.app.goo.gl/Db9vsTvzqVaszwa77?g_st=ic'
+const MAPS_URL = hostel.maps
 
 export default function AboutPage() {
   return <AboutContent />

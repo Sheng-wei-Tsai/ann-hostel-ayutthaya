@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import { siteUrl } from '@/lib/site-url'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
@@ -53,7 +54,7 @@ export default async function PrivacyPage({
             <h2 className="font-display text-xl text-charcoal mb-3">1. Who We Are</h2>
             <p>
               UNIT 2 Co-working Space &amp; Hostel (&ldquo;UNIT 2&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is a hostel located at
-              77/5 Ho Rattanachai, Ayutthaya 13000, Thailand. Email: <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold underline">{CONTACT_EMAIL}</a>.
+              {hostel.address('en')}. Email: <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold underline">{CONTACT_EMAIL}</a>.
             </p>
             <p className="mt-2">
               This notice applies to guests who book or enquire through our website (<em>{new URL(siteUrl()).hostname}</em>) and
@@ -148,7 +149,7 @@ export default async function PrivacyPage({
             <h2 className="font-display text-xl text-charcoal mb-3">9. Contact</h2>
             <p>
               UNIT 2 Co-working Space &amp; Hostel<br />
-              77/5 Ho Rattanachai, Ayutthaya 13000, Thailand<br />
+              {hostel.address('en')}<br />
               <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold underline">{CONTACT_EMAIL}</a>
             </p>
           </section>

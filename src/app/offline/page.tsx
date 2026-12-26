@@ -1,5 +1,6 @@
 'use client'
 
+import { hostel } from '@/lib/hostel'
 export default function OfflinePage() {
   return (
     <div
@@ -24,7 +25,7 @@ export default function OfflinePage() {
       />
 
       <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.5rem', color: '#7B5E1A' }}>
-        UNIT 2 Hostel Ayutthaya
+        {hostel.name}
       </h1>
 
       <p style={{ fontSize: '1.1rem', marginBottom: '0.25rem' }}>
@@ -53,7 +54,7 @@ export default function OfflinePage() {
         </button>
 
         <a
-          href="https://wa.me/66990022486"
+          href={hostel.whatsapp}
           style={{
             padding: '0.75rem 1.5rem',
             backgroundColor: 'transparent',

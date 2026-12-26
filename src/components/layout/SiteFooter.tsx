@@ -1,3 +1,4 @@
+import { hostel, hostelValues } from '@/lib/hostel'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { MapPin, Phone, Mail, Clock, MessageCircle, MessageSquare } from 'lucide-react'
@@ -56,7 +57,7 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
           <div>
             <Link
               href={`/${locale}`}
-              aria-label={tn('homeLabel')}
+              aria-label={tn('homeLabel', { hostelName: hostel.name })}
               className="flex items-center gap-2.5 mb-3 w-fit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 rounded-lg"
             >
               <Logo className="w-16 h-16" variant="light" />
@@ -111,19 +112,19 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
               <p className="flex gap-2">
                 <MapPin size={15} className="text-gold shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
-                  <span className="block text-cream/80 font-medium">{tf('soi')}</span>
-                  <span className="block text-cream/55">{tf('address')}</span>
+                  <span className="block text-cream/80 font-medium">{tf('soi', { hostelName: hostel.name })}</span>
+                  <span className="block text-cream/55">{tf('address', hostelValues(locale))}</span>
                 </span>
               </p>
               <a
-                href="tel:+66990022486"
+                href={hostel.tel}
                 className="flex items-center gap-2 hover:text-gold transition-colors group"
               >
                 <Phone size={15} className="text-gold group-hover:text-gold shrink-0" aria-hidden="true" />
-                +66 990 022 486
+                {hostel.phone}
               </a>
               <a
-                href="https://wa.me/66990022486"
+                href={hostel.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 hover:text-gold transition-colors group"
@@ -157,7 +158,7 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
 
         {/* Bottom bar */}
         <div className="border-t border-cream/10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-cream/30">
-          <p>{tf('copyright', { year })}</p>
+          <p>{tf('copyright', { year, hostelName: hostel.name })}</p>
           <div className="flex flex-wrap gap-4 items-center justify-center">
             <Link href={`/${locale}/faq`} className="hover:text-cream/60 transition-colors">
               {tf('faq')}

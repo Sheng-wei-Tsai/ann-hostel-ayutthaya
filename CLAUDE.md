@@ -9,9 +9,10 @@
 
 | Field | Value |
 |---|---|
-| **Product** | UNIT 2 Co-working Space & Hostel — online booking platform |
-| **Address** | 77/5, Ho Ratthanachai, Ayutthaya, Thailand |
-| **Phone** | +66 990022486 |
+| **Product** | Unit2 Hostel Ayutthaya — online booking platform |
+| **Address** | 77 5, Ho Rattanachai, Phra Nakhon Si Ayutthaya District, Phra Nakhon Si Ayutthaya 13000, Thailand |
+| **Phone** | +66 99 002 2486 |
+| **Stay** | Check-in 14:00 and checkout 12:00 local time. Google Maps facts and pin live in `src/lib/hostel.ts`. |
 | **Email** | unittwo.ayu@gmail.com |
 | **Instagram** | Unit2 Hostel Ayutthaya |
 | **Capacity** | 8 beds — 4-Bed Male Dorm (bunk, beds A–D) + 4-Bed Female Dorm (single, beds A–D) |
@@ -277,7 +278,7 @@ CRON_SECRET=                   # 32-char bearer token for /api/cron/* routes
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GOOGLE_PLACES_API_KEY=
-GOOGLE_HOSTEL_PLACE_ID=
+GOOGLE_HOSTEL_PLACE_ID=ChIJb9uBSRyJHTERoFlaPhipQ90
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
 
 # AI (admin chat assistant — optional)

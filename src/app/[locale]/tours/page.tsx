@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import { siteUrl } from '@/lib/site-url'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
@@ -163,7 +164,7 @@ type Tour = (typeof TOURS)[number]
 
 function TourSection({ tour, reversed = false }: { tour: Tour; reversed?: boolean }) {
   const t = useTranslations('tours')
-  const whatsappUrl = `https://wa.me/66990022486?text=${encodeURIComponent(tour.whatsapp)}`
+  const whatsappUrl = `${hostel.whatsapp}?text=${encodeURIComponent(tour.whatsapp)}`
   const isDark = tour.badgeType === 'night'
 
   return (
@@ -322,9 +323,9 @@ const TOURS_JSONLD_STR = JSON.stringify({
   name: 'Guided Bicycle Tours — Ayutthaya, Thailand',
   provider: {
     '@type': 'TourOperator',
-    name: 'UNIT 2 Hostel Ayutthaya',
+    name: hostel.name,
     url: siteUrl(),
-    telephone: '+66990022486',
+    telephone: hostel.e164,
   },
   itemListElement: TOURS.map((tour, index) => ({
     '@type': 'ListItem',
@@ -422,7 +423,7 @@ export default async function ToursPage({
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-3">
             <a
-              href="https://wa.me/66990022486?text=Hi%2C%20I'd%20like%20to%20know%20more%20about%20the%20Ayutthaya%20cycling%20tours."
+              href={`${hostel.whatsapp}?text=Hi%2C%20I'd%20like%20to%20know%20more%20about%20the%20Ayutthaya%20cycling%20tours.`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-primary inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5 text-sm font-body font-semibold shadow-float"
@@ -434,10 +435,10 @@ export default async function ToursPage({
               {t('ctaWhatsapp')}
             </a>
             <a
-              href="tel:+66990022486"
+              href={hostel.tel}
               className="inline-flex items-center justify-center gap-2 rounded-full border border-brown/30 px-8 py-3.5 text-sm font-body font-medium text-brown/80 hover:border-brown hover:text-brown transition-all duration-fast"
             >
-              +66 990 022 486
+              {hostel.phone}
             </a>
           </div>
         </RevealOnScroll>

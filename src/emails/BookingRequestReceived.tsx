@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import {
   Html, Head, Body, Container, Section, Heading, Text, Hr, Preview, Font,
 } from '@react-email/components'
@@ -16,29 +17,29 @@ const copy = {
     preview: 'Your UNIT 2 booking request was received',
     heading: 'Request Received',
     greeting: (name: string) => `Hi ${name},`,
-    body: "We've received your booking request at UNIT 2 Hostel. The owner will review it and confirm within 24 hours.",
+    body: `We've received your booking request at ${hostel.name}. The owner will review it and confirm within 24 hours.`,
     codeLabel: 'Booking Reference',
     checkIn: 'Check-in',
     checkOut: 'Check-out',
     total: 'Total',
     payNote: 'Pay in cash at check-in. Each bed costs 350 THB per night, or 300 THB per night for stays of 7 nights or more.',
-    contact: 'Need to reach us? WhatsApp +66 990022486 or email unittwo.ayu@gmail.com',
-    address: '77/5 Ho Rattanachai, Ayutthaya, Thailand',
-    footer: '© UNIT 2 Co-working Space & Hostel, Ayutthaya',
+    contact: `Need to reach us? WhatsApp ${hostel.phone} or email unittwo.ayu@gmail.com`,
+    address: hostel.address('en'),
+    footer: `© ${hostel.name}`,
   },
   th: {
     preview: 'UNIT 2 ได้รับคำขอจองของคุณแล้ว',
     heading: 'รับคำขอแล้ว',
     greeting: (name: string) => `สวัสดีคุณ ${name}`,
-    body: 'เราได้รับคำขอจองที่พักที่ UNIT 2 Hostel แล้ว เจ้าของจะตรวจสอบและยืนยันภายใน 24 ชั่วโมง',
+    body: `เราได้รับคำขอจองที่พักที่ ${hostel.name} แล้ว เจ้าของจะตรวจสอบและยืนยันภายใน 24 ชั่วโมง`,
     codeLabel: 'รหัสอ้างอิงการจอง',
     checkIn: 'วันเช็คอิน',
     checkOut: 'วันเช็คเอาต์',
     total: 'ยอดรวม',
     payNote: 'ชำระเงินสดเมื่อเช็คอิน ราคาเตียงละ 350 บาทต่อคืน พักตั้งแต่ 7 คืนขึ้นไป ราคาเตียงละ 300 บาทต่อคืน',
-    contact: 'ติดต่อเรา: WhatsApp +66 990022486 หรืออีเมล unittwo.ayu@gmail.com',
-    address: '77/5 โฮ รัตนาไชย อยุธยา ประเทศไทย',
-    footer: '© UNIT 2 Co-working Space & Hostel, อยุธยา',
+    contact: `ติดต่อเรา: WhatsApp ${hostel.phone} หรืออีเมล unittwo.ayu@gmail.com`,
+    address: hostel.address('th'),
+    footer: `© ${hostel.name}`,
   },
   zh: {
     preview: 'UNIT 2 已收到您的预订申请',
@@ -50,9 +51,9 @@ const copy = {
     checkOut: '退房日期',
     total: '总计',
     payNote: '入住时以现金支付。每张床每晚 350 泰铢，连住 7 晚及以上每晚 300 泰铢。',
-    contact: '需要联系我们？WhatsApp +66 990022486 或发邮件至 unittwo.ayu@gmail.com',
-    address: '泰国大城府 Ho Rattanachai 77/5',
-    footer: '© UNIT 2 联合办公空间 & 旅馆，大城府',
+    contact: `需要联系我们？WhatsApp ${hostel.phone} 或发邮件至 unittwo.ayu@gmail.com`,
+    address: hostel.address('zh'),
+    footer: `© ${hostel.name}`,
   },
 }
 
@@ -87,9 +88,9 @@ export function BookingRequestReceived({ reservationCode, guestName, checkIn, ch
           </Section>
           <Section style={{ margin: '24px 0' }}>
             <Text style={{ color: '#6C5242', fontSize: 12, margin: '0 0 4px', letterSpacing: 1 }}>{t.checkIn}</Text>
-            <Text style={{ color: '#2B2420', fontSize: 16, margin: '0 0 12px' }}>{checkIn}</Text>
+            <Text style={{ color: '#2B2420', fontSize: 16, margin: '0 0 12px' }}>{checkIn} · {hostel.checkIn}</Text>
             <Text style={{ color: '#6C5242', fontSize: 12, margin: '0 0 4px', letterSpacing: 1 }}>{t.checkOut}</Text>
-            <Text style={{ color: '#2B2420', fontSize: 16, margin: '0 0 12px' }}>{checkOut}</Text>
+            <Text style={{ color: '#2B2420', fontSize: 16, margin: '0 0 12px' }}>{checkOut} · {hostel.checkOut}</Text>
             <Text style={{ color: '#6C5242', fontSize: 12, margin: '0 0 4px', letterSpacing: 1 }}>{t.total}</Text>
             <Text style={{ color: '#2B2420', fontSize: 16, margin: 0 }}>{totalThb.toLocaleString()} THB</Text>
           </Section>

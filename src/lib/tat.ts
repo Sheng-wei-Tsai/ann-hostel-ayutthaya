@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 // TAT Data API v2 adapter — official Tourism Authority of Thailand source.
 // Spec: https://tatdataapi.io/api/docs-json (OpenAPI 3.0, "TAT API V2 1.2").
 // Auth: x-api-key header. Accept-Language header is REQUIRED (th | en).
@@ -15,9 +16,8 @@ import { logger } from '@/lib/logger'
 
 const TAT_BASE = 'https://tatdataapi.io/api/v2'
 
-// UNIT 2 Hostel — 77/5 Ho Rattanachai, Ayutthaya
-const HOSTEL_LAT = 14.357
-const HOSTEL_LNG = 100.5777
+const HOSTEL_LAT = hostel.latitude
+const HOSTEL_LNG = hostel.longitude
 
 // Live province IDs (from /location/provinces)
 const PROVINCE_AYUTTHAYA = 229

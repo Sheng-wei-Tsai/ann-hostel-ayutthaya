@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 // Pure calendar utilities — no DB, no auth, no Next.js imports.
 // Generates iCal (.ics) strings and Google Calendar URLs.
 
@@ -63,23 +64,23 @@ interface BookingIcsParams {
 }
 
 const bookingSummaryByLocale: Record<string, string> = {
-  en: 'UNIT 2 Hostel — Check-in',
-  th: 'UNIT 2 โรงแรม — เช็คอิน',
-  zh: 'UNIT 2 青旅 — 入住',
+  en: `${hostel.name} — Check-in`,
+  th: `${hostel.name} — เช็คอิน`,
+  zh: `${hostel.name} — 入住`,
 }
 
 export function generateBookingIcs(params: BookingIcsParams): string {
   const { checkIn, checkOut, code, locale } = params
-  const dtStart = toIcsUtc(parseDateAtHourIct(checkIn, 14))   // 14:00 ICT check-in
-  const dtEnd = toIcsUtc(parseDateAtHourIct(checkOut, 12))    // 12:00 ICT checkout
+  const dtStart = toIcsUtc(parseDateAtHourIct(checkIn, parseInt(hostel.checkIn, 10)))   // 14:00 ICT check-in
+  const dtEnd = toIcsUtc(parseDateAtHourIct(checkOut, parseInt(hostel.checkOut, 10)))    // 12:00 ICT checkout
   const now = toIcsUtc(new Date())
   const uid = generateUid()
   const summary = escapeIcsValue(
     `${bookingSummaryByLocale[locale] ?? bookingSummaryByLocale.en} — ${code}`
   )
-  const location = escapeIcsValue('77/5 Ho Rattanachai, Ayutthaya 13000, Thailand')
+  const location = escapeIcsValue(hostel.address(locale))
   const description = escapeIcsValue(
-    `Confirmation code: ${code}\\nContact: https://wa.me/66990022486\\nAddress: 77/5 Ho Rattanachai, Ayutthaya, Thailand`
+    `Confirmation code: ${code}\\nContact: ${hostel.whatsapp}\\nAddress: ${hostel.address(locale)}`
   )
 
   return [

@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import 'server-only'
 
 const PLACES_BASE = 'https://places.googleapis.com/v1'
@@ -127,8 +128,8 @@ export async function getPlacePhotos(placeId: string): Promise<PlacePhoto[]> {
 
 export async function searchTextPlace(
   query: string,
-  nearLat = 14.3570,
-  nearLng = 100.5777,
+  nearLat: number = hostel.latitude,
+  nearLng: number = hostel.longitude,
 ): Promise<TextSearchResult | null> {
   try {
     const res = await fetch(`${PLACES_BASE}/places:searchText?key=${key()}`, {

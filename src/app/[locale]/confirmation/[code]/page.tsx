@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import { getGuestSession } from '@/server/guest-auth'
 import { Link } from '@/lib/i18n'
 import { siteUrl } from '@/lib/site-url'
@@ -57,7 +58,7 @@ export default async function ConfirmationPage({
   const uniqueBedLabels = [...new Set(reservedBeds.map((b) => b.label))].join(', ')
 
   const now = new Date()
-  const checkInDate = new Date(`${reservation.checkIn}T14:00:00+07:00`)
+  const checkInDate = new Date(`${reservation.checkIn}T${hostel.checkIn}:00+07:00`)
   const hoursUntilCheckin = (checkInDate.getTime() - now.getTime()) / 3_600_000
   const showLockbox = hoursUntilCheckin <= 24 && hoursUntilCheckin >= 0
 
@@ -79,18 +80,18 @@ export default async function ConfirmationPage({
     : 'pending'
 
   const tCal = await getTranslations({ locale, namespace: 'calendar' })
-  const calCheckIn = new Date(`${reservation.checkIn}T14:00:00+07:00`)
-  const calCheckOut = new Date(`${reservation.checkOut}T12:00:00+07:00`)
+  const calCheckIn = new Date(`${reservation.checkIn}T${hostel.checkIn}:00+07:00`)
+  const calCheckOut = new Date(`${reservation.checkOut}T${hostel.checkOut}:00+07:00`)
   const baseUrl = siteUrl()
   const googleCalendarUrl = generateGoogleCalendarUrl({
-    title: `UNIT 2 Hostel — ${code}`,
+    title: `${hostel.name} — ${code}`,
     start: calCheckIn,
     end: calCheckOut,
-    location: '77/5 Ho Rattanachai, Ayutthaya 13000, Thailand',
-    description: `Confirmation: ${code}\nhttps://wa.me/66990022486`,
+    location: hostel.address(locale),
+    description: `Confirmation: ${code}\n${hostel.whatsapp}`,
   })
 
-  const ownerWhatsapp = process.env.OWNER_WHATSAPP_NUMBER ?? '+66990022486'
+  const ownerWhatsapp = process.env.OWNER_WHATSAPP_NUMBER ?? hostel.e164
   const waNumber = ownerWhatsapp.replace(/[^0-9]/g, '')
 
   return (
