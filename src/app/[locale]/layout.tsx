@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { hostel } from '@/lib/hostel'
 import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
@@ -170,7 +171,12 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <SkipToContent locale={locale} />
           <SiteNav locale={locale} guestSession={guestSession} />
-          <div id="main-content" className="pt-16 lg:pt-20">{children}</div>
+          <div id="main-content" className="pt-16 lg:pt-20">
+            {/* `children` is a lazy server payload. If it suspends directly under a
+                host element, React replays that element with its hydration cursor
+                already inside it and reports #418. A keyed Fragment suspends instead. */}
+            <Fragment key="page">{children}</Fragment>
+          </div>
           <SiteFooter locale={locale} />
           <CookieConsentBanner locale={locale} />
           {gaMeasurementId && <GoogleAnalytics measurementId={gaMeasurementId} nonce={nonce} />}

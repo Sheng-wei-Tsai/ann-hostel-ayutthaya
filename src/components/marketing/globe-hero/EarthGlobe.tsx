@@ -32,14 +32,14 @@ export function EarthGlobe({
   const rotY = useRef(0)
 
   const texturePath =
-    textureSize === '4k' ? '/assets/3d/earth-4k.jpg' :
-    textureSize === '2k' ? '/assets/3d/earth-2k.jpg' :
-                           '/assets/3d/earth-1k.jpg'
+    textureSize === '4k' ? '/assets/3d/earth-4k.webp' :
+    textureSize === '2k' ? '/assets/3d/earth-2k.webp' :
+                           '/assets/3d/earth-1k.webp'
 
   // Load main texture + specular map together
   const [earthMap, specularMap] = useTexture([
     texturePath,
-    '/assets/3d/earth-specular.jpg',
+    '/assets/3d/earth-specular.webp',
   ])
 
   useFrame((_, delta) => {

@@ -113,8 +113,17 @@
       "prismjs@<1.30.0": ">=1.30.0",
       "jsondiffpatch@<0.7.2": ">=0.7.2",
       "glob@>=10.2.0 <10.5.0": ">=10.5.0",
-      "ws@>=8.0.0 <8.20.1": ">=8.20.1",
-      "brace-expansion@>=5.0.0 <5.0.6": ">=5.0.6"
+      "ws@8": "^8.23.0",
+      "brace-expansion@5": "^5.0.11",
+      "browserslist@4": "^4.28.7",
+      "engine.io@6": "^6.6.13",
+      "nanoid@3": "^3.3.18",
+      "socket.io-parser@4": "^4.2.7",
+      "source-map-js@1": "^1.2.2",
+      "@serwist/build>zod": "^4.6.6",
+      "@serwist/next>zod": "^4.6.6",
+      "@serwist/webpack-plugin>zod": "^4.6.6",
+      "next>sharp": "^0.35.5"
     }
   }
 }

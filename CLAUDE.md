@@ -244,6 +244,8 @@ Server Component
 | SSE connection drops immediately | Check the direct PostgreSQL LISTEN connection, triggers, and the initial snapshot frame |
 | Double-booking in test | Check `UNIQUE(bed_id, night)` constraint is applied; run `pnpm db:migrate` |
 | Owner approval link expired | Check hold expiry in admin. Expired holds cannot be approved |
+| `column "email_kind" does not exist` | Migration 0014 is missing. Apply migrations before deploying the code that needs them; 0014 is additive, so the previous release keeps working on the new schema |
+| Guest email marked `stuck` | Automatic retry would be a guess (kind not recorded, or the booking has moved on). Check the booking and contact the guest by hand |
 | Email not sending | Check Resend API key; run `pnpm emails:dev` to preview template |
 | Translation key missing | Run `pnpm translate:check` — shows which keys are absent in which locale |
 | Neon branch stale | `pnpm db:reset` on dev branch, or create a fresh Neon branch from Vercel |
