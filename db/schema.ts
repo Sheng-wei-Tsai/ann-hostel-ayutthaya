@@ -43,7 +43,14 @@ export const emailStatusEnum = pgEnum('email_status', [
   'pending',
   'sent',
   'failed',
-  'stuck',
+  'stuck',                                        // needs a person: automatic retry would be a guess
+])
+
+export const emailKindEnum = pgEnum('email_kind', [
+  'request_received',
+  'confirmed',
+  'rejected',
+  'expired',
 ])
 
 // ─── Rooms ────────────────────────────────────────────────────────────────────
@@ -141,6 +148,7 @@ export const reservations = pgTable('reservations', {
   totalThb: integer('total_thb').notNull(),
   depositThb: integer('deposit_thb').notNull().default(0),
   emailStatus: emailStatusEnum('email_status').notNull().default('pending'),           // guest-facing email
+  emailKind: emailKindEnum('email_kind'),           // which guest email emailStatus describes; null = sent before this was recorded
   ownerEmailStatus: emailStatusEnum('owner_email_status').notNull().default('pending'), // owner approval request email
   locale: localeEnum('locale').notNull().default('en'),
   notes: text('notes'),
@@ -516,6 +524,7 @@ export type Guest = typeof guests.$inferSelect
 export type NewGuest = typeof guests.$inferInsert
 export type Reservation = typeof reservations.$inferSelect  // includes ownerEmailStatus
 export type NewReservation = typeof reservations.$inferInsert
+export type EmailKind = (typeof emailKindEnum.enumValues)[number]
 export type ReservationBed = typeof reservationBeds.$inferSelect
 export type Blackout = typeof blackouts.$inferSelect
 export type Tour = typeof tours.$inferSelect
