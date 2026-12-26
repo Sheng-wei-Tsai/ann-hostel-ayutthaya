@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation'
-import { verifyMagicLinkToken } from '@/server/auth'
 
 export default async function AdminVerifyPage({
   searchParams,
@@ -12,11 +11,5 @@ export default async function AdminVerifyPage({
     redirect('/admin/login')
   }
 
-  const ok = await verifyMagicLinkToken(token)
-
-  if (!ok) {
-    redirect('/admin/login?error=invalid')
-  }
-
-  redirect('/admin')
+  redirect(`/api/admin/auth?token=${encodeURIComponent(token)}`)
 }

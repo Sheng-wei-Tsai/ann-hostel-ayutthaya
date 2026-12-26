@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import { streamText } from 'ai'
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { z } from 'zod'
@@ -22,11 +23,11 @@ const bodySchema = z.object({
 const SYSTEM_PROMPT = `You are the operations assistant for UNIT 2 Co-working Space & Hostel in Ayutthaya, Thailand.
 
 Property details:
-- Address: 77/5, Ho Rattanachai, Ayutthaya 13000, Thailand
+- Address: ${hostel.address('en')}
 - Capacity: 8 beds — 4-Bed Male Dormitory (beds A–D) + 4-Bed Female Dormitory (beds A–D)
-- Price: 350 THB per person per night
+- Price: 350 THB per bed per night, 300 for stays of 7+ nights. Cash on arrival, no deposit.
 - Self check-in via lockbox (code revealed 24h before check-in)
-- Cancellation policy: full refund if cancelled >48h before check-in; non-refundable within 48h
+- Cancellation policy: signed-in guests may cancel their own booking at least 48h before check-in. Direct later requests to the owner.
 
 Your role:
 - Answer questions about reservations, availability, and operations

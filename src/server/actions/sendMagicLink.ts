@@ -37,7 +37,7 @@ export async function sendMagicLink(
         React.createElement(
           'p',
           { style: { color: '#6C5242' } },
-          'Click the link below to sign in. It expires in 24 hours.',
+          'Click the link below to sign in. It expires in 15 minutes.',
         ),
         React.createElement(
           'a',

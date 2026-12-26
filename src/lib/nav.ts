@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 export interface NavItem {
   href: string
   labelKey: string
@@ -51,7 +52,7 @@ export const social: SocialItem[] = [
   },
   {
     type: 'whatsapp',
-    href: 'https://wa.me/66990022486',
+    href: hostel.whatsapp,
     labelKey: 'socialWhatsapp',
   },
   {
@@ -61,7 +62,7 @@ export const social: SocialItem[] = [
   },
   {
     type: 'phone',
-    href: 'tel:+66990022486',
+    href: hostel.tel,
     labelKey: 'socialPhone',
   },
 ]

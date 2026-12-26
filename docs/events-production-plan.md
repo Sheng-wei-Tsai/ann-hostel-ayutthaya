@@ -51,7 +51,7 @@ their events reach us via SerpApi).
 **Verify-or-drop: Eventpop direct** — check `docs.eventpop.me` public API scope with the
 key; if organizer-only, delete `eventpop.ts` (SerpApi already surfaces Eventpop events).
 
-**Attractions (historical buildings):** TAT Search Place (geo 14.3570,100.5777, radius
+**Attractions (historical buildings):** TAT Search Place (geo 14.3570115,100.5777252, radius
 ~5 km, category attraction/temple) merged with existing curated `places.ts` entries and
 already-cached Google Places photos/ratings (`cachedPlaceDetails`, places cron).
 
@@ -71,7 +71,7 @@ type UnifiedEvent = {
   venue: string
   city: string
   lat?: number; lng?: number
-  distanceKm?: number             // from hostel (14.3570, 100.5777)
+  distanceKm?: number             // from hostel (14.3570115, 100.5777252)
   eventDate: Date; endDate?: Date
   imageUrl: string                // NEVER null after pipeline (see §4)
   imageSource: 'source' | 'wikimedia' | 'fallback'

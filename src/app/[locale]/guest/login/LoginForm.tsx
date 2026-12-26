@@ -20,7 +20,7 @@ export function LoginForm({ locale }: { locale: string }) {
           </div>
         </div>
         <h2 className="font-display text-2xl text-cream">{t('linkSent')}</h2>
-        <p className="font-body text-sm text-cream/50 leading-relaxed">{t('linkSentSubtitle')}</p>
+        <p className="font-body text-sm text-cream/85 leading-relaxed">{t('linkSentSubtitle')}</p>
       </div>
     )
   }
@@ -29,7 +29,7 @@ export function LoginForm({ locale }: { locale: string }) {
     <form action={action} className="space-y-5">
       <input type="hidden" name="locale" value={locale} />
       <div>
-        <label htmlFor="email" className="block text-xs font-body font-medium text-cream/50 uppercase tracking-wider mb-2">
+        <label htmlFor="email" className="block text-xs font-body font-medium text-cream/85 uppercase tracking-wider mb-2">
           {t('emailLabel')}
         </label>
         <input
@@ -40,7 +40,7 @@ export function LoginForm({ locale }: { locale: string }) {
           aria-required="true"
           autoComplete="email"
           placeholder="you@example.com"
-          className="w-full rounded-xl border border-cream/12 bg-cream/6 px-4 py-3 text-sm font-body text-cream placeholder:text-cream/25 focus:outline-none focus:ring-2 focus:ring-gold/30 transition-shadow"
+          className="w-full rounded-xl border border-cream/12 bg-cream/6 px-4 py-3 text-sm font-body text-cream placeholder:text-cream/85 focus:outline-none focus:ring-2 focus:ring-gold/30 transition-shadow"
         />
       </div>
       {state.error && (

@@ -2,6 +2,7 @@
 // vars are missing or malformed — catches deploy mistakes before traffic hits.
 // Import `env` instead of `process.env` everywhere on the server.
 
+import { siteUrl, senderEmail } from './site-url'
 import { z } from 'zod'
 
 const schema = z.object({
@@ -11,7 +12,8 @@ const schema = z.object({
   GUEST_AUTH_SECRET: z.string().min(32, 'GUEST_AUTH_SECRET must be at least 32 characters'),
   ADMIN_EMAIL: z.string().email('ADMIN_EMAIL must be a valid email'),
   RESEND_API_KEY: z.string().startsWith('re_', 'RESEND_API_KEY must start with re_'),
-  NEXT_PUBLIC_URL: z.string().url('NEXT_PUBLIC_URL must be a valid URL'),
+  NEXT_PUBLIC_URL: z.string().optional(),
+  RESEND_FROM: z.string().email().optional(),
   CRON_SECRET: z.string().min(32, 'CRON_SECRET must be at least 32 characters'),
   OWNER_WHATSAPP_NUMBER: z
     .string()
@@ -62,7 +64,7 @@ function parseEnv() {
       `Environment variable validation failed:\n${lines.join('\n')}\n\nCheck .env.example for reference.`
     )
   }
-  return result.data
+  return { ...result.data, NEXT_PUBLIC_URL: siteUrl(result.data.NEXT_PUBLIC_URL), RESEND_FROM: senderEmail(result.data.RESEND_FROM) }
 }
 
 export const env = parseEnv()

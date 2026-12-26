@@ -26,7 +26,7 @@ export default function LocaleError({
           <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
         </div>
         <h1 className="font-display text-4xl text-brown">{t('title')}</h1>
-        <p className="font-body text-charcoal/55 leading-relaxed">{t('body')}</p>
+        <p className="font-body text-charcoal/90 leading-relaxed">{t('body')}</p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Button onClick={reset} variant="primary" size="md">
             {t('retry')}
@@ -36,7 +36,7 @@ export default function LocaleError({
           </Button>
         </div>
         {error.digest && (
-          <p className="text-xs font-mono text-charcoal/30">ref: {error.digest}</p>
+          <p className="text-xs font-mono text-charcoal/90">ref: {error.digest}</p>
         )}
       </div>
     </main>

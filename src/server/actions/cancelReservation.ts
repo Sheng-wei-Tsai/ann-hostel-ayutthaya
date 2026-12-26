@@ -1,5 +1,6 @@
 'use server'
 
+import { hostel } from '@/lib/hostel'
 // Cancels a reservation. No refund logic — payment was cash on arrival.
 // Guest-initiated cancellations are blocked within 48h of check-in.
 // IMPORTANT: status flip alone does NOT free the bed×night slots — the
@@ -72,7 +73,7 @@ export async function cancelReservation(
 
   // Enforce 48h rule unless the caller is an authenticated admin
   if (!isAdmin) {
-    const checkInMs = new Date(`${reservation.checkIn}T14:00:00+07:00`).getTime()
+    const checkInMs = new Date(`${reservation.checkIn}T${hostel.checkIn}:00+07:00`).getTime()
     const hoursUntilCheckIn = (checkInMs - Date.now()) / 3_600_000
     if (hoursUntilCheckIn < 48) {
       return {

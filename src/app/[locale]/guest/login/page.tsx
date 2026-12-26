@@ -46,7 +46,7 @@ export default async function GuestLoginPage({
         <h1 className="font-display text-4xl md:text-5xl text-cream text-center mb-2 text-balance">
           {t('title')}
         </h1>
-        <p className="font-body text-sm text-cream/40 text-center mb-8 leading-relaxed">
+        <p className="font-body text-sm text-cream/85 text-center mb-8 leading-relaxed">
           {t('subtitle')}
         </p>
 
@@ -62,7 +62,7 @@ export default async function GuestLoginPage({
               <GoogleSignInButton label={t('continueWithGoogle')} locale={locale} />
               <div className="flex items-center gap-3 my-5">
                 <span className="h-px flex-1 bg-cream/10" />
-                <span className="text-xs font-body uppercase tracking-wider text-cream/30">{t('or')}</span>
+                <span className="text-xs font-body uppercase tracking-wider text-cream/85">{t('or')}</span>
                 <span className="h-px flex-1 bg-cream/10" />
               </div>
             </>

@@ -62,8 +62,7 @@ export function StickyBookBar({
         className
       )}
       aria-hidden={!visible}
-      // @ts-expect-error — `inert` is a valid HTML attribute, types lag the spec
-      inert={!visible ? '' : undefined}
+      inert={!visible}
     >
       <div
         className="flex items-center justify-between gap-3 px-4 sm:px-6 pt-3 pb-3"
@@ -71,7 +70,7 @@ export function StickyBookBar({
       >
         {pricing && (
           <div className="flex flex-col min-w-0">
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-charcoal/55 truncate">
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-charcoal/90 truncate">
               {t('summary.nights', { count: pricing.nights })} · ×{pricing.bedCount}
             </span>
             {pricing.weeklyApplied ? (
@@ -79,7 +78,7 @@ export function StickyBookBar({
                 <span className="font-display text-2xl text-brown leading-tight">
                   {formatThb(pricing.subtotalThb)}
                 </span>
-                <span className="font-mono text-[11px] text-charcoal/35 line-through tabular-nums">
+                <span className="font-mono text-[11px] text-charcoal/90 line-through tabular-nums">
                   {formatThb(originalSubtotal)}
                 </span>
               </div>
@@ -106,7 +105,7 @@ export function StickyBookBar({
               </span>
             )}
             {!pricing.weeklyApplied && !projectedWeekly && (
-              <span className="font-mono text-[11px] uppercase tracking-wider text-charcoal/45 mt-0.5 truncate">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-charcoal/90 mt-0.5 truncate">
                 ※ {t('summary.payOnArrival')}
               </span>
             )}

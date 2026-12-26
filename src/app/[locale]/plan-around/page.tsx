@@ -1,3 +1,4 @@
+import { hostel } from '@/lib/hostel'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { Suspense } from 'react'
@@ -36,7 +37,7 @@ export async function generateMetadata({
       description: t('subtitle'),
       type: 'website',
       locale,
-      siteName: 'UNIT 2 Hostel Ayutthaya',
+      siteName: hostel.name,
     },
   }
 }
@@ -71,7 +72,7 @@ export default async function PlanAroundPage({ params, searchParams }: PlanAroun
   const whatsappMsg = encodeURIComponent(
     `Hi! I'm interested in the ${durationLabels[duration]} plan from UNIT 2. Can you help me arrange a bicycle rental?`
   )
-  const whatsappUrl = `https://wa.me/66990022486?text=${whatsappMsg}`
+  const whatsappUrl = `${hostel.whatsapp}?text=${whatsappMsg}`
 
   return (
     <main id="main-content">
@@ -79,18 +80,18 @@ export default async function PlanAroundPage({ params, searchParams }: PlanAroun
       <section className="pt-14 pb-12 sm:py-20 md:py-28 px-5 text-center max-w-3xl mx-auto">
         <KranokDivider className="py-5 sm:py-6" />
         <RevealOnScroll>
-          <p className="font-body text-xs uppercase tracking-widest text-gold/70 mb-3 sm:mb-4">
+          <p className="font-body text-xs uppercase tracking-widest text-brown mb-3 sm:mb-4">
             UNIT 2 · AYUTTHAYA
           </p>
           <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-brown leading-tight mb-4 sm:mb-5 text-balance">
             {t('title')}
           </h1>
-          <p className="font-body text-base md:text-lg text-charcoal/55 leading-relaxed mb-7 sm:mb-8">
+          <p className="font-body text-base md:text-lg text-charcoal/90 leading-relaxed mb-7 sm:mb-8">
             {t('subtitle')}
           </p>
 
           {/* Summary pill row */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8 sm:mb-10 font-body text-xs text-charcoal/45">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8 sm:mb-10 font-body text-xs text-charcoal/90">
             <span className="px-3 py-1.5 rounded-full bg-sand/60 border border-sand">
               {t('summary', { stops: totalStops, totalMins: itinerary.totalMins })}
             </span>
@@ -119,7 +120,7 @@ export default async function PlanAroundPage({ params, searchParams }: PlanAroun
         {/* Bike rental note */}
         {itinerary.bikeRentalNote && (
           <RevealOnScroll>
-            <p className="mt-8 font-body text-xs text-charcoal/40 italic max-w-md mx-auto leading-relaxed">
+            <p className="mt-8 font-body text-xs text-charcoal/90 italic max-w-md mx-auto leading-relaxed">
               {locale === 'th'
                 ? itinerary.bikeRentalNote.th
                 : locale === 'zh' || locale === 'zh-TW'
@@ -204,12 +205,12 @@ export default async function PlanAroundPage({ params, searchParams }: PlanAroun
             <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
           </div>
           <h2 className="font-display text-3xl md:text-4xl text-brown mb-3">{t('mapLegend')}</h2>
-          <p className="font-body text-sm text-charcoal/45">
-            {t('mapHostelNote')}
+          <p className="font-body text-sm text-charcoal/90">
+            {t('mapHostelNote', { hostelName: hostel.name })}
           </p>
         </RevealOnScroll>
 
-        <GoogleMapEmbed height={420} className="mb-6" placeId={process.env.GOOGLE_HOSTEL_PLACE_ID} />
+        <GoogleMapEmbed height={420} className="mb-6" placeId={hostel.placeId} />
 
         {/* Static stop legend */}
         <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-2 pt-4 border-t border-sand">
@@ -223,10 +224,10 @@ export default async function PlanAroundPage({ params, searchParams }: PlanAroun
                 : place.nameEn
             return (
               <div key={stop.placeId} className="flex items-start gap-2.5 py-2">
-                <span className="font-display text-xs text-gold/50 w-5 shrink-0 tabular-nums mt-0.5">
+                <span className="font-display text-xs text-brown w-5 shrink-0 tabular-nums mt-0.5">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <span className="font-body text-sm text-charcoal/65 leading-snug">{name}</span>
+                <span className="font-body text-sm text-charcoal/90 leading-snug">{name}</span>
               </div>
             )
           })}
@@ -240,7 +241,7 @@ export default async function PlanAroundPage({ params, searchParams }: PlanAroun
           <h2 className="font-display text-2xl sm:text-3xl md:text-4xl text-cream">
             {t('ctaHeadline')}
           </h2>
-          <p className="font-body text-base text-cream/50 leading-relaxed">
+          <p className="font-body text-base text-cream/85 leading-relaxed">
             {t('ctaBody')}
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
@@ -251,7 +252,7 @@ export default async function PlanAroundPage({ params, searchParams }: PlanAroun
               asChild
               variant="outline"
               size="lg"
-              className="border-cream/20 text-cream/70 hover:bg-cream/10"
+              className="border-cream/20 text-cream/85 hover:bg-cream/10"
             >
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                 {t('ctaWhatsapp')}

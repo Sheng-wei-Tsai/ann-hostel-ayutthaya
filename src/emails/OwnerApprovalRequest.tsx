@@ -1,6 +1,8 @@
-// Owner-only email. Contains one-click approve/reject links (HMAC-signed JWTs).
+import { hostel } from '@/lib/hostel'
+// Owner-only email. Contains approve/reject links (HMAC-signed JWTs).
 // Never send to guests.
 
+import messages from '../../messages/en.json'
 import {
   Html, Head, Body, Container, Section, Heading, Text, Hr, Link, Preview, Font,
 } from '@react-email/components'
@@ -54,9 +56,9 @@ export function OwnerApprovalRequest({
               <strong>Code:</strong> {reservationCode}<br />
               <strong>Email:</strong> {guestEmail}<br />
               {guestPhone && <><strong>Phone:</strong> {guestPhone}<br /></>}
-              <strong>Check-in:</strong> {checkIn}<br />
-              <strong>Check-out:</strong> {checkOut}<br />
-              <strong>Total:</strong> {totalThb.toLocaleString()} THB (cash on arrival)
+              <strong>Check-in:</strong> {checkIn} · {hostel.checkIn}<br />
+              <strong>Check-out:</strong> {checkOut} · {hostel.checkOut}<br />
+              <strong>Total:</strong> {totalThb.toLocaleString()} THB ({messages.book.guest.cashNote})
             </Text>
           </Section>
 
@@ -101,7 +103,7 @@ export function OwnerApprovalRequest({
 
           <Hr style={{ borderColor: '#E8DCC4', margin: '24px 0' }} />
           <Section style={{ textAlign: 'center' }}>
-            <Text style={{ color: '#8FA89B', fontSize: 11 }}>© UNIT 2 Co-working Space &amp; Hostel, Ayutthaya</Text>
+            <Text style={{ color: '#8FA89B', fontSize: 11 }}>© {hostel.name}</Text>
           </Section>
         </Container>
       </Body>

@@ -40,7 +40,7 @@ export function ItineraryDayHeader({
             {label}
           </h2>
         </div>
-        <div className="flex items-center gap-4 text-xs font-body text-charcoal/40 shrink-0">
+        <div className="flex items-center gap-4 text-xs font-body text-charcoal/90 shrink-0">
           <span>{stopCount} {stopsLabel}</span>
           <span className="w-px h-3 bg-charcoal/20" />
           <span>{duration} {minutesLabel}</span>

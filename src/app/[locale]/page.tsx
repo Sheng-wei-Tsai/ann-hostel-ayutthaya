@@ -1,9 +1,11 @@
+import { hostel, hostelValues } from '@/lib/hostel'
+import { siteUrl } from '@/lib/site-url'
 import { unstable_cache } from 'next/cache'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import { Wind, Wifi, Droplets, Lock, KeyRound, Laptop, Landmark } from 'lucide-react'
+import { Wind, Wifi, Car, Droplets, Lock, KeyRound, Laptop, Landmark } from 'lucide-react'
 import { KranokDivider } from '@/components/brand/KranokDivider'
 import { LotusBreak } from '@/components/brand/LotusBreak'
 import { GlobeHeroWrapper } from '@/components/marketing/globe-hero/GlobeHeroWrapper'
@@ -12,7 +14,6 @@ import { TourCard } from '@/components/marketing/TourCard'
 import { CuratedEventCard } from '@/components/marketing/CuratedEventCard'
 import { getDb } from '@/lib/db'
 import { tours, curatedEvents } from '@db/schema'
-import type { CuratedEvent } from '@db/schema'
 import { eq, gt, and } from 'drizzle-orm'
 import { Link } from '@/lib/i18n'
 import { ROOM_PHOTOS } from '@/lib/photos'
@@ -26,33 +27,34 @@ import type { ItineraryDuration } from '@/lib/itineraries'
 
 const HOSTEL_JSONLD = {
   '@context': 'https://schema.org',
-  '@type': 'LodgingBusiness',
-  name: 'UNIT 2 Hostel Ayutthaya',
+  '@type': 'Hotel',
+  name: hostel.name,
   description:
     'Boutique hostel in the heart of Ayutthaya\'s UNESCO World Heritage city. 4-bed male and female dorms, co-working space, curated local tours.',
-  url: 'https://unit2.co',
-  telephone: '+66990022486',
+  url: siteUrl(),
+  telephone: hostel.e164,
   email: 'unittwo.ayu@gmail.com',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: '77/5, Ho Rattanachai',
-    addressLocality: 'Ayutthaya',
-    addressRegion: 'Phra Nakhon Si Ayutthaya',
-    postalCode: '13000',
+    streetAddress: hostel.street,
+    addressLocality: hostel.district,
+    addressRegion: hostel.province,
+    postalCode: hostel.postalCode,
     addressCountry: 'TH',
   },
   geo: {
     '@type': 'GeoCoordinates',
-    latitude: 14.3570,
-    longitude: 100.5777,
+    latitude: hostel.latitude,
+    longitude: hostel.longitude,
   },
   priceRange: '฿',
-  checkinTime: '14:00',
-  checkoutTime: '12:00',
+  checkinTime: hostel.checkIn,
+  checkoutTime: hostel.checkOut,
   numberOfRooms: 2,
   petsAllowed: false,
-  smokingAllowed: false,
+  hasMap: hostel.maps,
   amenityFeature: [
+    { '@type': 'LocationFeatureSpecification', name: 'Free parking', value: true },
     { '@type': 'LocationFeatureSpecification', name: 'Free WiFi', value: true },
     { '@type': 'LocationFeatureSpecification', name: 'Air Conditioning', value: true },
     { '@type': 'LocationFeatureSpecification', name: 'Lockers', value: true },
@@ -104,9 +106,9 @@ export async function generateMetadata({
   const { locale } = await params
   const meta = await getTranslations({ locale, namespace: 'home.meta' })
   const description = meta('description')
-  const title = meta('title')
+  const title = meta('title', { hostelName: hostel.name })
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: {
       canonical: `/${locale}`,
@@ -122,7 +124,7 @@ export async function generateMetadata({
       description,
       type: 'website',
       locale,
-      siteName: 'UNIT 2 Hostel Ayutthaya',
+      siteName: hostel.name,
       url: `/${locale}`,
     },
     twitter: {
@@ -209,18 +211,18 @@ function RoomsSection() {
 
                   {/* Price display */}
                   <div className="flex items-baseline gap-1.5 mb-6 sm:mb-8">
-                    <span className="font-body text-xs uppercase tracking-widest text-charcoal/45 mr-1">
+                    <span className="font-body text-xs uppercase tracking-widest text-charcoal/90 mr-1">
                       {t('from')}
                     </span>
-                    <span className="font-display text-4xl text-gold leading-none font-normal">
+                    <span className="font-display text-4xl text-brown leading-none font-normal">
                       {room.price}
                     </span>
-                    <span className="font-body text-xs text-charcoal/50 ml-1">
+                    <span className="font-body text-xs text-charcoal/90 ml-1">
                       THB {t('perNight')}
                     </span>
                   </div>
 
-                  <span className="inline-flex items-center gap-2 text-sm font-body font-semibold text-terracotta tracking-wide group-hover:gap-3 transition-all duration-fast">
+                  <span className="inline-flex items-center gap-2 text-sm font-body font-semibold text-brown tracking-wide group-hover:gap-3 transition-all duration-fast">
                     {t('viewRoom')}
                     <span aria-hidden="true" className="text-base">→</span>
                   </span>
@@ -241,6 +243,7 @@ function AmenitiesSection() {
   const amenities = [
     { key: 'ac' as const, Icon: Wind },
     { key: 'wifi' as const, Icon: Wifi },
+    { key: 'parking' as const, Icon: Car },
     { key: 'bathroom' as const, Icon: Droplets },
     { key: 'locker' as const, Icon: Lock },
     { key: 'selfCheckin' as const, Icon: KeyRound },
@@ -262,11 +265,11 @@ function AmenitiesSection() {
           {amenities.map(({ key, Icon }, i) => (
             <RevealOnScroll key={key} delay={i * 55}>
               <div className="flex items-center gap-4 sm:gap-5 py-4 sm:py-6 border-b border-cream/[0.07] group">
-                <span className="font-display text-xs text-gold/35 w-6 shrink-0 tabular-nums select-none">
+                <span className="font-display text-xs text-brown w-6 shrink-0 tabular-nums select-none">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <Icon size={17} className="text-gold/60 shrink-0 group-hover:text-gold/80 transition-colors duration-fast" strokeWidth={1.25} />
-                <span className="font-body text-sm font-medium text-cream/70 tracking-wide group-hover:text-cream/95 transition-colors duration-fast">
+                <Icon size={17} className="text-brown shrink-0 group-hover:text-brown transition-colors duration-fast" strokeWidth={1.25} />
+                <span className="font-body text-sm font-medium text-cream/85 tracking-wide group-hover:text-cream/95 transition-colors duration-fast">
                   {t(key)}
                 </span>
               </div>
@@ -280,6 +283,7 @@ function AmenitiesSection() {
 
 // Location section — two-column editorial layout
 function LocationSection() {
+  const facts = hostelValues(useLocale())
   const t = useTranslations('home.location')
 
   const distances = [t('distance1'), t('distance2'), t('distance3')]
@@ -295,8 +299,8 @@ function LocationSection() {
           <h2 className="font-display text-3xl md:text-5xl text-brown leading-tight mb-5">
             {t('title')}
           </h2>
-          <p className="font-body text-base text-charcoal/55 leading-relaxed">
-            {t('address')}
+          <p className="font-body text-base text-charcoal/90 leading-relaxed">
+            {t('address', facts)}
           </p>
         </RevealOnScroll>
 
@@ -306,7 +310,7 @@ function LocationSection() {
             <RevealOnScroll key={i} delay={i * 110}>
               <div className="flex items-start gap-4 sm:gap-5 py-5 sm:py-7 border-b border-sand/70">
                 <div className="mt-1 w-2 h-2 rounded-full bg-gold/50 shrink-0" />
-                <p className="font-body text-base text-charcoal/65 leading-relaxed">{text}</p>
+                <p className="font-body text-base text-charcoal/90 leading-relaxed">{text}</p>
               </div>
             </RevealOnScroll>
           ))}
@@ -471,7 +475,7 @@ async function ToursSection({ locale }: { locale: string }) {
             <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
           </div>
           <h2 className="font-display text-3xl md:text-5xl text-brown leading-tight mb-3">{t('title')}</h2>
-          <p className="text-base font-body text-charcoal/55">{t('subtitle')}</p>
+          <p className="text-base font-body text-charcoal/90">{t('subtitle')}</p>
         </RevealOnScroll>
 
         {/* Mobile: horizontal snap carousel. Desktop: grid with featured spanning. */}
@@ -493,7 +497,7 @@ async function ToursSection({ locale }: { locale: string }) {
         <div className="mt-8 sm:mt-10 text-center">
           <Link
             href="/tours"
-            className="text-sm font-body font-medium text-terracotta hover:underline"
+            className="text-sm font-body font-medium text-brown hover:underline"
           >
             {t('seeAll')} →
           </Link>
@@ -503,53 +507,6 @@ async function ToursSection({ locale }: { locale: string }) {
   )
 }
 
-// Static events for homepage fallback — 3 highest-impact Thai events
-function nextHomepageEvent(month: number, day: number): Date {
-  const now = new Date()
-  const candidate = new Date(Date.UTC(now.getFullYear(), month, day, 10, 0, 0))
-  return candidate > now ? candidate : new Date(Date.UTC(now.getFullYear() + 1, month, day, 10, 0, 0))
-}
-
-const STATIC_HOME_EVENTS: Omit<CuratedEvent, 'id' | 'createdAt' | 'updatedAt' | 'externalId'>[] = [
-  {
-    titleEn: 'Songkran Festival (Thai New Year)',
-    titleTh: 'เทศกาลสงกรานต์ (ปีใหม่ไทย)',
-    titleZh: '宋干节（泰国新年）',
-    descriptionEn: "Thailand's most celebrated festival. Water fights and Buddhist ceremonies. Ayutthaya's celebrations are among the most authentic in the country.",
-    descriptionTh: 'เทศกาลที่ยิ่งใหญ่ที่สุดของไทย การเล่นน้ำและพิธีกรรมทางพุทธศาสนา',
-    descriptionZh: '泰国最隆重的节日，包括泼水和佛教祈福仪式。大城的庆祝活动最具传统特色。',
-    venue: 'Ayutthaya Historical Park', city: 'Ayutthaya',
-    eventDate: nextHomepageEvent(3, 13), endDate: nextHomepageEvent(3, 15),
-    imageUrl: null, ticketUrl: 'https://tourismthailand.org',
-    priceMin: null, category: 'festival', source: 'admin', active: true,
-  },
-  {
-    titleEn: 'Loi Krathong — Festival of Lights',
-    titleTh: 'เทศกาลลอยกระทง',
-    titleZh: '水灯节',
-    descriptionEn: 'Lanterns fill the sky as locals float krathong down the Chao Phraya River. One of the most magical nights in Thailand.',
-    descriptionTh: 'โคมไฟเต็มท้องฟ้า ชาวบ้านลอยกระทงตามแม่น้ำเจ้าพระยา',
-    descriptionZh: '人们在昭披耶河上漂放莲花形水灯，夜空中灯笼飞舞。',
-    venue: 'Ayutthaya Historical Park & Chao Phraya Riverside', city: 'Ayutthaya',
-    eventDate: nextHomepageEvent(10, 5), endDate: null,
-    imageUrl: null, ticketUrl: 'https://tourismthailand.org',
-    priceMin: null, category: 'festival', source: 'admin', active: true,
-  },
-  {
-    titleEn: 'Ayutthaya World Heritage Fair',
-    titleTh: 'งานมรดกโลกอยุธยา',
-    titleZh: '大城世界遗产博览会',
-    descriptionEn: 'Annual cultural fair with sound & light shows on ancient temples, traditional performances, and Thai cuisine.',
-    descriptionTh: 'งานวัฒนธรรมประจำปี มีการแสดงแสงเสียงที่โบราณสถาน',
-    descriptionZh: '一年一度的文化盛会，有古迹声光表演和泰国美食。',
-    venue: 'Ayutthaya Historical Park', city: 'Ayutthaya',
-    eventDate: nextHomepageEvent(11, 16), endDate: nextHomepageEvent(11, 26),
-    imageUrl: null, ticketUrl: 'https://tourismthailand.org',
-    priceMin: null, category: 'cultural', source: 'admin', active: true,
-  },
-]
-
-// Explore & Arrive — previews 3 upcoming curated events with static fallback
 const getHomepageEvents = unstable_cache(
   async () => {
     const db = getDb()
@@ -573,18 +530,10 @@ async function ExploreArriveSection({ locale }: { locale: string }) {
   try {
     upcomingEvents = await getHomepageEvents()
   } catch {
-    // DB unavailable — use static fallback
+    // Leave the list empty when the database is unavailable.
   }
 
-  if (upcomingEvents.length === 0) {
-    upcomingEvents = STATIC_HOME_EVENTS.map((e, i) => ({
-      ...e,
-      id: -(i + 1),
-      createdAt: now,
-      updatedAt: now,
-      externalId: null,
-    }))
-  }
+  upcomingEvents = upcomingEvents.filter(event => new Date(event.eventDate) > now)
 
   return (
     <section className="py-16 sm:py-20 md:py-24 px-5 bg-sand/20">
@@ -596,10 +545,11 @@ async function ExploreArriveSection({ locale }: { locale: string }) {
           <h2 className="font-display text-3xl md:text-5xl text-brown leading-tight mb-3">
             {t('sectionTitle')}
           </h2>
-          <p className="text-base font-body text-charcoal/55">{t('sectionSubtitle')}</p>
+          <p className="text-base font-body text-charcoal/90">{t('sectionSubtitle')}</p>
         </RevealOnScroll>
 
         <div className="divide-y divide-gold/20 border border-gold/15 rounded-2xl px-4 sm:px-6 md:px-10 bg-cream/60">
+          {!upcomingEvents.length && <p className="py-6">{t('noEvents')}</p>}
           {upcomingEvents.map((event, i) => (
             <RevealOnScroll key={event.id} delay={i * 80}>
               <CuratedEventCard event={event} locale={locale as 'en' | 'th' | 'zh' | 'zh-TW'} variant="list" />
@@ -610,7 +560,7 @@ async function ExploreArriveSection({ locale }: { locale: string }) {
         <div className="mt-10 text-center">
           <Link
             href="/events"
-            className="text-sm font-body font-medium text-terracotta hover:underline"
+            className="text-sm font-body font-medium text-brown hover:underline"
           >
             {t('seeAll')} →
           </Link>
@@ -642,7 +592,7 @@ function PlanAroundStrip() {
           <h2 className="font-display text-3xl md:text-4xl text-brown mb-3">
             {t('homePlanTitle')}
           </h2>
-          <p className="font-body text-sm text-charcoal/50">
+          <p className="font-body text-sm text-charcoal/90">
             {t('homePlanSubtitle')}
           </p>
         </RevealOnScroll>
@@ -656,7 +606,7 @@ function PlanAroundStrip() {
                 href={`/plan-around?duration=${d}`}
                 className={cn(
                   'shrink-0 snap-start font-body text-sm px-5 py-2.5 rounded-full border transition-all duration-fast active:scale-[0.97]',
-                  'bg-transparent text-charcoal/70 border-sand hover:bg-brown hover:text-cream hover:border-brown shadow-sm',
+                  'bg-transparent text-charcoal/90 border-sand hover:bg-brown hover:text-cream hover:border-brown shadow-sm',
                 )}
               >
                 {durationLabels[d]}
@@ -673,7 +623,7 @@ function PlanAroundStrip() {
                 href={`/plan-around?duration=${d}`}
                 className={cn(
                   'inline-flex items-center justify-center font-body text-sm px-6 py-3 rounded-full border transition-all duration-fast active:scale-[0.97]',
-                  'bg-transparent text-charcoal/70 border-sand hover:bg-brown hover:text-cream hover:border-brown shadow-sm hover:shadow-float',
+                  'bg-transparent text-charcoal/90 border-sand hover:bg-brown hover:text-cream hover:border-brown shadow-sm hover:shadow-float',
                 )}
               >
                 {durationLabels[d]}
@@ -698,26 +648,23 @@ export default async function HomePage({
   const hostelPlaceId = process.env.GOOGLE_HOSTEL_PLACE_ID
   const enrichedJsonLd: Record<string, unknown> = { ...HOSTEL_JSONLD }
 
-  if (hostelPlaceId) {
+  if (hostelPlaceId === hostel.placeId) {
     const { getDb } = await import('@/lib/db')
     const { cachedPlaceDetails } = await import('@db/schema')
     const { eq } = await import('drizzle-orm')
     const db = getDb()
-    const [hostel] = await db
+    const [cachedHostel] = await db
       .select()
       .from(cachedPlaceDetails)
       .where(eq(cachedPlaceDetails.placeId, hostelPlaceId))
       .limit(1)
 
-    if (hostel) {
-      if (hostel.lat && hostel.lng) {
-        enrichedJsonLd.geo = { '@type': 'GeoCoordinates', latitude: hostel.lat, longitude: hostel.lng }
-      }
-      if (hostel.rating && hostel.userRatingCount) {
+    if (cachedHostel) {
+      if (cachedHostel.rating && cachedHostel.userRatingCount) {
         enrichedJsonLd.aggregateRating = {
           '@type': 'AggregateRating',
-          ratingValue: hostel.rating,
-          reviewCount: hostel.userRatingCount,
+          ratingValue: cachedHostel.rating,
+          reviewCount: cachedHostel.userRatingCount,
           bestRating: 5,
           worstRating: 1,
         }

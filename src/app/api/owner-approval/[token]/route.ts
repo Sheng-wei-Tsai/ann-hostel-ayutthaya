@@ -1,16 +1,18 @@
-// One-click approve / reject for the hostel owner — no admin login required.
+// Review and approve / reject for the hostel owner — no admin login required.
 // Token is an HMAC-signed JWT (48h TTL) embedded in the notification email.
 //
-// GET  /api/owner-approval/:token  — approve instantly, or show reject form
-// POST /api/owner-approval/:token  — submit reject reason
+// GET  /api/owner-approval/:token  — show decision form
+// POST /api/owner-approval/:token  — apply signed decision
 
+import messages from '../../../../../messages/en.json'
+import { rejectPendingReservation } from '@/server/actions/rejectPendingReservation'
 import { type NextRequest, NextResponse } from 'next/server'
 import { peekApprovalToken, verifyApprovalToken } from '@/lib/owner-approval-token'
 import { getDb } from '@/lib/db'
-import { reservations, guests, auditLog } from '@db/schema'
+import { reservations, guests } from '@db/schema'
 import { eq } from 'drizzle-orm'
 import { confirmReservation } from '@/server/actions/confirmReservation'
-import { sendConfirmationEmail, sendBookingRejected } from '@/lib/email-tasks'
+import { sendConfirmationEmail } from '@/lib/email-tasks'
 import { logger } from '@/lib/logger'
 import { ownerApprovalLimiter } from '@/lib/ratelimit'
 
@@ -57,7 +59,7 @@ async function loadReservation(code: string) {
   return row ?? null
 }
 
-// ─── GET — approve or show reject form ────────────────────────────────────────
+// ─── GET — show decision form ────────────────────────────────────────
 
 export async function GET(
   req: NextRequest,
@@ -71,7 +73,7 @@ export async function GET(
 
   const { token } = await params
   // Peek — verify signature/expiry without consuming the JTI.
-  // The JTI is consumed only on the terminal action (approve processes here; reject POSTs).
+  // The JTI is consumed only on the terminal action (POST only).
   const payload = await peekApprovalToken(token)
 
   if (!payload) {
@@ -101,16 +103,64 @@ export async function GET(
   }
 
   if (decision === 'approve') {
-    // Consume the token before acting — prevents double-approve from two browser tabs
-    const consumed = await verifyApprovalToken(token)
-    if (!consumed) {
-      // Token just consumed by a concurrent request — load current status and show result
-      const current = await loadReservation(code)
-      if (current?.res.status === 'confirmed') {
-        return html(`<div class="card"><h1>✓ Booking Already Approved</h1><p>Code: <span class="code">${escapeHtml(code)}</span></p><p class="muted">This link was already used.</p></div>`)
-      }
-      return html(`<div class="card"><h1>Link already used</h1><p>Log into the admin panel to manage manually.</p></div>`)
-    }
+    return html(`<div class="card"><h1>${escapeHtml(messages.ownerApprove)}</h1>
+      <p class="code">${escapeHtml(code)}</p>
+      <p>${escapeHtml(guest.fullName)} · ${escapeHtml(res.checkIn)} → ${escapeHtml(res.checkOut)}</p>
+      <form method="POST"><button class="btn approve" type="submit">${escapeHtml(messages.ownerApprove)}</button></form></div>`)
+  }
+
+  // decision === 'reject' → show form
+  const rejectActionUrl = `/api/owner-approval/${encodeURIComponent(token)}`
+  return html(
+    `<div class="card">
+      <h1>Reject booking?</h1>
+      <p>Code: <span class="code">${escapeHtml(code)}</span></p>
+      <p><strong>${escapeHtml(guest.fullName)}</strong> · ${escapeHtml(res.checkIn)} → ${escapeHtml(res.checkOut)}</p>
+      <form method="POST" action="${rejectActionUrl}">
+        <label style="font-size:14px;color:#6C5242">Reason (optional — sent to guest):</label>
+        <textarea name="reason" placeholder="e.g. Fully booked for those dates"></textarea>
+        <button type="submit" class="btn reject">Confirm Rejection</button>
+      </form>
+      <p class="muted" style="margin-top:16px">UNIT 2 Hostel · Ayutthaya</p>
+    </div>`
+  )
+}
+
+// ─── POST — process decision ─────────────────────────────────────────────────
+
+export async function POST(
+  req: NextRequest,
+  { params }: { params: Promise<{ token: string }> }
+): Promise<Response> {
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+  const { success } = await ownerApprovalLimiter.limit(`owner-approval:${ip}`)
+  if (!success) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
+  }
+
+  const { token } = await params
+  const payload = await verifyApprovalToken(token)
+
+  if (!payload) {
+    return NextResponse.json({ error: 'Invalid or expired token' }, { status: 400 })
+  }
+
+  const { code } = payload
+  const row = await loadReservation(code)
+
+  if (!row) {
+    return html(`<div class="card"><h1>Reservation not found</h1><p>Code: ${escapeHtml(code)}</p></div>`)
+  }
+
+  if (row.res.status !== 'pending_owner_approval') {
+    return html(
+      `<div class="card"><h1>Already handled</h1>
+      <p>Reservation <span class="code">${escapeHtml(code)}</span> is already <strong>${escapeHtml(row.res.status)}</strong>.</p></div>`
+    )
+  }
+
+  if (payload.decision === 'approve') {
+    const { res, guest } = row
     const result = await confirmReservation(code, 'owner-link')
     if (!result.ok) {
       logger.error('owner-approval.confirm_failed', { code, error: result.error })
@@ -141,83 +191,11 @@ export async function GET(
     )
   }
 
-  // decision === 'reject' → show form
-  const rejectActionUrl = `/api/owner-approval/${encodeURIComponent(token)}`
-  return html(
-    `<div class="card">
-      <h1>Reject booking?</h1>
-      <p>Code: <span class="code">${escapeHtml(code)}</span></p>
-      <p><strong>${escapeHtml(guest.fullName)}</strong> · ${escapeHtml(res.checkIn)} → ${escapeHtml(res.checkOut)}</p>
-      <form method="POST" action="${rejectActionUrl}">
-        <label style="font-size:14px;color:#6C5242">Reason (optional — sent to guest):</label>
-        <textarea name="reason" placeholder="e.g. Fully booked for those dates"></textarea>
-        <button type="submit" class="btn reject">Confirm Rejection</button>
-      </form>
-      <p class="muted" style="margin-top:16px">UNIT 2 Hostel · Ayutthaya</p>
-    </div>`
-  )
-}
-
-// ─── POST — process rejection ─────────────────────────────────────────────────
-
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ token: string }> }
-): Promise<Response> {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
-  const { success } = await ownerApprovalLimiter.limit(`owner-approval:${ip}`)
-  if (!success) {
-    return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
-  }
-
-  const { token } = await params
-  const payload = await verifyApprovalToken(token)
-
-  if (!payload || payload.decision !== 'reject') {
-    return NextResponse.json({ error: 'Invalid or expired token' }, { status: 400 })
-  }
-
-  const { code } = payload
-  const row = await loadReservation(code)
-
-  if (!row) {
-    return html(`<div class="card"><h1>Reservation not found</h1><p>Code: ${escapeHtml(code)}</p></div>`)
-  }
-
-  if (row.res.status !== 'pending_owner_approval') {
-    return html(
-      `<div class="card"><h1>Already handled</h1>
-      <p>Reservation <span class="code">${escapeHtml(code)}</span> is already <strong>${escapeHtml(row.res.status)}</strong>.</p></div>`
-    )
-  }
-
   const formData = await req.formData()
   const reason = (formData.get('reason') as string | null)?.trim() || undefined
 
-  const db = getDb()
-  const now = new Date()
-
-  await db.transaction(async (tx) => {
-    await tx.update(reservations)
-      .set({
-        status: 'cancelled',
-        cancelledAt: now,
-        ownerDecisionAt: now,
-        ownerDecisionNote: reason ?? null,
-        updatedAt: now,
-      })
-      .where(eq(reservations.code, code))
-
-    await tx.insert(auditLog).values({
-      actor: 'owner-link',
-      action: 'reservation.rejected',
-      entity: 'reservations',
-      entityId: row.res.id,
-      diff: { from: 'pending_owner_approval', to: 'cancelled', reason },
-    })
-  })
-
-  await sendBookingRejected(code, reason)
+  const result = await rejectPendingReservation(code, 'owner-link', reason?.slice(0, 500))
+  if (!result.ok) return NextResponse.json(result, { status: 409 })
 
   logger.info('owner-approval.rejected', { code, reason })
 

@@ -1,3 +1,5 @@
+import { hostel } from '@/lib/hostel'
+import { siteUrl } from '@/lib/site-url'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
@@ -23,7 +25,7 @@ function TranslationPending({ locale }: { locale: string }) {
   const msg = notice[locale]
   if (!msg) return null
   return (
-    <div className="bg-sand/40 border border-sand rounded-lg px-5 py-3 mb-8 text-sm text-charcoal/70">
+    <div className="bg-sand/40 border border-sand rounded-lg px-5 py-3 mb-8 text-sm text-charcoal/90">
       {msg}
     </div>
   )
@@ -40,9 +42,9 @@ export default async function TermsPage({
   return (
     <main className="bg-cream min-h-[100dvh]">
       <div className="max-w-3xl mx-auto px-5 pt-28 pb-20">
-        <p className="eyebrow text-gold/60 mb-4 uppercase tracking-widest text-xs">Legal</p>
+        <p className="eyebrow text-brown mb-4 uppercase tracking-widest text-xs">Legal</p>
         <h1 className="font-display text-4xl md:text-5xl text-charcoal mb-2">{t('termsTitle')}</h1>
-        <p className="text-sm text-charcoal/40 mb-10">Effective: {EFFECTIVE_DATE}</p>
+        <p className="text-sm text-charcoal/90 mb-10">Effective: {EFFECTIVE_DATE}</p>
 
         <TranslationPending locale={locale} />
 
@@ -51,7 +53,7 @@ export default async function TermsPage({
           <section>
             <h2 className="font-display text-xl text-charcoal mb-3">1. The Booking</h2>
             <p>
-              When you submit a booking request on unit2.co, your selected beds are placed in a
+              When you submit a booking request on {new URL(siteUrl()).hostname}, your selected beds are placed in a
               <strong> pending hold</strong> for up to 48 hours while the owner reviews your request.
               No payment is taken at this stage.
             </p>
@@ -103,8 +105,8 @@ export default async function TermsPage({
           <section>
             <h2 className="font-display text-xl text-charcoal mb-3">5. Check-in &amp; Check-out</h2>
             <ul className="list-disc pl-5 space-y-1.5">
-              <li>Check-in: from 14:00 (self-check-in available with lockbox code sent in confirmation email).</li>
-              <li>Check-out: by 11:00.</li>
+              <li>Check-in: from {hostel.checkIn} (self-check-in available with lockbox code sent in confirmation email).</li>
+              <li>Check-out: by {hostel.checkOut}.</li>
               <li>Early check-in and late check-out subject to availability — contact us in advance.</li>
             </ul>
           </section>
@@ -140,7 +142,7 @@ export default async function TermsPage({
           <section>
             <h2 className="font-display text-xl text-charcoal mb-3">9. Contact</h2>
             <p>
-              UNIT 2 Co-working Space &amp; Hostel — <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold underline">{CONTACT_EMAIL}</a>
+              UNIT 2 Co-working Space &amp; Hostel — <a href={`mailto:${CONTACT_EMAIL}`} className="text-brown underline">{CONTACT_EMAIL}</a>
             </p>
           </section>
 

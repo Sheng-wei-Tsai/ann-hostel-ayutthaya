@@ -53,17 +53,13 @@ export async function POST(request: NextRequest) {
 // GET — validate magic link, create session, redirect to admin dashboard
 export async function GET(request: NextRequest) {
   const token = new URL(request.url).searchParams.get('token')
-  if (!token) {
-    return NextResponse.redirect(new URL('/admin/login', env.NEXT_PUBLIC_URL))
-  }
+  if (!token) return new Response(null, { status: 307, headers: { Location: '/admin/login' } })
 
   const valid = await verifyMagicLinkToken(token)
   if (!valid) {
     logger.warn('admin.magic_link_invalid', {})
-    return NextResponse.redirect(
-      new URL('/admin/login?error=invalid_token', env.NEXT_PUBLIC_URL)
-    )
+    return new Response(null, { status: 307, headers: { Location: '/admin/login?error=invalid_token' } })
   }
 
-  return NextResponse.redirect(new URL('/admin', env.NEXT_PUBLIC_URL))
+  return new Response(null, { status: 307, headers: { Location: '/admin' } })
 }

@@ -96,10 +96,10 @@ export function BedSeatMap({
     return (
       <div>
         <div className="flex items-baseline justify-between mb-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-charcoal/50">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-charcoal/90">
             {roomLabel}
           </p>
-          <span className="font-display text-xs lowercase text-charcoal/30 tabular-nums">— {roomNumeral}</span>
+          <span className="font-display text-xs lowercase text-charcoal/90 tabular-nums">— {roomNumeral}</span>
         </div>
         <div className="grid grid-cols-4 gap-px bg-charcoal/10">
           {group.map((bed) => {
@@ -162,7 +162,7 @@ export function BedSeatMap({
       {renderBedGroup(femaleBeds, t('femaleDorm') ?? 'Female Dorm', 'ii')}
 
       {/* Legend */}
-      <div className="lg:col-span-2 pt-6 border-t border-charcoal/10 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[10px] uppercase tracking-wider text-charcoal/50">
+      <div className="lg:col-span-2 pt-6 border-t border-charcoal/10 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[10px] uppercase tracking-wider text-charcoal/90">
         <span className="flex items-center gap-2">
           <span aria-hidden className="inline-block h-2 w-2 border border-charcoal/30" />
           {t('available')}
@@ -171,11 +171,11 @@ export function BedSeatMap({
           <span aria-hidden className="inline-block h-2 w-2 bg-brown" />
           {t('selected')}
         </span>
-        <span className="flex items-center gap-2 text-charcoal/30">
+        <span className="flex items-center gap-2 text-charcoal/90">
           <Lock size={9} strokeWidth={1.25} aria-hidden />
           {t('booked')}
         </span>
-        <span className="flex items-center gap-2 text-charcoal/30">
+        <span className="flex items-center gap-2 text-charcoal/90">
           <Wrench size={9} strokeWidth={1.25} aria-hidden />
           {t('unavailable')}
         </span>

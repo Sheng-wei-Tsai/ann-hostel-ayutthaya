@@ -1,13 +1,14 @@
 'use client'
 
+import { hostel } from '@/lib/hostel'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { markerVisibility } from './cameraPath'
 
 // Ayutthaya: 14.35°N, 100.58°E
-const LAT = 14.35 * (Math.PI / 180)
-const LON = 100.58 * (Math.PI / 180)
+const LAT = hostel.latitude * (Math.PI / 180)
+const LON = hostel.longitude * (Math.PI / 180)
 
 function latLonToVec3(lat: number, lon: number, r: number): THREE.Vector3 {
   const phi   = Math.PI + lon

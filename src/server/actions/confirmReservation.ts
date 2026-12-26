@@ -1,13 +1,13 @@
-'use server'
+// Internal transaction only. Callers authenticate via an admin session or signed owner token.
 
 // Confirms a reservation after owner approval.
 // Idempotent on reservationCode — safe to retry.
 // FOR UPDATE on reservation row prevents concurrent double-confirm.
-// FOR UPDATE SKIP LOCKED on lockbox prevents double-assignment.
+// FOR UPDATE on lockbox prevents double-assignment.
 
 import { eq, isNull, and } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
-import { reservations, lockboxCodes, auditLog } from '@db/schema'
+import { reservations, reservationBeds, lockboxCodes, auditLog } from '@db/schema'
 import { logger } from '@/lib/logger'
 
 export type ConfirmReservationResult =
@@ -26,7 +26,7 @@ export async function confirmReservation(
     await db.transaction(async (tx) => {
       // Lock the row for this transaction — prevents concurrent confirms from racing
       const [reservation] = await tx
-        .select({ id: reservations.id, status: reservations.status })
+        .select({ id: reservations.id, status: reservations.status, expires: reservations.pendingExpiresAt })
         .from(reservations)
         .where(eq(reservations.code, reservationCode))
         .for('update')
@@ -43,6 +43,10 @@ export async function confirmReservation(
         throw new Error(`INVALID_STATUS:${reservation.status}`)
       }
 
+      if (reservation.expires && reservation.expires <= new Date()) {
+        throw new Error('INVALID_STATUS:expired')
+      }
+
       await tx
         .update(reservations)
         .set({
@@ -53,27 +57,28 @@ export async function confirmReservation(
         })
         .where(eq(reservations.id, reservation.id))
 
-      // FOR UPDATE + IS NULL guard in the UPDATE prevents double-assignment under concurrency.
-      // If another transaction claims the lockbox between our SELECT and UPDATE, the UPDATE
-      // affects 0 rows and we fall through to the EXHAUSTED alert.
-      const [available] = await tx
-        .select({ id: lockboxCodes.id })
-        .from(lockboxCodes)
-        .where(isNull(lockboxCodes.reservationId))
-        .for('update')
-        .limit(1)
+      const nights = await tx.select({ bedId: reservationBeds.bedId }).from(reservationBeds)
+        .where(eq(reservationBeds.reservationId, reservation.id))
+      for (const bedId of new Set(nights.map(n => n.bedId).sort((a, b) => a - b))) {
+        const [available] = await tx
+          .select({ id: lockboxCodes.id })
+          .from(lockboxCodes)
+          .where(and(eq(lockboxCodes.bedId, bedId), isNull(lockboxCodes.reservationId)))
+          .for('update')
+          .limit(1)
 
-      if (available) {
-        const assigned = await tx
-          .update(lockboxCodes)
-          .set({ reservationId: reservation.id, assignedAt: new Date() })
-          .where(and(eq(lockboxCodes.id, available.id), isNull(lockboxCodes.reservationId)))
-          .returning({ id: lockboxCodes.id })
-        if (!assigned[0]) {
+        if (available) {
+          const assigned = await tx
+            .update(lockboxCodes)
+            .set({ reservationId: reservation.id, assignedAt: new Date() })
+            .where(and(eq(lockboxCodes.id, available.id), isNull(lockboxCodes.reservationId)))
+            .returning({ id: lockboxCodes.id })
+          if (!assigned[0]) {
+            logger.alert('LOCKBOX_CODES_EXHAUSTED', { reservationId: reservation.id, code: reservationCode })
+          }
+        } else {
           logger.alert('LOCKBOX_CODES_EXHAUSTED', { reservationId: reservation.id, code: reservationCode })
         }
-      } else {
-        logger.alert('LOCKBOX_CODES_EXHAUSTED', { reservationId: reservation.id, code: reservationCode })
       }
 
       await tx.insert(auditLog).values({

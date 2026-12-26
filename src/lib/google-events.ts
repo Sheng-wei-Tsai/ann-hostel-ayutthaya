@@ -3,10 +3,9 @@
 // of any single free source. Free tier: 100 searches/month (cached repeats are free).
 // https://serpapi.com/google-events-api
 //
-// Falls back to the static Thai festival calendar when SERPAPI_KEY is absent or a call fails.
+// Missing or unavailable providers return an empty list, never projected festival dates.
 
 import type { ParsedEvent } from '@/lib/ticketmaster'
-import { getStaticFestivalFallback } from '@/lib/ticketmaster'
 import { logger } from '@/lib/logger'
 
 const SERPAPI_BASE = 'https://serpapi.com/search.json'
@@ -156,8 +155,8 @@ async function fetchQuery(apiKey: string, q: string): Promise<RawGoogleEvent[]> 
 export async function fetchGoogleEvents(): Promise<ParsedEvent[]> {
   const apiKey = process.env.SERPAPI_KEY
   if (!apiKey) {
-    logger.info('google_events.no_api_key — using static festival fallback')
-    return getStaticFestivalFallback()
+    logger.info('google_events.no_api_key')
+    return []
   }
 
   try {
@@ -173,12 +172,12 @@ export async function fetchGoogleEvents(): Promise<ParsedEvent[]> {
 
     const events = [...byId.values()]
     if (events.length === 0) {
-      logger.info('google_events.empty — using static festival fallback')
-      return getStaticFestivalFallback()
+      logger.info('google_events.empty')
+      return []
     }
     return events
   } catch (err) {
     logger.error('google_events.fetch_error', { error: String(err) })
-    return getStaticFestivalFallback()
+    return []
   }
 }

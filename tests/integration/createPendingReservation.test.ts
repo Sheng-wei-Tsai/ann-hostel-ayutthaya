@@ -410,3 +410,8 @@ describe('createPendingReservation', () => {
     expect(bedNightRows.length).toBe(1)
   })
 })
+
+it.each(['2001-01-01', '2027-02-30'])('rejects invalid or past arrival %s before querying inventory', async checkIn => {
+  const result = await createPendingReservation(makeInput({ checkIn, checkOut: checkIn === '2001-01-01' ? '2001-01-02' : '2027-03-05', bedIds: [1] }))
+  expect(result.ok).toBe(false)
+})

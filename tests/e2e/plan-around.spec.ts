@@ -2,7 +2,7 @@
 // Tests the pre-generated itinerary picker and place cards at /[locale]/plan-around
 
 import { test, expect } from '@playwright/test'
-import { assertNoA11yViolations } from './helpers'
+import { assertNoA11yViolations, dismissConsent } from './helpers'
 
 test.describe('Plan Around page — EN', () => {
   test('loads default (3hr) itinerary', async ({ page }) => {
@@ -21,6 +21,7 @@ test.describe('Plan Around page — EN', () => {
 
   test('duration picker switches plan via URL', async ({ page }) => {
     await page.goto('/en/plan-around')
+    await dismissConsent(page)
     await page.getByRole('tab', { name: '1 day' }).click()
     await expect(page).toHaveURL(/duration=1d/)
     // 1-day plan has more stops than 3hr

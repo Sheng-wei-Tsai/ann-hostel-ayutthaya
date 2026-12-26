@@ -1,6 +1,7 @@
+import { hostel, hostelValues } from '@/lib/hostel'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { Phone, Mail, Instagram, ArrowRight, MessageCircle, MessageSquare, Facebook, MapPin, ArrowUpRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -20,6 +21,7 @@ export async function generateMetadata({
 }
 
 function AboutContent() {
+  const facts = hostelValues(useLocale())
   const t = useTranslations('about')
 
   const stats = [
@@ -33,9 +35,9 @@ function AboutContent() {
     {
       key: 'whatsapp',
       Icon: MessageCircle,
-      href: 'https://wa.me/66990022486',
+      href: hostel.whatsapp,
       label: t('contact.whatsappLabel'),
-      value: t('contact.whatsappValue'),
+      value: t('contact.whatsappValue', facts),
       external: true,
     },
     {
@@ -65,9 +67,9 @@ function AboutContent() {
     {
       key: 'phone',
       Icon: Phone,
-      href: `tel:${t('contact.phone')}`,
+      href: hostel.tel,
       label: t('contact.title'),
-      value: t('contact.phone'),
+      value: t('contact.phone', facts),
       external: false,
     },
     {
@@ -97,11 +99,11 @@ function AboutContent() {
         <div className="relative max-w-content mx-auto px-5 pt-24 pb-0 sm:pt-28">
           <RevealOnScroll>
             <div className="max-w-3xl">
-              <p className="eyebrow text-gold/60 mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA · THAILAND</p>
+              <p className="eyebrow text-cream mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA · THAILAND</p>
               <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-[1.05] mb-5 sm:mb-6 text-balance">
                 {t('title')}
               </h1>
-              <p className="font-body text-base sm:text-lg text-cream/50 max-w-xl leading-relaxed">
+              <p className="font-body text-base sm:text-lg text-cream/85 max-w-xl leading-relaxed">
                 {t('tagline')}
               </p>
             </div>
@@ -122,7 +124,7 @@ function AboutContent() {
                   )}
                 >
                   <div className="font-display text-3xl sm:text-4xl text-gold leading-none mb-1">{value}</div>
-                  <div className="text-[11px] sm:text-xs font-body text-cream/40 uppercase tracking-widest">{label}</div>
+                  <div className="text-[11px] sm:text-xs font-body text-cream/85 uppercase tracking-widest">{label}</div>
                 </div>
               ))}
             </div>
@@ -142,7 +144,7 @@ function AboutContent() {
                 <h2 className="font-display text-4xl md:text-5xl text-brown mb-8 leading-tight text-balance">
                   {t('storyTitle')}
                 </h2>
-                <p className="font-body text-charcoal/65 leading-relaxed text-lg">
+                <p className="font-body text-charcoal/90 leading-relaxed text-lg">
                   {t('story')}
                 </p>
               </div>
@@ -177,7 +179,7 @@ function AboutContent() {
             {t('pullQuote')}
           </blockquote>
           <div className="mt-10 w-12 h-px bg-gold/40 mx-auto" />
-          <p className="mt-4 eyebrow text-gold/40">UNIT 2 HOSTEL · AYUTTHAYA</p>
+          <p className="mt-4 eyebrow text-cream">UNIT 2 HOSTEL · AYUTTHAYA</p>
         </RevealOnScroll>
       </section>
 
@@ -206,8 +208,8 @@ function AboutContent() {
                 <h2 className="font-display text-4xl md:text-5xl text-brown mb-8 leading-tight text-balance">
                   {t('selfCheckinTitle')}
                 </h2>
-                <p className="font-body text-charcoal/65 leading-relaxed text-lg mb-8">
-                  {t('selfCheckinText')}
+                <p className="font-body text-charcoal/90 leading-relaxed text-lg mb-8">
+                  {t('selfCheckinText', facts)}
                 </p>
                 <Link
                   href="/self-checkin"
@@ -232,7 +234,7 @@ function AboutContent() {
               <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
             </div>
             <h2 className="font-display text-3xl sm:text-4xl text-brown mb-3">{t('contact.title')}</h2>
-            <p className="font-body text-sm sm:text-base text-charcoal/55 max-w-md mx-auto">
+            <p className="font-body text-sm sm:text-base text-charcoal/90 max-w-md mx-auto">
               {t('contact.subtitle')}
             </p>
           </RevealOnScroll>
@@ -266,12 +268,12 @@ function AboutContent() {
                   <MapPin size={24} strokeWidth={1.5} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="eyebrow text-gold/70 mb-2">{t('contact.addressTitle')}</p>
+                  <p className="eyebrow text-brown mb-2">{t('contact.addressTitle')}</p>
                   <p className="font-display text-2xl sm:text-3xl text-brown leading-tight mb-1 text-balance">
-                    {t('contact.soi')}
+                    {t('contact.soi', facts)}
                   </p>
-                  <p className="font-body text-sm text-charcoal/60">
-                    {t('contact.addressFull')}
+                  <p className="font-body text-sm text-charcoal/90">
+                    {t('contact.addressFull', facts)}
                   </p>
                 </div>
                 <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-gold/40 px-4 py-2 text-xs font-body font-medium tracking-[0.08em] uppercase text-brown group-hover:bg-gold/15 group-hover:border-gold/70 transition-colors duration-base">
@@ -296,12 +298,12 @@ function AboutContent() {
                     <Icon size={18} className="text-celadon group-hover:text-brown transition-colors duration-fast" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs eyebrow text-charcoal/40 mb-0.5">{label}</p>
+                    <p className="text-xs eyebrow text-charcoal/90 mb-0.5">{label}</p>
                     <p className="font-body text-sm font-medium text-charcoal group-hover:text-brown transition-colors duration-fast truncate">
                       {value}
                     </p>
                   </div>
-                  <ArrowRight size={14} className="text-charcoal/20 group-hover:text-brown/60 shrink-0 transition-colors duration-fast" />
+                  <ArrowRight size={14} className="text-charcoal/20 group-hover:text-brown shrink-0 transition-colors duration-fast" />
                 </a>
               </RevealOnScroll>
             ))}
@@ -312,7 +314,7 @@ function AboutContent() {
   )
 }
 
-const MAPS_URL = 'https://maps.app.goo.gl/Db9vsTvzqVaszwa77?g_st=ic'
+const MAPS_URL = hostel.maps
 
 export default function AboutPage() {
   return <AboutContent />

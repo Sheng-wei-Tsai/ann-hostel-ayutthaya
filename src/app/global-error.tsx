@@ -1,5 +1,6 @@
 'use client'
 
+import { hostel } from '@/lib/hostel'
 import { useEffect } from 'react'
 
 export default function GlobalError({
@@ -18,7 +19,7 @@ export default function GlobalError({
   return (
     <html lang="en">
       <head>
-        <title>Something went wrong | UNIT 2 Hostel Ayutthaya</title>
+        <title>Something went wrong | {hostel.name}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#7B5E1A" />
       </head>

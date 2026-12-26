@@ -1,5 +1,6 @@
 'use client'
 
+import messages from '../../../../messages/en.json'
 import { useActionState } from 'react'
 import { sendMagicLink } from '@/server/actions/sendMagicLink'
 import { Button } from '@/components/ui/button'
@@ -15,7 +16,7 @@ export function LoginForm() {
         <CheckCircle size={40} className="text-celadon mx-auto mb-4" />
         <h2 className="font-display text-xl text-brown mb-2">Check your email</h2>
         <p className="font-body text-sm text-charcoal/60">
-          A sign-in link has been sent. It expires in 24 hours.
+          {messages.adminLinkSent}
         </p>
       </div>
     )

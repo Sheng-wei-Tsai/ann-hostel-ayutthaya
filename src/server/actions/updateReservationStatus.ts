@@ -1,5 +1,7 @@
 'use server'
 
+import { cancelReservation } from './cancelReservation'
+import { approveReservation } from './approveReservation'
 import { z } from 'zod'
 import { revalidatePath } from 'next/cache'
 import { getDb } from '@/lib/db'
@@ -57,8 +59,8 @@ export async function updateReservationStatus(
   const extra: Record<string, unknown> = {}
   if (status === 'checkedin') extra.checkedInAt = now
   if (status === 'checkedout') extra.checkedOutAt = now
-  if (status === 'cancelled') extra.cancelledAt = now
-  if (status === 'confirmed') extra.confirmedAt = now
+  if (status === 'cancelled') return cancelReservation(code)
+  if (status === 'confirmed') return approveReservation({ code })
 
   await db.transaction(async (tx) => {
     await tx

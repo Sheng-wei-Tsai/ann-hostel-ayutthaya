@@ -50,7 +50,7 @@ export async function peekApprovalToken(
 /**
  * Verifies and consumes the token. Returns payload or null on any failure.
  * Second call with the same token returns null (replay protection).
- * Use only for terminal actions (approve GET action, reject POST).
+ * Use only for terminal actions (approve or reject POST).
  */
 export async function verifyApprovalToken(
   token: string

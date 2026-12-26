@@ -12,15 +12,13 @@ import { useAvailabilityStream } from '@/lib/hooks/useAvailabilityStream'
 import { DateRangePicker } from '@/components/booking/DateRangePicker'
 import { Link } from '@/lib/i18n'
 
-function toYMD(d: Date): string {
-  return d.toISOString().slice(0, 10)
-}
+import { bangkokDate, countAvailableBeds } from '@/lib/stay-window'
 
 export function AvailabilitySection() {
   const t = useTranslations('home.availability')
 
-  const today = toYMD(new Date())
-  const defaultOut = toYMD(new Date(Date.now() + 2 * 86_400_000))
+  const today = bangkokDate(new Date())
+  const defaultOut = bangkokDate(new Date(Date.now() + 2 * 86_400_000))
 
   const [checkIn, setCheckIn] = useState<string | null>(today)
   const [checkOut, setCheckOut] = useState<string | null>(defaultOut)
@@ -31,10 +29,7 @@ export function AvailabilitySection() {
     enabled: !!(checkIn && checkOut),
   })
 
-  // Count available beds across all genders for the selected range
-  const uniqueAvailableBeds = new Set(
-    beds.filter((b) => b.status === 'available').map((b) => b.bedId)
-  ).size
+  const uniqueAvailableBeds = checkIn && checkOut ? countAvailableBeds(beds, checkIn, checkOut) : 0
 
   const allBooked = beds.length > 0 && uniqueAvailableBeds === 0
   const hasSelection = !!(checkIn && checkOut)
@@ -61,7 +56,7 @@ export function AvailabilitySection() {
             />
             <h2 className="font-display text-3xl md:text-4xl text-brown">{t('title')}</h2>
           </div>
-          <p className="text-sm font-body text-charcoal/55 italic">{t('subtitle')}</p>
+          <p className="text-sm font-body text-charcoal/90 italic">{t('subtitle')}</p>
         </div>
 
         <div className="max-w-md mx-auto space-y-5">
@@ -80,7 +75,7 @@ export function AvailabilitySection() {
           {/* Loading state — editorial strip placeholder */}
           {isLoading && (
             <div
-              className="border-y border-gold/25 py-6 flex items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-charcoal/40"
+              className="border-y border-gold/25 py-6 flex items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-charcoal/90"
               aria-live="polite"
               aria-busy="true"
             >
@@ -96,7 +91,7 @@ export function AvailabilitySection() {
               className="border-y border-error/30 py-6 text-center"
               aria-live="polite"
             >
-              <p className="text-sm font-body text-charcoal/65">{t('loadFailed')}</p>
+              <p className="text-sm font-body text-charcoal/90">{t('loadFailed')}</p>
             </div>
           )}
 
@@ -109,10 +104,10 @@ export function AvailabilitySection() {
               {allBooked ? (
                 <>
                   <div className="flex items-baseline gap-4">
-                    <span className="font-display text-5xl leading-none text-terracotta tabular-nums">0</span>
-                    <span className="font-display text-xl text-terracotta">{t('allBooked')}</span>
+                    <span className="font-display text-5xl leading-none text-brown tabular-nums">0</span>
+                    <span className="font-display text-xl text-brown">{t('allBooked')}</span>
                   </div>
-                  <p className="text-sm font-body text-charcoal/55 italic text-right">{t('justTaken')}</p>
+                  <p className="text-sm font-body text-charcoal/90 italic text-right">{t('justTaken')}</p>
                 </>
               ) : (
                 <>
@@ -120,11 +115,11 @@ export function AvailabilitySection() {
                     <span className="font-display text-5xl leading-none text-brown tabular-nums">
                       {uniqueAvailableBeds}
                     </span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-charcoal/45">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-charcoal/90">
                       {uniqueAvailableBeds === 1 ? t('bedsLabelOne') : t('bedsLabel')}
                     </span>
                   </p>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-gold whitespace-nowrap">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-brown whitespace-nowrap">
                     350 THB · {t('perNightLabel')}
                   </p>
                 </>
@@ -143,7 +138,7 @@ export function AvailabilitySection() {
               </span>
               <span
                 aria-hidden
-                className="font-mono text-base text-cream/70 transition-transform duration-200 group-hover:translate-x-1"
+                className="font-mono text-base text-cream/85 transition-transform duration-200 group-hover:translate-x-1"
               >
                 →
               </span>

@@ -1,5 +1,5 @@
 // E2E: Public page smoke tests — all routes load and are accessible.
-// Tests run against the dev server (no DB required for static/marketing pages).
+// Tests run against a production build with the disposable database.
 
 import { test, expect } from '@playwright/test'
 import { assertNoA11yViolations } from './helpers'
@@ -9,6 +9,7 @@ const PUBLIC_ROUTES = [
   { path: '/en/about', name: 'About' },
   { path: '/en/contact', name: 'Contact' },
   { path: '/en/faq', name: 'FAQ' },
+  { path: '/en/cookies', name: 'Cookies' },
   { path: '/en/location', name: 'Location' },
   { path: '/en/coworking', name: 'Co-working' },
   { path: '/en/tours', name: 'Tours' },
@@ -25,6 +26,12 @@ for (const { path, name } of PUBLIC_ROUTES) {
     const response = await page.goto(path)
     expect(response?.status()).toBeLessThan(400)
     await expect(page).toHaveTitle(/.+/)
+    if (path === '/en/cookies') {
+      const table = page.getByRole('region', { name: 'Cookies We Use' })
+      await table.focus()
+      await expect(table).toBeFocused()
+    }
+    if (path === '/en/cookies' || path === '/en/faq') await assertNoA11yViolations(page)
   })
 }
 
@@ -40,13 +47,13 @@ for (const { path, name } of ROOM_ROUTES) {
 test('Home page has key content', async ({ page }) => {
   await page.goto('/en')
   // Page should have the hostel name visible
-  await expect(page.getByText(/UNIT 2/i).first()).toBeVisible()
+  await expect(page.getByRole('contentinfo').getByText('Unit2 Hostel Ayutthaya', { exact: true })).toBeVisible()
 })
 
 test('About page shows contact info', async ({ page }) => {
   await page.goto('/en/about')
-  // Phone number from CLAUDE.md
-  await expect(page.getByText(/990022486/).first()).toBeVisible()
+  // Verified international telephone number
+  await expect(page.getByText('+66 99 002 2486', { exact: true }).first()).toBeVisible()
 })
 
 test('Contact page renders', async ({ page }) => {
@@ -68,18 +75,18 @@ test('404 page — invalid route returns 404', async ({ page }) => {
 
 test('Home page has no critical accessibility violations', async ({ page }) => {
   await page.goto('/en')
-  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('contentinfo')).toBeVisible()
   await assertNoA11yViolations(page)
 })
 
 test('About page has no critical accessibility violations', async ({ page }) => {
   await page.goto('/en/about')
-  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('contentinfo')).toBeVisible()
   await assertNoA11yViolations(page)
 })
 
 test('Contact page has no critical accessibility violations', async ({ page }) => {
   await page.goto('/en/contact')
-  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('contentinfo')).toBeVisible()
   await assertNoA11yViolations(page)
 })

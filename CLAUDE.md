@@ -9,14 +9,15 @@
 
 | Field | Value |
 |---|---|
-| **Product** | UNIT 2 Co-working Space & Hostel — online booking platform |
-| **Address** | 77/5, Ho Ratthanachai, Ayutthaya, Thailand |
-| **Phone** | +66 990022486 |
+| **Product** | Unit2 Hostel Ayutthaya — online booking platform |
+| **Address** | 77 5, Ho Rattanachai, Phra Nakhon Si Ayutthaya District, Phra Nakhon Si Ayutthaya 13000, Thailand |
+| **Phone** | +66 99 002 2486 |
+| **Stay** | Check-in 14:00 and checkout 12:00 local time. Google Maps facts and pin live in `src/lib/hostel.ts`. |
 | **Email** | unittwo.ayu@gmail.com |
 | **Instagram** | Unit2 Hostel Ayutthaya |
 | **Capacity** | 8 beds — 4-Bed Male Dorm (bunk, beds A–D) + 4-Bed Female Dorm (single, beds A–D) |
-| **Price** | 350 THB / person / night |
-| **Stack** | Next.js 15.3 App Router · Tailwind v4 · shadcn/ui · Drizzle + Neon · Resend · Vercel Fluid Compute |
+| **Price** | Current code: 350 THB per bed/night, 300 for 7+ nights. Owner review pending |
+| **Stack** | Next.js 15.5 App Router · Tailwind v4 · shadcn/ui · Drizzle + Neon · Resend · Vercel Fluid Compute |
 | **Languages** | EN (`/en`) · TH (`/th`) · zh-CN (`/zh`) |
 | **Repo root** | `ann_hostel_in_ayutthaya/` |
 
@@ -26,17 +27,17 @@
 
 ```bash
 # 1. Install
-pnpm install
+pnpm install --frozen-lockfile  # pnpm 10, Node 22
 
 # 2. Environment
 cp .env.example .env.local
 # Fill: DATABASE_URL, AUTH_SECRET, GUEST_AUTH_SECRET, ADMIN_EMAIL,
-#       RESEND_API_KEY, NEXT_PUBLIC_URL, CRON_SECRET, OWNER_WHATSAPP_NUMBER
+#       RESEND_API_KEY, RESEND_FROM, NEXT_PUBLIC_URL, CRON_SECRET, OWNER_WHATSAPP_NUMBER
 
 # 3. Database
 pnpm db:generate    # generate migration files from schema
 pnpm db:migrate     # apply to local/dev Neon branch
-pnpm db:seed        # seed rooms, beds, tours
+pnpm db:seed        # local rooms, beds, sample tours and admin only
 
 # 4. Dev server
 pnpm dev            # http://localhost:3000  (redirects to /en)
@@ -50,6 +51,8 @@ pnpm verify
 
 ---
 
+The verification script builds before E2E. Lighthouse is a manual check. Use `pnpm exec playwright install chromium webkit` before the browser suite. Never run build and dev against the same .next directory.
+
 ## All pnpm Scripts
 
 | Script | What it does | When to run |
@@ -59,11 +62,11 @@ pnpm verify
 | `pnpm start` | Run production build locally | After `build` |
 | `pnpm test` | Vitest in watch mode | During development |
 | `pnpm test:run` | Vitest single-pass (unit + integration) | CI |
-| `pnpm test:e2e` | Playwright headless | CI |
+| `pnpm test:e2e` | Playwright on localhost HTTPS (OpenSSL, run pnpm build first) | CI |
 | `pnpm test:e2e:ui` | Playwright with UI debugger | Debugging e2e |
-| `pnpm verify` | typecheck + lint + test:run + test:e2e + lighthouse-ci | Before every commit |
+| `pnpm verify` | typecheck + lint + translate:check + test:run + build + test:e2e | Before every commit |
 | `pnpm typecheck` | `tsc --noEmit` strict mode | After changing types |
-| `pnpm lint` | eslint + eslint-plugin-tailwindcss | After changing code |
+| `pnpm lint` | next lint | After changing code |
 | `pnpm lint:fix` | eslint --fix | After changing code |
 | `pnpm db:generate` | Drizzle Kit generate migrations | After editing `db/schema.ts` |
 | `pnpm db:migrate` | Apply pending migrations | After `db:generate` |
@@ -87,7 +90,7 @@ scripts/                  — one-time or CI utility scripts
 src/app/                  — Next.js App Router pages and API routes
 src/app/[locale]/         — all user-facing pages, locale-prefixed
 src/app/admin/            — owner admin panel (auth-gated)
-src/app/api/              — API routes (availability stream, webhooks, cron)
+src/app/api/              — API routes (availability stream, owner decisions, auth, cron)
 src/components/ui/        — shadcn/ui base components (do not edit manually)
 src/components/brand/     — Logo, KranokDivider, LotusBreak, TempleWatermark
 src/components/booking/   — DateRangePicker, BedSeatMap, StickyBookBar, CheckoutForm
@@ -138,7 +141,7 @@ Client Component
       → src/lib/db.ts (Drizzle client)
       → src/lib/availability.ts (pure, no DB)
       → src/lib/pricing.ts (pure, no DB)
-      → src/lib/stripe.ts
+      → src/lib/email-tasks.ts
       → src/lib/resend.ts
 
 API Routes (src/app/api/)
@@ -150,7 +153,7 @@ Server Component
 ```
 
 **Forbidden:**
-- `src/components/` importing from `src/server/`
+- `src/components/` importing server internals other than exported server actions from `src/server/`
 - `src/app/api/` importing from `src/components/`
 - `src/lib/` importing from `src/app/` or `src/components/`
 - Circular imports of any kind
@@ -160,9 +163,9 @@ Server Component
 ## Adding a New Page
 
 1. Create the file at `src/app/[locale]/<slug>/page.tsx`.
-2. Add the route to `src/lib/i18n.ts` route list.
+2. Check `src/lib/nav.ts` and `src/app/sitemap.ts` for public links. Locale routing lives in `src/lib/i18n.ts`.
 3. Add translation keys to `messages/en.json` under the route namespace.
-4. Run `pnpm translate:check` — it will fail. Add stub translations to `messages/th.json` and `messages/zh.json`.
+4. Run `pnpm translate:check` — it will fail. Add complete translations to `messages/th.json` and `messages/zh.json`.
 5. Add a Playwright test in `tests/e2e/<slug>.spec.ts` with at minimum: page loads in all 3 locales, no axe violations.
 6. Run `pnpm verify` — all green before committing.
 
@@ -170,13 +173,13 @@ Server Component
 
 1. Add the key to `messages/en.json`.
 2. Run `pnpm translate:check` — will fail for TH and ZH.
-3. Add the key to both. For now, a placeholder `[TH: ...]` is acceptable if the final translation is pending.
+3. Add the key to both with complete translations. Key parity alone does not validate content.
 4. Never delete a key from EN without removing it from TH and ZH in the same commit.
 
 ## Adding a New Room Type
 
 (Unlikely in v1, but for future reference.)
-1. Add a row to the `rooms` table in `db/schema.ts`.
+1. Update `db/seed.ts` and review room constraints in `db/schema.ts`.
 2. Run `pnpm db:generate && pnpm db:migrate`.
 3. Add bed rows to the seed.
 4. Update `messages/*.json` with room descriptions.
@@ -195,27 +198,27 @@ Server Component
 - Example: `tests/unit/availability.test.ts` tests `src/lib/availability.ts` with plain JS date objects and reservation arrays.
 
 ### Integration tests (`tests/integration/`)
-- Use `pg-mem` in-memory Postgres for speed, OR an ephemeral Neon branch in CI (preferred for trigger testing).
+- Existing suites use pg-mem. Test database triggers separately with a disposable PostgreSQL instance.
 - Each test file creates a fresh schema and tears down after.
 - Fixtures live in `tests/fixtures/` — use factory functions, not hardcoded objects.
 - Test server actions by calling them directly (they are just async functions).
-- Use `@stripe-mock` for Stripe — never hit real Stripe in integration tests. Use Stripe CLI only for e2e.
+- Stub Resend and external providers. Exercise owner approvals and cash on arrival with a disposable PostgreSQL database.
 
 ### E2E tests (`tests/e2e/`)
 - Playwright. Mobile viewport (390×844 iPhone 14) is the default; desktop is opt-in per test.
-- Axe accessibility check on every page via `@axe-core/playwright`.
+- Run full axe separately. The existing E2E helper checks critical violations with contrast disabled.
 - Use `page.getByRole()` and `page.getByText()` — avoid CSS selectors.
 - Test IDs are a last resort: use `data-testid` only when semantic selectors are impossible.
 - Do not test implementation details — test user-visible behavior.
 
-### The 8 golden E2E scenarios (must pass before any merge to main)
+### The 8 golden acceptance scenarios (coverage is partial, verify before merging)
 1. Happy path booking (EN, desktop + mobile)
 2. Concurrent booking conflict (two contexts, same bed)
 3. Gender mismatch blocked at UI and server
 4. Trilingual booking flow (TH + ZH locales)
-5. Cancellation: ≥ 48h → refund; < 48h → blocked
+5. Cancellation: signed-in owner of booking ≥ 48h → release beds, < 48h → contact hostel
 6. Admin blackout → live capacity drops on public site
-7. Pending hold expiry (no-show cron releases the bed)
+7. Pending hold expiry (daily housekeeping releases the bed)
 8. Mobile viewport: sticky book bar, one-thumb date picker
 
 ---
@@ -225,7 +228,7 @@ Server Component
 - `git commit .env` or `.env.local` — ever.
 - Skip migrations — if schema diverges from DB, the app breaks for everyone.
 - Edit files in `db/migrations/` by hand — regenerate with Drizzle Kit.
-- Mock Stripe webhooks in integration tests — use Stripe mock library. For e2e, use Stripe CLI (`stripe listen --forward-to localhost:3000/api/webhooks/stripe`).
+- Send real mail from tests or seed production with sample tours.
 - Add `console.log` to production code — use structured logging via `src/lib/logger.ts`.
 - Hardcode the Ayutthaya timezone — use `Asia/Bangkok` from the env or constants file.
 - Use `any` type — strict TypeScript is enforced. If you need an escape hatch, use `unknown` and narrow it.
@@ -238,9 +241,9 @@ Server Component
 
 | Problem | First step |
 |---|---|
-| SSE connection drops immediately | Check `NEXT_PUBLIC_URL` is set; ensure route is not cached (`no-store`) |
+| SSE connection drops immediately | Check the direct PostgreSQL LISTEN connection, triggers, and the initial snapshot frame |
 | Double-booking in test | Check `UNIQUE(bed_id, night)` constraint is applied; run `pnpm db:migrate` |
-| Owner approval link expired | Tokens are 48h; re-issue by having the owner log into admin panel and approve manually |
+| Owner approval link expired | Check hold expiry in admin. Expired holds cannot be approved |
 | Email not sending | Check Resend API key; run `pnpm emails:dev` to preview template |
 | Translation key missing | Run `pnpm translate:check` — shows which keys are absent in which locale |
 | Neon branch stale | `pnpm db:reset` on dev branch, or create a fresh Neon branch from Vercel |
@@ -262,13 +265,21 @@ ADMIN_EMAIL=                   # unittwo.ayu@gmail.com
 
 # Email
 RESEND_API_KEY=                # re_...
+RESEND_FROM=                   # verified bare address required for production builds and runtime
 
 # App
-NEXT_PUBLIC_URL=               # https://unit2.co (or http://localhost:3000)
+NEXT_PUBLIC_URL=               # https://annhostelinayutthaya.vercel.app (or http://localhost:3000)
 
-# Booking approval (cash on arrival — no Stripe)
+# Booking approval (cash on arrival)
 OWNER_WHATSAPP_NUMBER=         # E.164 format, e.g. +66990022486
 CRON_SECRET=                   # 32-char bearer token for /api/cron/* routes
+
+# Optional Google authentication and maps
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_PLACES_API_KEY=
+GOOGLE_HOSTEL_PLACE_ID=ChIJb9uBSRyJHTERoFlaPhipQ90
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
 
 # AI (admin chat assistant — optional)
 ANTHROPIC_API_KEY=             # sk-ant-...
@@ -279,11 +290,13 @@ AXIOM_TOKEN=                   # For structured logging
 NEXT_PUBLIC_GA_MEASUREMENT_ID= # Google Analytics (G-...)
 SENTRY_DSN=                    # Sentry error tracking
 
-# Rate limiting (optional — graceful no-op if unset)
+# Rate limiting (required on Vercel production)
 UPSTASH_REDIS_REST_URL=
 UPSTASH_REDIS_REST_TOKEN=
 
 # Event data sources (graceful degradation — app works without these)
+SERPAPI_KEY=
+TAT_API_KEY=
 TICKETMASTER_API_KEY=          # 5K calls/day free
 PREDICTHQ_API_KEY=             # 1000 calls/month free
 OPENSKY_USERNAME=              # Optional — higher rate limits with account

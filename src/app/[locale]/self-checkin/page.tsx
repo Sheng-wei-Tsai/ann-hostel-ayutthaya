@@ -1,6 +1,7 @@
+import { hostel, hostelValues } from '@/lib/hostel'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { MapPin, Key, KeyRound, BedDouble, Wifi, Phone } from 'lucide-react'
 import { COMMON_PHOTOS, ROOM_PHOTOS } from '@/lib/photos'
@@ -36,6 +37,7 @@ export default async function SelfCheckinPage({
 }
 
 function SelfCheckinContent() {
+  const facts = hostelValues(useLocale())
   const t = useTranslations('selfCheckin')
 
   return (
@@ -62,18 +64,18 @@ function SelfCheckinContent() {
 
         <div className="relative max-w-content mx-auto px-5 pt-24 pb-12 sm:pt-28 sm:pb-16 w-full">
           <RevealOnScroll>
-            <p className="eyebrow text-gold/50 mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
+            <p className="eyebrow text-cream mb-4 sm:mb-5">UNIT 2 · AYUTTHAYA</p>
             <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-tight mb-4 sm:mb-5 text-balance max-w-2xl">
               {t('title')}
             </h1>
-            <p className="font-body text-cream/45 text-base sm:text-lg max-w-xl leading-relaxed mb-8 sm:mb-10">
+            <p className="font-body text-cream/85 text-base sm:text-lg max-w-xl leading-relaxed mb-8 sm:mb-10">
               {t('subtitle')}
             </p>
 
             {/* Steps pill */}
             <div className="inline-flex items-center gap-3 rounded-full border border-cream/10 bg-cream/[0.06] px-4 sm:px-5 py-2 sm:py-2.5">
-              <span className="font-display text-gold">{STEPS.length}</span>
-              <span className="font-body text-sm text-cream/50">{t('stepsPill')}</span>
+              <span className="font-display text-cream">{STEPS.length}</span>
+              <span className="font-body text-sm text-cream/85">{t('stepsPill')}</span>
             </div>
           </RevealOnScroll>
         </div>
@@ -107,8 +109,8 @@ function SelfCheckinContent() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-charcoal/25 to-transparent" />
                       {/* Step badge */}
-                      <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-charcoal/80 backdrop-blur-sm rounded-full px-3 sm:px-4 py-1 sm:py-1.5 border border-cream/10">
-                        <span className="eyebrow text-gold/70">{t('stepLabel', { n: i + 1 })}</span>
+                      <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-charcoal backdrop-blur-sm rounded-full px-3 sm:px-4 py-1 sm:py-1.5 border border-cream/10">
+                        <span className="eyebrow text-cream">{t('stepLabel', { n: i + 1 })}</span>
                       </div>
                     </div>
                   </div>
@@ -116,7 +118,7 @@ function SelfCheckinContent() {
                   {/* Text */}
                   <div className="lg:flex-1 min-w-0">
                     <div className="flex items-baseline gap-4 sm:gap-5 mb-4 sm:mb-6">
-                      <span className="font-display text-6xl sm:text-7xl md:text-8xl leading-none text-sand select-none tabular-nums">
+                      <span className="font-display text-6xl sm:text-7xl md:text-8xl leading-none text-brown select-none tabular-nums">
                         {String(i + 1).padStart(2, '0')}
                       </span>
                       <Icon size={18} className="text-gold/50 shrink-0 mb-1" strokeWidth={1.5} aria-hidden="true" />
@@ -124,8 +126,8 @@ function SelfCheckinContent() {
                     <h2 className="font-display text-2xl sm:text-3xl md:text-4xl text-brown mb-4 text-balance">
                       {t(`${step.key}.title`)}
                     </h2>
-                    <p className="font-body text-charcoal/65 leading-relaxed text-base">
-                      {t(`${step.key}.body`)}
+                    <p className="font-body text-charcoal/90 leading-relaxed text-base">
+                      {t(`${step.key}.body`, facts)}
                     </p>
                   </div>
                 </div>
@@ -144,9 +146,9 @@ function SelfCheckinContent() {
             </div>
             <div>
               <h3 className="font-display text-2xl text-cream mb-3">{t('needHelp')}</h3>
-              <p className="font-body text-cream/50 leading-relaxed max-w-lg mb-6">{t('helpBody')}</p>
+              <p className="font-body text-cream/85 leading-relaxed max-w-lg mb-6">{t('helpBody', facts)}</p>
               <a
-                href="https://wa.me/66990022486"
+                href={hostel.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-body font-medium"
