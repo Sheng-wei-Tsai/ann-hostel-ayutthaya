@@ -9,6 +9,7 @@ const PUBLIC_ROUTES = [
   { path: '/en/about', name: 'About' },
   { path: '/en/contact', name: 'Contact' },
   { path: '/en/faq', name: 'FAQ' },
+  { path: '/en/cookies', name: 'Cookies' },
   { path: '/en/location', name: 'Location' },
   { path: '/en/coworking', name: 'Co-working' },
   { path: '/en/tours', name: 'Tours' },
@@ -25,6 +26,12 @@ for (const { path, name } of PUBLIC_ROUTES) {
     const response = await page.goto(path)
     expect(response?.status()).toBeLessThan(400)
     await expect(page).toHaveTitle(/.+/)
+    if (path === '/en/cookies') {
+      const table = page.getByRole('region', { name: 'Cookies We Use' })
+      await table.focus()
+      await expect(table).toBeFocused()
+    }
+    if (path === '/en/cookies' || path === '/en/faq') await assertNoA11yViolations(page)
   })
 }
 

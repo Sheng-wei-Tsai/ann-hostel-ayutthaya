@@ -85,7 +85,7 @@ export function SiteNav({ locale, guestSession }: SiteNavProps) {
               className={cn(
                 'rounded-full px-4 py-1.5 text-sm font-body font-medium border transition-all duration-fast',
                 scrolled
-                  ? 'border-brown/30 text-brown/80 hover:border-brown hover:text-brown hover:bg-brown/6'
+                  ? 'border-brown/30 text-brown hover:border-brown hover:text-brown hover:bg-brown/6'
                   : 'border-cream/40 text-cream/85 hover:border-cream hover:text-cream hover:bg-cream/10'
               )}
             >

@@ -95,20 +95,21 @@ test.describe('Mobile navigation', () => {
     await page.goto('/en')
     await dismissConsent(page)
     await page.getByRole('button', { name: /open menu/i }).click()
-    // Sheet drawer reveals nav links — tours is a plain <Link> (no DropdownMenu wrapper)
-    await expect(page.getByRole('link', { name: /^tours$/i }).first()).toBeVisible({ timeout: 8000 })
-    await expect(page.getByRole('link', { name: /book now/i }).first()).toBeVisible({ timeout: 8000 })
+    const drawer = page.getByRole('dialog', { name: 'Menu', exact: true })
+    await expect(drawer.getByRole('link', { name: /^tours$/i })).toBeVisible({ timeout: 8000 })
+    await expect(drawer.getByRole('link', { name: /book now/i })).toBeVisible({ timeout: 8000 })
   })
 
   test('Escape closes the mobile drawer', async ({ page }) => {
     await page.goto('/en')
     await dismissConsent(page)
     await page.getByRole('button', { name: /open menu/i }).click()
-    // Wait for Sheet to open
-    await expect(page.getByRole('link', { name: /^tours$/i }).first()).toBeVisible({ timeout: 8000 })
+    const drawer = page.getByRole('dialog', { name: 'Menu', exact: true })
+    await expect(drawer.getByRole('link', { name: /^tours$/i })).toBeVisible({ timeout: 8000 })
     await page.keyboard.press('Escape')
-    // After Escape, the Sheet should be closed — "Book Now" link in sheet no longer visible
-    await expect(page.getByRole('link', { name: /book now/i }).first()).not.toBeVisible({ timeout: 5000 })
+    await expect(drawer).toBeHidden()
+    await expect(page.getByRole('button', { name: /open menu/i })).toBeFocused()
+    await expect(drawer.getByRole('link', { name: /book now/i })).not.toBeVisible({ timeout: 5000 })
   })
 
   test('no critical a11y violations on mobile nav region', async ({ page }) => {

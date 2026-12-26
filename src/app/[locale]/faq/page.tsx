@@ -33,11 +33,11 @@ function FaqContent() {
 
         <div className="relative max-w-3xl mx-auto px-5 pt-24 pb-12 sm:pt-28 sm:pb-20">
           <RevealOnScroll>
-            <p className="eyebrow text-gold/50 mb-4 sm:mb-5">FAQ</p>
+            <p className="eyebrow text-brown mb-4 sm:mb-5">FAQ</p>
             <h1 className="font-display text-4xl sm:text-5xl md:text-6xl text-cream leading-tight mb-4 text-balance">
               {t('title')}
             </h1>
-            <p className="font-body text-cream/45 text-base max-w-lg">
+            <p className="font-body text-cream/85 text-base max-w-lg">
               {t('subtitle')}
             </p>
           </RevealOnScroll>
@@ -55,7 +55,7 @@ function FaqContent() {
               >
                 <AccordionTrigger className="py-5 sm:py-7 hover:no-underline text-left gap-4 sm:gap-6 [&[data-state=open]]:text-brown">
                   <span className="flex items-baseline gap-4 sm:gap-5 min-w-0">
-                    <span className="font-display text-sm text-gold/40 tabular-nums shrink-0 group-data-[state=open]:text-gold/70 transition-colors">
+                    <span className="font-display text-sm text-brown tabular-nums shrink-0 group-data-[state=open]:text-brown transition-colors">
                       {String(i + 1).padStart(2, '0')}
                     </span>
                     <span className="font-display text-lg sm:text-xl text-charcoal group-data-[state=open]:text-brown transition-colors leading-snug text-balance">
@@ -64,7 +64,7 @@ function FaqContent() {
                   </span>
                 </AccordionTrigger>
                 <AccordionContent className="pl-10 sm:pl-11 pb-5 sm:pb-7">
-                  <p className="font-body text-base text-charcoal/60 leading-relaxed">
+                  <p className="font-body text-base text-charcoal/90 leading-relaxed">
                     {t(`items.${key}.a`, { checkInTime: hostel.checkIn, checkOutTime: hostel.checkOut })}
                   </p>
                 </AccordionContent>
@@ -76,7 +76,7 @@ function FaqContent() {
         {/* Bottom CTA */}
         <RevealOnScroll delay={FAQ_KEYS.length * 45}>
           <div className="mt-12 sm:mt-16 text-center">
-            <p className="font-body text-charcoal/45 text-sm mb-4">Still have questions?</p>
+            <p className="font-body text-charcoal/90 text-sm mb-4">Still have questions?</p>
             <a
               href={hostel.whatsapp}
               target="_blank"

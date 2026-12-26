@@ -111,7 +111,7 @@ export default async function ConfirmationPage({
             {isPendingApproval ? t('pendingTitle') : t('title')}
           </h1>
           {owner ? (
-            <p className="font-body text-charcoal/60">{t('subtitle', { email: guest.email })}</p>
+            <p className="font-body text-charcoal/90">{t('subtitle', { email: guest.email })}</p>
           ) : (
             <Link href="/guest/login" className="block text-brown underline">{nav('signIn')}</Link>
           )}
@@ -128,7 +128,7 @@ export default async function ConfirmationPage({
         {isPendingApproval && (
           <div className="bg-gold/10 border border-gold/30 rounded-2xl p-5 space-y-2 text-sm font-body">
             <p className="text-charcoal/80 leading-relaxed">{t('pendingBody')}</p>
-            <p className="text-charcoal/60">{t('pendingCashNote')}</p>
+            <p className="text-charcoal/90">{t('pendingCashNote')}</p>
           </div>
         )}
 
@@ -136,39 +136,39 @@ export default async function ConfirmationPage({
         {isCancelled && reservation.ownerDecisionNote && (
           <div className="bg-error/5 border border-error/20 rounded-2xl p-5 text-sm font-body">
             <p className="text-error/80 font-medium mb-1">{t('rejectionNote')}</p>
-            <p className="text-charcoal/70">{reservation.ownerDecisionNote}</p>
+            <p className="text-charcoal/90">{reservation.ownerDecisionNote}</p>
           </div>
         )}
 
         {/* Reservation details */}
         <div className="bg-cream rounded-2xl border border-sand/50 shadow-card p-6 space-y-4">
           <div className="flex justify-between items-start">
-            <span className="text-sm font-body text-charcoal/50">{t('code')}</span>
+            <span className="text-sm font-body text-charcoal/90">{t('code')}</span>
             <span className="font-mono text-lg font-bold text-brown tracking-widest">{code}</span>
           </div>
 
           <div className="grid grid-cols-2 gap-4 text-sm font-body">
             <div>
-              <p className="text-charcoal/50 mb-0.5">{t('checkin')}</p>
+              <p className="text-charcoal/90 mb-0.5">{t('checkin')}</p>
               <p className="font-medium text-charcoal">{formatDate(reservation.checkIn, locale)}</p>
             </div>
             <div>
-              <p className="text-charcoal/50 mb-0.5">{t('checkout')}</p>
+              <p className="text-charcoal/90 mb-0.5">{t('checkout')}</p>
               <p className="font-medium text-charcoal">{formatDate(reservation.checkOut, locale)}</p>
             </div>
           </div>
 
           <div className="text-sm font-body">
-            <p className="text-charcoal/50 mb-0.5">{t('beds')}</p>
+            <p className="text-charcoal/90 mb-0.5">{t('beds')}</p>
             <p className="font-medium text-charcoal">{uniqueBedLabels}</p>
           </div>
 
           <div className="pt-3 border-t border-sand flex justify-between text-sm font-body">
-            <span className="text-charcoal/50">{t('total')}</span>
+            <span className="text-charcoal/90">{t('total')}</span>
             <span className="font-medium text-charcoal">{formatThb(reservation.totalThb)}</span>
           </div>
           <div className="flex justify-between text-sm font-body">
-            <span className="text-charcoal/50">{t('payOnArrival')}</span>
+            <span className="text-charcoal/90">{t('payOnArrival')}</span>
             <span className="text-terracotta font-medium">{formatThb(reservation.totalThb)}</span>
           </div>
         </div>
@@ -186,7 +186,7 @@ export default async function ConfirmationPage({
                 </p>
               ))
             ) : (
-              <p className="text-sm font-body text-charcoal/60">{t('lockbox.available')}</p>
+              <p className="text-sm font-body text-charcoal/90">{t('lockbox.available')}</p>
             )}
           </div>
         )}

@@ -7,7 +7,7 @@ export default async function NotFound() {
   return (
     <main className="min-h-[100dvh] bg-cream flex flex-col items-center justify-center px-5 text-center">
       <h1 className="font-display text-6xl text-brown mb-4">404</h1>
-      <p className="font-body text-charcoal/60 mb-8">{t('body')}</p>
+      <p className="font-body text-charcoal/90 mb-8">{t('body')}</p>
       <Link
         href={`/${locale}`}
         className="btn-primary inline-flex items-center rounded-full px-6 py-3 text-sm font-body font-medium"

@@ -1,9 +1,8 @@
-import { dismissConsent } from './helpers'
 // E2E: Plan Around itinerary feature
 // Tests the pre-generated itinerary picker and place cards at /[locale]/plan-around
 
 import { test, expect } from '@playwright/test'
-import { assertNoA11yViolations } from './helpers'
+import { assertNoA11yViolations, dismissConsent } from './helpers'
 
 test.describe('Plan Around page — EN', () => {
   test('loads default (3hr) itinerary', async ({ page }) => {

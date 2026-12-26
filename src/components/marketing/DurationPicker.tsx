@@ -40,7 +40,7 @@ export function DurationPicker({ current, labels }: DurationPickerProps) {
               'font-body text-sm px-5 py-2.5 rounded-full border transition-all duration-fast card-spring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brown focus-visible:ring-offset-2',
               active
                 ? 'bg-brown text-cream border-brown shadow-float'
-                : 'bg-transparent text-charcoal/70 border-sand hover:bg-sand/40 hover:border-sand/70',
+                : 'bg-transparent text-charcoal/90 border-sand hover:bg-sand/40 hover:border-sand/70',
             )}
           >
             {labels[d]}

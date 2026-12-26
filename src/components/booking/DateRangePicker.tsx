@@ -92,7 +92,7 @@ function MonthGrid({
           type="button"
           onClick={onPrev}
           className={cn(
-            'text-charcoal/40 hover:text-brown transition-colors',
+            'text-charcoal/90 hover:text-brown transition-colors',
             !showPrev && 'invisible'
           )}
           aria-label={t('prevMonth')}
@@ -106,7 +106,7 @@ function MonthGrid({
           type="button"
           onClick={onNext}
           className={cn(
-            'text-charcoal/40 hover:text-brown transition-colors',
+            'text-charcoal/90 hover:text-brown transition-colors',
             !showNext && 'invisible'
           )}
           aria-label={t('nextMonth')}
@@ -118,7 +118,7 @@ function MonthGrid({
       {/* Day-of-week labels */}
       <div className="grid grid-cols-7 mb-2 border-b border-charcoal/10 pb-2">
         {dayNames.map((d) => (
-          <div key={d} className="text-center font-mono text-[10px] uppercase tracking-wider text-charcoal/35 py-1">
+          <div key={d} className="text-center font-mono text-[10px] uppercase tracking-wider text-charcoal/90 py-1">
             {d}
           </div>
         ))}
@@ -151,7 +151,7 @@ function MonthGrid({
                 'relative min-h-[44px] w-full flex items-center justify-center font-mono text-sm tabular-nums',
                 'transition-colors duration-fast',
                 disabled && 'text-charcoal/15 cursor-not-allowed',
-                !disabled && !isEndpoint && 'text-charcoal/70 hover:text-brown cursor-pointer',
+                !disabled && !isEndpoint && 'text-charcoal/90 hover:text-brown cursor-pointer',
                 inRange && 'bg-sand/40 text-charcoal',
                 isToday && !isEndpoint && 'text-brown',
                 isEndpoint && 'bg-brown text-cream font-semibold z-10',
@@ -285,11 +285,11 @@ export function DateRangePicker({
         <div className="mt-8 pt-6 border-t border-charcoal/10">
           {checkOut ? (
             <div className="flex items-baseline justify-between font-body">
-              <div className="flex items-baseline gap-3 text-sm text-charcoal/70">
+              <div className="flex items-baseline gap-3 text-sm text-charcoal/90">
                 <span className="font-mono tabular-nums">
                   {formatDate(checkIn, locale, { day: 'numeric', month: 'short' })}
                 </span>
-                <span className="text-charcoal/30">→</span>
+                <span className="text-charcoal/90">→</span>
                 <span className="font-mono tabular-nums">
                   {formatDate(checkOut, locale, { day: 'numeric', month: 'short' })}
                 </span>
@@ -301,7 +301,7 @@ export function DateRangePicker({
               </span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-charcoal/40">
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-charcoal/90">
               <CalendarDays size={12} strokeWidth={1.25} />
               <span>{t('selectCheckout')}</span>
             </div>

@@ -119,22 +119,22 @@ function BookPageInner({ locale }: { locale: string }) {
         {pricing && (
           <aside className="hidden lg:block lg:order-last">
             <div className="sticky top-24 space-y-5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-charcoal/40">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-charcoal/90">
                 {t('summary.title')}
               </p>
               <div className="space-y-3 font-body">
-                <div className="flex justify-between items-baseline text-xs text-charcoal/50">
+                <div className="flex justify-between items-baseline text-xs text-charcoal/90">
                   <span className="font-mono">{checkIn}</span>
                   <span className="font-mono">{checkOut}</span>
                 </div>
                 <div className="h-px bg-charcoal/10" />
-                <div className="flex justify-between items-baseline text-sm text-charcoal/70">
+                <div className="flex justify-between items-baseline text-sm text-charcoal/90">
                   <span>{t('summary.nights', { count: pricing.nights })}</span>
                   <span className="font-mono">×{pricing.bedCount}</span>
                 </div>
                 <div className="h-px bg-charcoal/10" />
                 <div className="flex justify-between items-baseline">
-                  <span className="text-xs font-mono uppercase tracking-wider text-charcoal/40">
+                  <span className="text-xs font-mono uppercase tracking-wider text-charcoal/90">
                     {t('summary.payOnArrival')} · {formatThb(pricing.effectiveRateThb)} × {pricing.nights} × {pricing.bedCount}
                   </span>
                   <span className="font-display text-2xl text-brown">{formatThb(pricing.subtotalThb)}</span>
@@ -145,7 +145,7 @@ function BookPageInner({ locale }: { locale: string }) {
         )}
         <div>
           <header className="mb-10 sm:mb-14 lg:mb-16">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-charcoal/40 mb-3 sm:mb-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-charcoal/90 mb-3 sm:mb-4">
               unit 2 · ayutthaya
             </p>
             <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lowercase text-brown leading-[0.95] tracking-tight text-balance">
@@ -160,7 +160,7 @@ function BookPageInner({ locale }: { locale: string }) {
             {stepIndex > 0 && (
               <button
                 onClick={() => setStep(STEPS[stepIndex - 1]!)}
-                className="text-charcoal/40 hover:text-brown transition-colors -ml-1 pr-2"
+                className="text-charcoal/90 hover:text-brown transition-colors -ml-1 pr-2"
                 aria-label={t('goBack')}
               >
                 <ChevronLeft size={14} strokeWidth={1.5} className="inline" />
@@ -179,7 +179,7 @@ function BookPageInner({ locale }: { locale: string }) {
                   className={cn(
                     'flex items-baseline gap-2 lowercase tracking-wider transition-colors',
                     active && 'text-brown',
-                    done && 'text-charcoal/60 hover:text-brown cursor-pointer',
+                    done && 'text-charcoal/90 hover:text-brown cursor-pointer',
                     !active && !done && 'text-charcoal/25 cursor-default',
                   )}
                 >
@@ -226,7 +226,7 @@ function BookPageInner({ locale }: { locale: string }) {
           {step === 'beds' && (
             <div className="space-y-12 step-enter">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-charcoal/40 mb-6">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-charcoal/90 mb-6">
                   {t('beds.title')}
                 </p>
                 <BedSeatMap
@@ -242,7 +242,7 @@ function BookPageInner({ locale }: { locale: string }) {
 
               {pricing && (
                 <div className="pt-6 border-t border-charcoal/10 flex items-baseline justify-between font-body lg:hidden">
-                  <span className="text-xs font-mono uppercase tracking-wider text-charcoal/40">
+                  <span className="text-xs font-mono uppercase tracking-wider text-charcoal/90">
                     {t('summary.payOnArrival')} · {formatThb(pricing.effectiveRateThb)} × {pricing.nights} × {pricing.bedCount}
                   </span>
                   <span className="font-display text-2xl text-brown">{formatThb(pricing.subtotalThb)}</span>
@@ -350,14 +350,14 @@ function GuestStep({
 
   const inputClass = (hasError?: boolean) => cn(
     'block w-full bg-transparent border-0 border-b py-2 text-base font-body text-charcoal',
-    'placeholder:text-charcoal/30 focus:outline-none focus:border-brown transition-colors',
+    'placeholder:text-charcoal/90 focus:outline-none focus:border-brown transition-colors',
     hasError ? 'border-error' : 'border-charcoal/15',
   )
-  const labelClass = 'block font-mono text-[10px] uppercase tracking-[0.18em] text-charcoal/40 mb-2'
+  const labelClass = 'block font-mono text-[10px] uppercase tracking-[0.18em] text-charcoal/90 mb-2'
 
   return (
     <form onSubmit={handleSubmit} className="space-y-10">
-      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-charcoal/40">
+      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-charcoal/90">
         {t('title')}
       </p>
 
@@ -439,7 +439,7 @@ function GuestStep({
       </div>
 
       <div className="pt-6 border-t border-charcoal/10">
-        <p className="text-sm font-body text-charcoal/60 leading-relaxed">
+        <p className="text-sm font-body text-charcoal/90 leading-relaxed">
           {t('cashNote')}
         </p>
       </div>

@@ -47,7 +47,7 @@ export async function ReviewsStrip() {
           <h2 id="reviews-heading" className="font-display text-4xl md:text-5xl text-brown">
             {t('title')}
           </h2>
-          <p className="font-body text-sm text-charcoal/50 mt-3">{t('subtitle')}</p>
+          <p className="font-body text-sm text-charcoal/90 mt-3">{t('subtitle')}</p>
         </RevealOnScroll>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -55,10 +55,10 @@ export async function ReviewsStrip() {
               <RevealOnScroll key={review.reviewName} delay={i * 60}>
                 <figure className="bg-white rounded-2xl border border-sand/60 shadow-card p-6 flex flex-col gap-3 h-full">
                   <StarRating rating={review.rating} label={t('rating', { rating: review.rating })} />
-                  <blockquote className="font-body text-sm text-charcoal/70 leading-relaxed flex-1">
+                  <blockquote className="font-body text-sm text-charcoal/90 leading-relaxed flex-1">
                     &ldquo;{review.textContent}&rdquo;
                   </blockquote>
-                  <figcaption className="font-body text-xs text-charcoal/40 font-medium tracking-wide uppercase">
+                  <figcaption className="font-body text-xs text-charcoal/90 font-medium tracking-wide uppercase">
                     {review.authorName}
                     {review.relativeTime ? ` · ${review.relativeTime}` : ''}
                   </figcaption>
@@ -68,7 +68,7 @@ export async function ReviewsStrip() {
           </div>
 
         <RevealOnScroll className="text-center mt-10">
-          <p className="font-body text-xs text-charcoal/35">
+          <p className="font-body text-xs text-charcoal/90">
             {t('sourceGoogle')}
           </p>
         </RevealOnScroll>

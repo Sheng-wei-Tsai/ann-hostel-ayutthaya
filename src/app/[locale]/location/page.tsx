@@ -117,7 +117,7 @@ export default async function LocationPage() {
             {/* Address pill */}
             <div className="inline-flex items-center gap-2.5 rounded-2xl border border-cream/10 bg-cream/[0.06] px-4 sm:px-5 py-2.5 max-w-full">
               <MapPin size={13} className="text-gold/60 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-              <span className="font-body text-sm text-cream/55 break-words">{t('address', facts)}</span>
+              <span className="font-body text-sm text-cream/85 break-words">{t('address', facts)}</span>
             </div>
           </RevealOnScroll>
         </div>
@@ -135,7 +135,7 @@ export default async function LocationPage() {
                 href={hostel.maps}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-body text-terracotta hover:underline"
+                className="inline-flex items-center gap-1.5 text-sm font-body text-brown hover:underline"
               >
                 {t('getDirections')} <ExternalLink size={13} aria-hidden="true" />
               </a>
@@ -160,7 +160,7 @@ export default async function LocationPage() {
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-body font-medium text-charcoal truncate">{place.name}</p>
                       </div>
-                      <span className="font-display text-xs text-charcoal/35 tabular-nums shrink-0">{place.dist}</span>
+                      <span className="font-display text-xs text-charcoal/90 tabular-nums shrink-0">{place.dist}</span>
                     </div>
                   ))}
                 </div>

@@ -211,18 +211,18 @@ function RoomsSection() {
 
                   {/* Price display */}
                   <div className="flex items-baseline gap-1.5 mb-6 sm:mb-8">
-                    <span className="font-body text-xs uppercase tracking-widest text-charcoal/45 mr-1">
+                    <span className="font-body text-xs uppercase tracking-widest text-charcoal/90 mr-1">
                       {t('from')}
                     </span>
-                    <span className="font-display text-4xl text-gold leading-none font-normal">
+                    <span className="font-display text-4xl text-brown leading-none font-normal">
                       {room.price}
                     </span>
-                    <span className="font-body text-xs text-charcoal/50 ml-1">
+                    <span className="font-body text-xs text-charcoal/90 ml-1">
                       THB {t('perNight')}
                     </span>
                   </div>
 
-                  <span className="inline-flex items-center gap-2 text-sm font-body font-semibold text-terracotta tracking-wide group-hover:gap-3 transition-all duration-fast">
+                  <span className="inline-flex items-center gap-2 text-sm font-body font-semibold text-brown tracking-wide group-hover:gap-3 transition-all duration-fast">
                     {t('viewRoom')}
                     <span aria-hidden="true" className="text-base">→</span>
                   </span>
@@ -265,11 +265,11 @@ function AmenitiesSection() {
           {amenities.map(({ key, Icon }, i) => (
             <RevealOnScroll key={key} delay={i * 55}>
               <div className="flex items-center gap-4 sm:gap-5 py-4 sm:py-6 border-b border-cream/[0.07] group">
-                <span className="font-display text-xs text-gold/35 w-6 shrink-0 tabular-nums select-none">
+                <span className="font-display text-xs text-brown w-6 shrink-0 tabular-nums select-none">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <Icon size={17} className="text-gold/60 shrink-0 group-hover:text-gold/80 transition-colors duration-fast" strokeWidth={1.25} />
-                <span className="font-body text-sm font-medium text-cream/70 tracking-wide group-hover:text-cream/95 transition-colors duration-fast">
+                <Icon size={17} className="text-brown shrink-0 group-hover:text-brown transition-colors duration-fast" strokeWidth={1.25} />
+                <span className="font-body text-sm font-medium text-cream/85 tracking-wide group-hover:text-cream/95 transition-colors duration-fast">
                   {t(key)}
                 </span>
               </div>
@@ -299,7 +299,7 @@ function LocationSection() {
           <h2 className="font-display text-3xl md:text-5xl text-brown leading-tight mb-5">
             {t('title')}
           </h2>
-          <p className="font-body text-base text-charcoal/55 leading-relaxed">
+          <p className="font-body text-base text-charcoal/90 leading-relaxed">
             {t('address', facts)}
           </p>
         </RevealOnScroll>
@@ -310,7 +310,7 @@ function LocationSection() {
             <RevealOnScroll key={i} delay={i * 110}>
               <div className="flex items-start gap-4 sm:gap-5 py-5 sm:py-7 border-b border-sand/70">
                 <div className="mt-1 w-2 h-2 rounded-full bg-gold/50 shrink-0" />
-                <p className="font-body text-base text-charcoal/65 leading-relaxed">{text}</p>
+                <p className="font-body text-base text-charcoal/90 leading-relaxed">{text}</p>
               </div>
             </RevealOnScroll>
           ))}
@@ -475,7 +475,7 @@ async function ToursSection({ locale }: { locale: string }) {
             <div className="w-1.5 h-1.5 rounded-full bg-gold/60" />
           </div>
           <h2 className="font-display text-3xl md:text-5xl text-brown leading-tight mb-3">{t('title')}</h2>
-          <p className="text-base font-body text-charcoal/55">{t('subtitle')}</p>
+          <p className="text-base font-body text-charcoal/90">{t('subtitle')}</p>
         </RevealOnScroll>
 
         {/* Mobile: horizontal snap carousel. Desktop: grid with featured spanning. */}
@@ -497,7 +497,7 @@ async function ToursSection({ locale }: { locale: string }) {
         <div className="mt-8 sm:mt-10 text-center">
           <Link
             href="/tours"
-            className="text-sm font-body font-medium text-terracotta hover:underline"
+            className="text-sm font-body font-medium text-brown hover:underline"
           >
             {t('seeAll')} →
           </Link>
@@ -545,7 +545,7 @@ async function ExploreArriveSection({ locale }: { locale: string }) {
           <h2 className="font-display text-3xl md:text-5xl text-brown leading-tight mb-3">
             {t('sectionTitle')}
           </h2>
-          <p className="text-base font-body text-charcoal/55">{t('sectionSubtitle')}</p>
+          <p className="text-base font-body text-charcoal/90">{t('sectionSubtitle')}</p>
         </RevealOnScroll>
 
         <div className="divide-y divide-gold/20 border border-gold/15 rounded-2xl px-4 sm:px-6 md:px-10 bg-cream/60">
@@ -560,7 +560,7 @@ async function ExploreArriveSection({ locale }: { locale: string }) {
         <div className="mt-10 text-center">
           <Link
             href="/events"
-            className="text-sm font-body font-medium text-terracotta hover:underline"
+            className="text-sm font-body font-medium text-brown hover:underline"
           >
             {t('seeAll')} →
           </Link>
@@ -592,7 +592,7 @@ function PlanAroundStrip() {
           <h2 className="font-display text-3xl md:text-4xl text-brown mb-3">
             {t('homePlanTitle')}
           </h2>
-          <p className="font-body text-sm text-charcoal/50">
+          <p className="font-body text-sm text-charcoal/90">
             {t('homePlanSubtitle')}
           </p>
         </RevealOnScroll>
@@ -606,7 +606,7 @@ function PlanAroundStrip() {
                 href={`/plan-around?duration=${d}`}
                 className={cn(
                   'shrink-0 snap-start font-body text-sm px-5 py-2.5 rounded-full border transition-all duration-fast active:scale-[0.97]',
-                  'bg-transparent text-charcoal/70 border-sand hover:bg-brown hover:text-cream hover:border-brown shadow-sm',
+                  'bg-transparent text-charcoal/90 border-sand hover:bg-brown hover:text-cream hover:border-brown shadow-sm',
                 )}
               >
                 {durationLabels[d]}
@@ -623,7 +623,7 @@ function PlanAroundStrip() {
                 href={`/plan-around?duration=${d}`}
                 className={cn(
                   'inline-flex items-center justify-center font-body text-sm px-6 py-3 rounded-full border transition-all duration-fast active:scale-[0.97]',
-                  'bg-transparent text-charcoal/70 border-sand hover:bg-brown hover:text-cream hover:border-brown shadow-sm hover:shadow-float',
+                  'bg-transparent text-charcoal/90 border-sand hover:bg-brown hover:text-cream hover:border-brown shadow-sm hover:shadow-float',
                 )}
               >
                 {durationLabels[d]}

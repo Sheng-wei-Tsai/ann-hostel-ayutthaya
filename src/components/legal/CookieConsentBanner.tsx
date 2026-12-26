@@ -57,7 +57,7 @@ export function CookieConsentBanner({ locale }: CookieConsentBannerProps) {
           {t('body')}{' '}
           <Link
             href={`/${locale}/cookies`}
-            className="underline text-gold hover:text-gold/80 transition-colors ml-1"
+            className="underline text-cream hover:text-white transition-colors ml-1"
           >
             {t('learnMore')}
           </Link>
@@ -65,13 +65,13 @@ export function CookieConsentBanner({ locale }: CookieConsentBannerProps) {
         <div className="flex gap-3 shrink-0">
           <button
             onClick={handleReject}
-            className="text-sm px-4 py-2 rounded-md border border-cream/20 text-cream/60 hover:text-cream hover:border-cream/40 transition-colors"
+            className="text-sm px-4 py-2 rounded-md border border-cream/20 text-cream/85 hover:text-cream hover:border-cream/40 transition-colors"
           >
             {t('reject')}
           </button>
           <button
             onClick={handleAccept}
-            className="text-sm px-4 py-2 rounded-md bg-gold text-charcoal font-medium hover:bg-gold/90 transition-colors"
+            className="text-sm px-4 py-2 rounded-md bg-cream text-charcoal font-medium hover:bg-sand transition-colors"
           >
             {t('accept')}
           </button>

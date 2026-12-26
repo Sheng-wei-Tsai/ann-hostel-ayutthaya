@@ -25,7 +25,7 @@ function TranslationPending({ locale }: { locale: string }) {
   const msg = notice[locale]
   if (!msg) return null
   return (
-    <div className="bg-sand/40 border border-sand rounded-lg px-5 py-3 mb-8 text-sm text-charcoal/70">
+    <div className="bg-sand/40 border border-sand rounded-lg px-5 py-3 mb-8 text-sm text-charcoal/90">
       {msg}
     </div>
   )
@@ -42,9 +42,9 @@ export default async function PrivacyPage({
   return (
     <main className="bg-cream min-h-[100dvh]">
       <div className="max-w-3xl mx-auto px-5 pt-28 pb-20">
-        <p className="eyebrow text-gold/60 mb-4 uppercase tracking-widest text-xs">Legal</p>
+        <p className="eyebrow text-brown mb-4 uppercase tracking-widest text-xs">Legal</p>
         <h1 className="font-display text-4xl md:text-5xl text-charcoal mb-2">{t('privacyTitle')}</h1>
-        <p className="text-sm text-charcoal/40 mb-10">Effective: {EFFECTIVE_DATE}</p>
+        <p className="text-sm text-charcoal/90 mb-10">Effective: {EFFECTIVE_DATE}</p>
 
         <TranslationPending locale={locale} />
 
@@ -54,7 +54,7 @@ export default async function PrivacyPage({
             <h2 className="font-display text-xl text-charcoal mb-3">1. Who We Are</h2>
             <p>
               UNIT 2 Co-working Space &amp; Hostel (&ldquo;UNIT 2&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is a hostel located at
-              {hostel.address('en')}. Email: <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold underline">{CONTACT_EMAIL}</a>.
+              {hostel.address('en')}. Email: <a href={`mailto:${CONTACT_EMAIL}`} className="text-brown underline">{CONTACT_EMAIL}</a>.
             </p>
             <p className="mt-2">
               This notice applies to guests who book or enquire through our website (<em>{new URL(siteUrl()).hostname}</em>) and
@@ -124,7 +124,7 @@ export default async function PrivacyPage({
               <li>Lodge a complaint with the Thai Personal Data Protection Committee.</li>
             </ul>
             <p className="mt-3">
-              To exercise any right, email <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold underline">{CONTACT_EMAIL}</a>.
+              To exercise any right, email <a href={`mailto:${CONTACT_EMAIL}`} className="text-brown underline">{CONTACT_EMAIL}</a>.
               We respond within 30 days.
             </p>
           </section>
@@ -150,7 +150,7 @@ export default async function PrivacyPage({
             <p>
               UNIT 2 Co-working Space &amp; Hostel<br />
               {hostel.address('en')}<br />
-              <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold underline">{CONTACT_EMAIL}</a>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-brown underline">{CONTACT_EMAIL}</a>
             </p>
           </section>
 

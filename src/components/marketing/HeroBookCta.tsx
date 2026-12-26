@@ -75,7 +75,7 @@ export function HeroBookCta() {
         </svg>
 
         <span className="flex flex-col items-start leading-none gap-1">
-          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-cream/65">
+          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-cream/90">
             350 THB · night
           </span>
           <span className="font-display text-base lowercase tracking-tight">

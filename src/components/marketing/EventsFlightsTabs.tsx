@@ -56,7 +56,7 @@ export function EventsFlightsTabs({
                 if (airportFlights.length === 0) return null
                 return (
                   <div key={code} className="mb-6">
-                    <h4 className="font-body text-sm font-semibold text-charcoal/50 uppercase tracking-wide mb-2">
+                    <h4 className="font-body text-sm font-semibold text-charcoal/90 uppercase tracking-wide mb-2">
                       {t(`airport.${code}`)}
                     </h4>
                     <div className="divide-y divide-gold/20 border-t border-b border-gold/15">
@@ -75,7 +75,7 @@ export function EventsFlightsTabs({
             <SaveFlightForm />
           ) : (
             <div className="p-4 rounded-xl bg-sand/40 border border-sand text-center">
-              <p className="font-body text-sm text-charcoal/60 mb-2">
+              <p className="font-body text-sm text-charcoal/90 mb-2">
                 {t('saveFlightPrompt')}
               </p>
               <Link
@@ -98,7 +98,7 @@ export function EventsFlightsTabs({
                 if (airportFlights.length === 0) return null
                 return (
                   <div key={code} className="mb-6">
-                    <h4 className="font-body text-sm font-semibold text-charcoal/50 uppercase tracking-wide mb-2">
+                    <h4 className="font-body text-sm font-semibold text-charcoal/90 uppercase tracking-wide mb-2">
                       {t(`airport.${code}`)}
                     </h4>
                     <div className="divide-y divide-gold/20 border-t border-b border-gold/15">
@@ -113,7 +113,7 @@ export function EventsFlightsTabs({
           )}
 
           {scheduledFlights.length === 0 && flights.length === 0 && (
-            <p className="py-12 text-center text-charcoal/50 font-body">{t('noFlights')}</p>
+            <p className="py-12 text-center text-charcoal/90 font-body">{t('noFlights')}</p>
           )}
         </div>
       </TabsContent>

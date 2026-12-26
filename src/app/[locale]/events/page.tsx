@@ -135,7 +135,7 @@ export default async function EventsPage({
           <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-tight mb-4 text-balance max-w-2xl">
             {t('title')}
           </h1>
-          <p className="font-body text-cream/45 text-base sm:text-lg max-w-xl italic leading-relaxed">
+          <p className="font-body text-cream/85 text-base sm:text-lg max-w-xl italic leading-relaxed">
             {t('subtitle')}
           </p>
         </div>
@@ -177,7 +177,7 @@ export default async function EventsPage({
           </div>
 
           <p className="font-display text-3xl text-cream mb-2 relative z-10">{t('ctaBannerTitle')}</p>
-          <p className="font-body text-sm text-cream/55 italic mb-7 relative z-10">{t('ctaBannerSubtitle')}</p>
+          <p className="font-body text-sm text-cream/85 italic mb-7 relative z-10">{t('ctaBannerSubtitle')}</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 relative z-10">
             <Link
               href="/book"

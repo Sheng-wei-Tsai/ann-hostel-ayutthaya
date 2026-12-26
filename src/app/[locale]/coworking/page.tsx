@@ -58,7 +58,7 @@ function CoworkingContent() {
             <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream leading-tight mb-5 sm:mb-6 text-balance max-w-3xl">
               {t('featuredTitle')}
             </h1>
-            <p className="font-body text-cream/45 text-base sm:text-lg max-w-xl leading-relaxed mb-8 sm:mb-10">
+            <p className="font-body text-cream/85 text-base sm:text-lg max-w-xl leading-relaxed mb-8 sm:mb-10">
               {t('featuredSubtitle')}
             </p>
 
@@ -66,14 +66,14 @@ function CoworkingContent() {
             <div className="flex flex-wrap gap-2.5 sm:gap-3">
               <div className="inline-flex items-center gap-2.5 rounded-full border border-cream/10 bg-cream/[0.06] px-4 sm:px-5 py-2 sm:py-2.5">
                 <Clock size={14} className="text-gold/60" strokeWidth={1.5} />
-                <span className="font-body text-sm text-cream/60">
-                  {t('hours')} &nbsp;·&nbsp; <span className="text-cream/35">{t('closed')}</span>
+                <span className="font-body text-sm text-cream/85">
+                  {t('hours')} &nbsp;·&nbsp; <span className="text-cream/85">{t('closed')}</span>
                 </span>
               </div>
               <div className="inline-flex items-center gap-2.5 rounded-full border border-cream/10 bg-cream/[0.06] px-4 sm:px-5 py-2 sm:py-2.5">
                 <Users size={14} className="text-gold/60" strokeWidth={1.5} />
-                <span className="font-body text-sm text-cream/60">
-                  {t('price')} &nbsp;·&nbsp; <span className="text-cream/35">{t('capacity')}</span>
+                <span className="font-body text-sm text-cream/85">
+                  {t('price')} &nbsp;·&nbsp; <span className="text-cream/85">{t('capacity')}</span>
                 </span>
               </div>
             </div>
@@ -104,7 +104,7 @@ function CoworkingContent() {
                       i < FEATURES.length - 1 && 'border-b border-sand/50'
                     )}
                   >
-                    <span className="font-display text-xs text-gold/35 w-6 shrink-0 tabular-nums select-none">
+                    <span className="font-display text-xs text-brown w-6 shrink-0 tabular-nums select-none">
                       {String(i + 1).padStart(2, '0')}
                     </span>
                     <Icon
@@ -112,7 +112,7 @@ function CoworkingContent() {
                       className="text-gold/50 shrink-0 group-hover:text-gold/80 transition-colors duration-fast"
                       strokeWidth={1.5}
                     />
-                    <span className="font-body text-base text-charcoal/70 group-hover:text-charcoal transition-colors duration-fast">
+                    <span className="font-body text-base text-charcoal/90 group-hover:text-charcoal transition-colors duration-fast">
                       {t(`features.${key}`)}
                     </span>
                   </div>
@@ -134,7 +134,7 @@ function CoworkingContent() {
                 {/* Floating hours card */}
                 <div className="absolute bottom-5 left-5 right-5 bg-charcoal/80 backdrop-blur-sm rounded-xl px-5 py-4 border border-cream/10">
                   <p className="font-display text-lg text-cream">{t('hours')}</p>
-                  <p className="font-body text-xs text-cream/40 mt-0.5">{t('closed')}</p>
+                  <p className="font-body text-xs text-cream/85 mt-0.5">{t('closed')}</p>
                 </div>
               </div>
             </RevealOnScroll>
@@ -147,7 +147,7 @@ function CoworkingContent() {
       {/* ── CTA ──────────────────────────────────────────────────────── */}
       <RevealOnScroll>
         <section className="pb-24 px-5 text-center">
-          <p className="font-body text-charcoal/50 mb-5">{t('ctaText')}</p>
+          <p className="font-body text-charcoal/90 mb-5">{t('ctaText')}</p>
           <a
             href={hostel.whatsapp}
             target="_blank"

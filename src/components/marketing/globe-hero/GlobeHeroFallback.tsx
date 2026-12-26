@@ -20,12 +20,12 @@ export function GlobeHeroFallback() {
           <div className="flex items-center gap-4 mb-10">
             <Logo className="w-24 md:w-28" />
             <div className="h-px flex-1 max-w-16 bg-charcoal/15" aria-hidden />
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-charcoal/40">
+            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-charcoal/90">
               est. ayutthaya
             </span>
           </div>
 
-          <p className="font-mono text-[10px] uppercase tracking-[0.32em] text-charcoal/40 mb-8">
+          <p className="font-mono text-[10px] uppercase tracking-[0.32em] text-charcoal/90 mb-8">
             {t('tagline')}
           </p>
 
@@ -38,7 +38,7 @@ export function GlobeHeroFallback() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 max-w-2xl">
             <div className="flex items-center gap-4">
               <div className="h-px w-12 shrink-0 bg-charcoal/25" aria-hidden />
-              <p className="font-body text-sm md:text-base text-charcoal/60 max-w-md leading-relaxed">
+              <p className="font-body text-sm md:text-base text-charcoal/90 max-w-md leading-relaxed">
                 {t('subheadline')}
               </p>
             </div>
@@ -50,13 +50,13 @@ export function GlobeHeroFallback() {
               <span className="font-display text-base lowercase tracking-tight">
                 {t('checkAvailability').toLowerCase()}
               </span>
-              <span aria-hidden className="font-mono text-base text-cream/70 transition-transform duration-200 group-hover:translate-x-1">
+              <span aria-hidden className="font-mono text-base text-cream/85 transition-transform duration-200 group-hover:translate-x-1">
                 →
               </span>
             </a>
           </div>
 
-          <div className="mt-12 pt-6 border-t border-charcoal/10 flex items-center gap-8 font-mono text-[10px] uppercase tracking-[0.22em] text-charcoal/45">
+          <div className="mt-12 pt-6 border-t border-charcoal/10 flex items-center gap-8 font-mono text-[10px] uppercase tracking-[0.22em] text-charcoal/90">
             <span>※ {t('selfCheckin')}</span>
             <span>※ {t('openDaily')}</span>
           </div>

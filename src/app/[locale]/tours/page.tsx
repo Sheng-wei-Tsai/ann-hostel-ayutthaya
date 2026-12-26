@@ -198,7 +198,7 @@ function TourSection({ tour, reversed = false }: { tour: Tour; reversed?: boolea
           <h2 className="mt-3 font-display text-4xl md:text-6xl text-cream leading-tight drop-shadow-lg">
             {tour.name}
           </h2>
-          <p className="mt-2 font-body text-sm md:text-base text-cream/70 tracking-wide">
+          <p className="mt-2 font-body text-sm md:text-base text-cream/85 tracking-wide">
             {tour.tagline}
           </p>
         </div>
@@ -210,7 +210,7 @@ function TourSection({ tour, reversed = false }: { tour: Tour; reversed?: boolea
 
           {/* Left: description + highlights */}
           <RevealOnScroll>
-            <div className={cn('space-y-7', isDark ? 'text-cream/80' : 'text-charcoal/70')}>
+            <div className={cn('space-y-7', isDark ? 'text-cream/80' : 'text-charcoal/90')}>
               {/* Meta row */}
               <div className="flex flex-wrap gap-5">
                 {[
@@ -219,7 +219,7 @@ function TourSection({ tour, reversed = false }: { tour: Tour; reversed?: boolea
                   { Icon: Bike, text: `${t('departs')} ${tour.departs}` },
                   { Icon: MapPin, text: tour.difficulty },
                 ].map(({ Icon, text }) => (
-                  <span key={text} className={cn('flex items-center gap-1.5 text-xs font-body', isDark ? 'text-cream/50' : 'text-charcoal/45')}>
+                  <span key={text} className={cn('flex items-center gap-1.5 text-xs font-body', isDark ? 'text-cream/85' : 'text-charcoal/90')}>
                     <Icon size={13} className={isDark ? 'text-gold' : 'text-celadon'} strokeWidth={1.5} />
                     {text}
                   </span>
@@ -227,18 +227,18 @@ function TourSection({ tour, reversed = false }: { tour: Tour; reversed?: boolea
               </div>
 
               {/* Description */}
-              <p className={cn('font-body text-base leading-relaxed', isDark ? 'text-cream/65' : 'text-charcoal/60')}>
+              <p className={cn('font-body text-base leading-relaxed', isDark ? 'text-cream/85' : 'text-charcoal/90')}>
                 {tour.description}
               </p>
 
               {/* Highlights */}
               <div>
-                <h3 className={cn('font-body text-xs uppercase tracking-widest font-semibold mb-4', isDark ? 'text-gold/70' : 'text-brown/50')}>
+                <h3 className={cn('font-body text-xs uppercase tracking-widest font-semibold mb-4', isDark ? 'text-gold/70' : 'text-brown')}>
                   {t('highlights')}
                 </h3>
                 <ul className="space-y-2.5">
                   {tour.highlights.map((h) => (
-                    <li key={h} className={cn('flex items-start gap-3 text-sm font-body leading-snug', isDark ? 'text-cream/70' : 'text-charcoal/65')}>
+                    <li key={h} className={cn('flex items-start gap-3 text-sm font-body leading-snug', isDark ? 'text-cream/85' : 'text-charcoal/90')}>
                       <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-gold/70 shrink-0 mt-1.5" />
                       {h}
                     </li>
@@ -255,19 +255,19 @@ function TourSection({ tour, reversed = false }: { tour: Tour; reversed?: boolea
               <div className={cn('rounded-2xl p-6 border', isDark ? 'bg-cream/[0.06] border-cream/10' : 'bg-sand/30 border-sand/60')}>
                 <div className="flex items-baseline gap-2 mb-1">
                   <span className="font-display text-5xl text-gold leading-none">{tour.price.toLocaleString()}</span>
-                  <span className={cn('font-body text-sm', isDark ? 'text-cream/45' : 'text-charcoal/45')}>{t('thbPerPerson')}</span>
+                  <span className={cn('font-body text-sm', isDark ? 'text-cream/85' : 'text-charcoal/90')}>{t('thbPerPerson')}</span>
                 </div>
-                <p className={cn('text-xs font-body mb-5', isDark ? 'text-cream/35' : 'text-charcoal/35')}>
+                <p className={cn('text-xs font-body mb-5', isDark ? 'text-cream/85' : 'text-charcoal/90')}>
                   {t('feesIncluded')}
                 </p>
 
                 {/* Includes */}
-                <h4 className={cn('font-body text-[10px] uppercase tracking-widest font-semibold mb-3', isDark ? 'text-cream/40' : 'text-brown/40')}>
+                <h4 className={cn('font-body text-[10px] uppercase tracking-widest font-semibold mb-3', isDark ? 'text-cream/85' : 'text-brown')}>
                   {t('includes')}
                 </h4>
                 <ul className="space-y-2 mb-6">
                   {tour.includes.map((item) => (
-                    <li key={item} className={cn('flex items-start gap-2.5 text-sm font-body', isDark ? 'text-cream/65' : 'text-charcoal/60')}>
+                    <li key={item} className={cn('flex items-start gap-2.5 text-sm font-body', isDark ? 'text-cream/85' : 'text-charcoal/90')}>
                       <CheckCircle2 size={14} className="text-gold shrink-0 mt-0.5" strokeWidth={1.5} />
                       {item}
                     </li>
@@ -378,7 +378,7 @@ export default async function ToursPage({
           <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-cream mb-5 leading-tight text-balance">
             Guided Bicycle Tours
           </h1>
-          <p className="font-body text-base md:text-lg text-cream/55 max-w-xl mx-auto mb-8 sm:mb-10 leading-relaxed">
+          <p className="font-body text-base md:text-lg text-cream/85 max-w-xl mx-auto mb-8 sm:mb-10 leading-relaxed">
             Discover the ancient capital of Siam on two wheels — through temples, markets, riverside villages, and a thousand years of history.
           </p>
 
@@ -388,7 +388,7 @@ export default async function ToursPage({
               <a
                 key={t.id}
                 href={`#${t.id}`}
-                className="group flex items-center gap-2 rounded-full border border-cream/20 px-4 sm:px-5 py-2 sm:py-2.5 text-sm font-body text-cream/70 hover:border-gold/50 hover:text-gold transition-all duration-fast active:scale-[0.97]"
+                className="group flex items-center gap-2 rounded-full border border-cream/20 px-4 sm:px-5 py-2 sm:py-2.5 text-sm font-body text-cream/85 hover:border-gold/50 hover:text-gold transition-all duration-fast active:scale-[0.97]"
               >
                 {t.badgeType === 'day' ? <Sun size={13} className="group-hover:text-gold transition-colors" /> : <Moon size={13} className="group-hover:text-gold transition-colors" />}
                 {t.name}
@@ -418,7 +418,7 @@ export default async function ToursPage({
           <h2 className="font-display text-3xl md:text-4xl text-brown mb-4">
             {t('ctaTitle')}
           </h2>
-          <p className="font-body text-base text-charcoal/55 mb-8 leading-relaxed">
+          <p className="font-body text-base text-charcoal/90 mb-8 leading-relaxed">
             {t('ctaBody')}
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-3">
@@ -436,7 +436,7 @@ export default async function ToursPage({
             </a>
             <a
               href={hostel.tel}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-brown/30 px-8 py-3.5 text-sm font-body font-medium text-brown/80 hover:border-brown hover:text-brown transition-all duration-fast"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-brown/30 px-8 py-3.5 text-sm font-body font-medium text-brown hover:border-brown hover:text-brown transition-all duration-fast"
             >
               {hostel.phone}
             </a>

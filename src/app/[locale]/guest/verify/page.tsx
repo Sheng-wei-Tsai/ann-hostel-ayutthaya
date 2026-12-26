@@ -31,10 +31,10 @@ function VerifyError({ locale, message, backLabel }: { locale: string; message: 
             <AlertTriangle size={22} className="text-error" strokeWidth={1.5} aria-hidden="true" />
           </div>
         </div>
-        <p className="font-body text-cream/60 max-w-sm leading-relaxed">{message}</p>
+        <p className="font-body text-cream/85 max-w-sm leading-relaxed">{message}</p>
         <Link
           href="/guest/login"
-          className="inline-flex items-center gap-1.5 text-sm font-body text-gold/70 hover:text-gold transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-body text-cream/85 hover:text-cream transition-colors"
         >
           ← {backLabel}
         </Link>
