@@ -2,7 +2,7 @@
 
 基準 3c8e2b8。P0 會阻斷交易、危及住客或誤導到第三方，P1 影響信任、權限或主要流程，P2 影響使用體驗或維護，P3 屬後續改善。行號以基準版為準。fixed 僅指本機修補，正式站未更新。
 
-共 43 項，P0 有 6 項、P1 有 20 項、P2 有 15 項、P3 有 2 項。已在本機修正 21 項，11 項需業主確認，11 項延後。跨多個問題的項目即使已修補一部分，仍以未完成狀態計算。上線前優先核實寄件人、正式網址、鎖盒與帳號安全，再驗證正式環境需要的服務設定。
+共 44 項，P0 有 6 項、P1 有 21 項、P2 有 15 項、P3 有 2 項。已在本機修正 22 項，11 項需業主確認，11 項延後。跨多個問題的項目即使已修補一部分，仍以未完成狀態計算。上線前優先核實寄件人、正式網址、鎖盒與帳號安全，再驗證正式環境需要的服務設定。
 
 ## 檢查範圍與實測
 
@@ -59,16 +59,52 @@
 |41|P2|src/components/marketing/HeroBookCta.tsx:24、src/components/booking/StickyBookBar.tsx:62|React 開發模式警告 inert 空字串會被視為 false。需再驗證隱藏 CTA 的焦點和鍵盤行為。|deferred|
 |42|P2|src/components/legal/CookieConsentBanner.tsx:52、book/page.tsx:149|390×844 首訪泰文訂房頁 Cookie 橫幅遮住部分繼續按鈕。可先選擇同意或拒絕。應檢查底部留白及鍵盤焦點。|deferred|
 |43|P2|tests/e2e/booking-flow.spec.ts:34、i18n.spec.ts:27、pages.spec.ts:71、navigation.spec.ts:61,94,103|公開頁含長連線，等待 networkidle 逾時。SiteNav.tsx:34 等到捲動 2.8 倍視窗高度才變色，測試只捲 100 px。NavMobile.tsx:149 的序號進入連結名稱，實查文字 04Tours，精確名稱 Tours 匹配零項，測試在 Escape 前失敗。需保留原驗收意圖，改檢查實際可操作狀態及導覽語意。|deferred|
+|44|P1|src/app/[locale]/terms/page.tsx:108、messages/en.json:288、src/lib/calendar.ts:74|條款第 5 節退房寫 11:00，其他頁和行事曆寫 12:00。業主指定 Google Maps 為商家事實依據，已按商家頁統一為 12:00，未更改法務生效日期。|fixed|
+
+## Google Maps 商家資料核對
+
+2026-12-26 在 Chrome 無痕視窗、未登入狀態核對 [Google Maps 英文商家頁](https://www.google.com/maps/place/Unit2+Hostel+Ayutthaya/data=!4m10!3m9!1s0x311d891c4981db6f:0xdd43a9183e5a59a0!5m2!4m1!1i2!8m2!3d14.3570115!4d100.5777252!16s%2Fg%2F11yw4t636m!19sChIJb9uBSRyJHTERoFlaPhipQ90?hl=en) 與[泰文商家頁](https://www.google.com/maps/search/?api=1&query=Unit2+Hostel+Ayutthaya&query_place_id=ChIJb9uBSRyJHTERoFlaPhipQ90&hl=th)。電話完整相符，門牌數字 77、5 與 Ho Rattanachai、府名及郵遞區號也相符。地址沿用 Maps 畫面中的空格。中文頁採英文郵寄地址，避免自行翻譯地名。座標取自商家連結的地點欄位，搜尋畫面中心另有不同座標。
+
+|項目|原網站|核對結果及處理|
+|---|---|---|
+|商家名稱、分類|UNIT 2 Hostel Ayutthaya、LodgingBusiness|Unit2 Hostel Ayutthaya，Hotel（โรงแรม）。正式名稱用於結構化資料、標題和聯絡資料，保留 UNIT 2 短版品牌字樣。|
+|英文地址|77/5 Ho Rattanachai, Ayutthaya 13000，部分拼成 Ratthanachai|77 5, Ho Rattanachai, Phra Nakhon Si Ayutthaya District, Phra Nakhon Si Ayutthaya 13000, Thailand|
+|泰文地址|ถ.โฮรัตนาคาร、โฮ รัตนาชัย 等不同寫法|77 5 ตำบลหอรัตนไชย อำเภอ พระนครศรีอยุธยา จังหวัดพระนครศรีอยุธยา 13000 ไทย|
+|座標和地圖|14.3570, 100.5777；PLAN 另列 14.3569, 100.5680|14.3570115, 100.5777252。Place ID 為 `ChIJb9uBSRyJHTERoFlaPhipQ90`。站內連結、圖釘、搜尋基點及範本已更新。|
+|電話|+66 990022486、+66 990 022 486|+66 99 002 2486，撥號數字不變。|
+|官網、營業時間|網站列有櫃台及共同工作區時段|官網連結與營業時間均為「Google Maps 未提供」。商家頁顯示 Add website，未據此變更網站來源、時段或社群帳號。|
+|入住、退房|14:00、11:00 或 12:00|當地時間 14:00 入住、12:00 退房。信件、日曆和條款採相同時間。|
+|設施|有 Wi-Fi 和空調，首頁未列免費停車|列有免費 Wi-Fi、免費停車、空調。首頁、結構化資料及兩間房的 seed 已對齊，未改正式資料。|
+|未提供設施|房規禁止室內吸菸，JSON-LD 曾延伸成全館禁菸|Maps 標為不可用的有早餐、無障礙設施、泳池、寵物友善、餐廳、機場接駁、健身房及全館禁菸。移除全館推論，保留室內禁菸規則。不可用標記不代表允許吸菸。|
+|評分、評論數|曾有六則備援文案|查詢時為 4.0／5、3 則。數字只作本次稽核快照，頁面仍只讀既有 Places 快取。未複製評論、作者或 Google 照片。|
+|住宿報價|每床每晚 350 THB，七晚起 300 THB|Maps 比價區在 2026-12-26 至 27 日、兩位住客顯示須聯絡旅宿。另提示 2027-01-02 至 03 日 AU$36，訂房合作方與每床拆價皆為「Google Maps 未提供」。幣別、人數和計價單位不同，無法算出可靠差額，未改 350／300。|
 
 ## 需要老闆確認
 
-- **網域與寄信（01–03）** 正式公開網址目前輸出 localhost:3001，預設採 https://annhostelinayutthaya.vercel.app 。請確認 Vercel 正式環境 NEXT_PUBLIC_URL、Google 回呼 /api/auth/google/callback、Resend 已驗證寄件信箱 RESEND_FROM、管理收件信箱與回覆地址 unittwo.ayu@gmail.com。先前已寄失效連結需重發。
-- **入住安全（05、17、18）** 核對正式資料的床號、每床鎖盒、密碼是否已輪替、多人入住指示及 14:00 後取碼方式。自助入住頁 messages/en.json:537 寫六碼、提前一天寄信，條款第 5 節寫確認信，系統只在頁面揭露。確認是否允許未驗證訂房覆寫歷史資料及私人頁可見範圍。
-- **金額與時限（09–11、15）** 請核定一般 350、七晚起 300、現金無預付、回覆 24h 或 48h、保留釋出時間、取消 48h 邊界、取消通知、22:00 未到店處理及是否提高排程頻率。條款與退款頁待核稿。
-- **地址和設施（22）** 首頁 JSON-LD 與聯絡頁採 77/5 Ho Rattanachai 13000，CLAUDE 寫 Ratthanachai，泰文首頁與聯絡頁不同。請核對門牌、地圖 14.3570/100.5777、+66 990022486、WhatsApp、IG 的 unit2hostelayutthaya、unit2hostel.ayutthaya 或 src/lib/nav.ts:49 的 unit2_hostel_ayutthaya、Facebook 的 61586497850461 或 Unit2HostelAyutthaya。seed 與首頁均為男女各四床，入住 14:00、退房 12:00；「唯一」、套房衛浴、Wi-Fi、步行距離與行程各組價格需要實證。
-- **內容授權（08、16、21）** 請提供六則評論原始來源與刊登同意、Google Place ID、正式活動排期及票價，並確認四份法律文件生效日與泰中譯文。未直接查正式資料庫，不能確認其中是否留有 seed 資料。
-- **營業與隱私（21、22、32）** messages/en.json 的共同工作區每小時 69 THB，週一到六 09:00–20:00，櫃台 09:00–21:00，自助入住全天，支援頁稱 15 分鐘內回覆。請確認時段、日票及回覆時間。核對後台 cookie 應採 24 小時或 30 天及應修改的法務版本。
-- **正式設定（03、06、30）** 確認正式 Upstash URL 與 token、Neon 連線容量及是否已有服務金鑰。不要將金鑰寫進報告。基準和修補後均未讀取主工作樹的設定。
+1. 正式鎖盒碼是否已逐床更換，且與訂單床號相符（05）？
+2. 多人及 14:00 後抵達的住客應如何取碼（05，自助入住頁與條款第 5 節）？
+3. 未驗證的訂房可否覆寫同信箱舊客資料（17）？
+4. Resend 已驗證的寄件地址是哪一個（03，RESEND_FROM）？
+5. 正式網址和 Google 回呼是否都要用 annhostelinayutthaya.vercel.app（02）？
+6. 哪些舊登入信及核准信需要補寄（02）？
+7. 管理與回信是否都使用 unittwo.ayu@gmail.com（03）？
+8. 正式環境的限流、Places 和資料庫連線設定是否已備妥（04、30）？
+9. 現金入住、一般 350 THB、七晚起 300 THB 是否仍適用（09）？
+10. 訂單承諾回覆期限是 24 還是 48 小時（11）？
+11. 保留滿 48 小時要立即釋床，還是維持每日 10:00 清理（11）？
+12. 距入住剛好 48 小時是否可自助取消（10）？
+13. 取消、拒絕和逾時各須寄哪一封通知（10、15）？
+14. 22:00 未到店如何處理（10）？
+15. 櫃台 09:00–21:00、自助入住全天是否仍適用（22）？
+16. 共同工作區週一至六 09:00–20:00、每人每小時 69 THB 與日票方案是否仍適用（22）？
+17. 哪些社群、LINE 和 WhatsApp 帳號可公開（22，聯絡頁及頁尾）？
+18. 男女各四床、套房衛浴、「唯一」及步行距離等宣稱有哪些可證實（22）？
+19. 行程應採首頁、種子資料或行程頁的哪一組品項與價格（22）？
+20. 哪些既有活動有可公開的日期與票價依據（16）？
+21. 六則停用的備援評論有無來源與授權紀錄（08）？
+22. 後台登入 cookie 應保留 24 小時或 30 天（32）？
+23. 回覆時間要寫聯絡頁的數小時，還是自助入住頁的 15 分鐘（messages/en.json:352、554）？
+24. 四份法律文件的 2025-05-01 生效日和泰中譯稿是否可核定（21）？
 
 ## 計畫核對
 
@@ -87,6 +123,8 @@ PLAN 第 1、2 階段已具備相片、圖庫、房型及自助入住頁，第 3
 |995c94e、7e01ce6|修補重複請求時限流未啟用問題，以及管理員月曆跨年查詢。|
 |ee2f305、a03edb5|修正排程重新帶入未核實活動、過期快取、跨日床數與泰語星期。|
 |f0be671|更新 CLAUDE、AGENT、PLAN、環境範本與 backlog。|
+|cd04e65、d3cf2da|保留工作樹自動產生的本機 HANDOFF.md，納入忽略清單；提交第一輪完整報告及畫面證據。|
+|ea42c1a|依業主指定的 Maps 商家頁集中資料至 src/lib/hostel.ts，修正 22 的地址與 44 的退房時間。保留未列出的商業規則。|
 
 ### 尚未結案
 
@@ -95,7 +133,7 @@ PLAN 第 1、2 階段已具備相片、圖庫、房型及自助入住頁，第 3
 - 15 已把後台核准與取消導回既有動作，但通知重試需要持久化通知種類以免猜錯，另案設計 schema 及 Drizzle Kit migration。36 翻頁超出資料範圍可能誤判，需另做跨月份查詢。35 的開發工具問題不影響已驗證的正式 build。
 - 06 全部依賴的 2 件 critical 都在 Vitest 間接使用的 tinypool 1.1.1，公告要求至少 2.1.2。跨主版不強制覆蓋。正式依賴 0 critical，但仍有 25 high，含 sharp、engine.io、nanoid 等，應追蹤相依套件的相容更新。這次未評估每則公告在此部署的可利用性。
 
-## 驗證紀錄
+## 第一輪驗證紀錄
 
 使用 Node 22 與 pnpm 10.34.10 完成修後檢查。系統 pnpm 11 初次 frozen 安裝回 ERR_PNPM_LOCKFILE_CONFIG_MISMATCH，改用 CI 的 pnpm 10，未更改基準 lockfile。基準最早的一輪瀏覽器測試中止後，改用 3c8e2b8 的獨立快照與自己的 .next 完整重跑。基準第一次編譯與初步檢查使用系統 Node 26，完整 E2E 及後續修補驗證採 CI 的 Node 22。
 
@@ -124,3 +162,25 @@ PLAN 第 1、2 階段已具備相片、圖庫、房型及自助入住頁，第 3
 - 本機實際簽發測試連結，admin login 307 /admin unit2_admin_token，guest login 307 /zh/guest/profile unit2_guest_token，登入後月曆及個人頁皆 200。重播兩者皆 307 且未發出新 cookie。外部 OAuth 僅測未設定及錯誤路徑。
 - 三個排程缺憑證均 401。有測試憑證並封鎖外部網路時，housekeeping 釋出一筆，Places 207、events-flights 200（此時發現 40，後續以測試驗證無憑證時不再提供假資料）。不代表外部同步成功。SSE 第一次通知測試等待逾時，重測先確認 PostgreSQL LISTEN，再送本機 NOTIFY，取得 availability_reset、connected、availability_reset，兩晚各八床。過大區間 400。
 - 以本機 production server 重查 robots、sitemap，兩者皆 200 並使用正式備援網址。三種語言 opengraph-image 皆為 200 image/png，offline、manifest 與 sw.js 均 200。未對正式站執行這些登入或資料操作。
+
+## 商家資料更新後完整驗證
+
+在 ea42c1a 重新執行。測試先驗出舊地址、商家資料、條款和 seed 不符。開發伺服器另發現頁尾首頁連結缺少 hostelName，補上回歸測試後修正。當時執行中的 Chrome 已中止（130），修正後完整重跑。以下為最後結果，未把局部重試合併進通過數。
+
+|指令|實際輸出摘要|結束碼|
+|---|---|---|
+|pnpm install --frozen-lockfile|Done in 1.1s using pnpm v10.34.10|0|
+|pnpm typecheck|tsc --noEmit|0|
+|pnpm lint|✔ No ESLint warnings or errors|0|
+|pnpm translate:check|✅ All 496 EN keys are present in TH and ZH|0|
+|pnpm test:run|Test Files 32 passed (32) · Tests 327 passed (327)|0|
+|pnpm build|✓ Compiled successfully in 11.2s · ✓ Generating static pages (68/68)|0|
+|pnpm test:e2e --project=mobile-chrome --project=desktop-chrome --workers=5|29 failed · 3 flaky · 196 passed (12.5m)|1|
+|pnpm test:e2e --project=mobile-safari --workers=3|21 failed · 5 flaky · 88 passed (13.1m)|1|
+|pnpm audit --json|critical 2 / high 39 / moderate 21 / low 5|1|
+|pnpm audit --prod --json|critical 0 / high 25 / moderate 14 / low 4|1|
+
+- E2E 合計 342 項，284 passed、8 flaky、50 failed。Chrome 失敗分布為訂房 11、導覽 6、頁面 6、語系 4、頁尾 2。Safari 為活動 7、導覽 6、訂房 5、頁尾 1、頁面 1、行程 1。包含 networkidle 與 page.goto 30 秒逾時、找不到元素、樣式及 URL 不符，另有一筆追蹤檔 ZIP 格式錯誤。頁尾連結、版權年份在單一 mobile-chrome worker 原測試重跑為 2 passed (5.0s)。三個專案的 About page shows contact info 都通過。不能據此判定整站通過。日誌在 /tmp/unit2-906dda/ 的 verifiedChrome、mapsSafari 和 footerVerify。
+- 另外在本機 127.0.0.1:56471 新建 unit2_maps_check，pnpm exec drizzle-kit migrate、pnpm exec tsx db/seed.ts 皆 exit 0，查詢兩房均回 Free Wi-Fi、Free parking。未更新線上資料。
+- 本機 production build 三語、雙尺寸檢查首頁、位置、聯絡、關於、自助入住、共同工作區、FAQ、條款，48/48 回 200，頁尾首頁無障礙名稱、地址及電話正確，無未替換欄位或整頁水平溢位。6 個首頁 JSON-LD 與 6 個地圖 marker 座標一致，18 個位置、聯絡及關於頁面的連結均含正確 Place ID。外部地圖圖磚未載入。英文手機自助入住、泰文桌面位置和 FAQ 各出現一次 React #418，仍列 25 待追查。完整紀錄為 /tmp/unit2-906dda/verifiedproof-log。
+- 最新畫面為[泰文手機地址](site-audit-2026-12/facts-th-390.png)、[英文桌面電話](site-audit-2026-12/facts-en-1366.png)及[簡中手機自助入住](site-audit-2026-12/facts-zh-390.png)。全部取自本機網站。
