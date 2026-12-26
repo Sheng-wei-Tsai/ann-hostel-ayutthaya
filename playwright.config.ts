@@ -1,10 +1,15 @@
 import { defineConfig, devices } from '@playwright/test'
+import { onlineBookingEnabled } from './src/lib/online-booking'
 
 const DEV_PORT = process.env.DEV_PORT ?? '3000'
+// The booking-off suite needs a server started without online booking, so the
+// two modes are separate runs (pnpm test:e2e and pnpm test:e2e:booking-off).
+const BOOKING_OFF_SPEC = '**/booking-off.spec.ts'
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? `https://localhost:${DEV_PORT}`
 
 export default defineConfig({
   testDir: './tests/e2e',
+  ...(onlineBookingEnabled() ? { testIgnore: BOOKING_OFF_SPEC } : { testMatch: BOOKING_OFF_SPEC }),
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 1,

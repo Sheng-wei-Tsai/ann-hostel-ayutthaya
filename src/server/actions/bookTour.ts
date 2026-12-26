@@ -7,6 +7,8 @@ import { getDb } from '@/lib/db'
 import { tours, tourBookings, guests, auditLog } from '@db/schema'
 import { logger } from '@/lib/logger'
 import { bookingLimiter } from '@/lib/ratelimit'
+import { onlineBookingEnabled } from '@/lib/online-booking'
+import { serverMessage } from '@/lib/server-message'
 
 const schema = z.object({
   tourSlug: z.string().min(1),
@@ -28,6 +30,11 @@ export type BookTourResult =
   | { ok: false; error: string }
 
 export async function bookTour(raw: unknown): Promise<BookTourResult> {
+  // Tour bookings are saved as confirmed, so refuse them on the same terms as beds.
+  if (!onlineBookingEnabled()) {
+    return { ok: false, error: serverMessage('en', 'errors.onlineBookingOff') }
+  }
+
   const parsed = schema.safeParse(raw)
   if (!parsed.success) {
     return { ok: false, error: parsed.error.errors[0]?.message ?? 'Invalid input' }

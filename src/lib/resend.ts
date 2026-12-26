@@ -4,6 +4,7 @@
 import { Resend } from 'resend'
 import type { ReactElement } from 'react'
 import { env } from '@/lib/env'
+import { logger } from '@/lib/logger'
 
 let _resend: Resend | null = null
 
@@ -27,7 +28,17 @@ interface SendEmailResult {
   error?: string
 }
 
+/** Check before promising anyone an email. */
+export function emailConfigured(): boolean {
+  return !!env.RESEND_FROM
+}
+
 export async function sendEmail(options: SendEmailOptions): Promise<SendEmailResult> {
+  if (!emailConfigured()) {
+    logger.error('email.sender_not_configured', { subject: options.subject })
+    return { ok: false, error: 'RESEND_FROM is not configured' }
+  }
+
   const resend = getResend()
   const { data, error } = await resend.emails.send({
     from: `UNIT 2 Hostel <${env.RESEND_FROM}>`,

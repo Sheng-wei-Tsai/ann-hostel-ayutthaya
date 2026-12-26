@@ -16,6 +16,8 @@ import { sendBookingRequestReceived, sendOwnerApprovalRequest } from '@/lib/emai
 import { logger } from '@/lib/logger'
 import { boundedArray } from '@/lib/bounded-array'
 import { bookingLimiter } from '@/lib/ratelimit'
+import { onlineBookingEnabled } from '@/lib/online-booking'
+import { serverMessage } from '@/lib/server-message'
 
 const PENDING_TTL_MS = 48 * 60 * 60 * 1000  // 48 hours — owner response window
 
@@ -52,6 +54,11 @@ export type CreatePendingReservationResult =
 export async function createPendingReservation(
   raw: unknown
 ): Promise<CreatePendingReservationResult> {
+  // The page hides the form when booking is off, but this action stays callable.
+  if (!onlineBookingEnabled()) {
+    return { ok: false, error: serverMessage((raw as { locale?: unknown } | null | undefined)?.locale, 'errors.onlineBookingOff') }
+  }
+
   // 1. Validate input
   const parsed = schema.safeParse(raw)
   if (!parsed.success) {
