@@ -125,6 +125,9 @@
       "@serwist/next>zod": "^4.6.6",
       "@serwist/webpack-plugin>zod": "^4.6.6",
       "next>sharp": "^0.35.5"
+    },
+    "patchedDependencies": {
+      "next@15.5.29": "patches/next-google-fonts.patch"
     }
   }
 }

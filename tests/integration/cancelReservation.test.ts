@@ -1,7 +1,7 @@
 // Integration test: cancelReservation server action.
 // Tests DB state changes and status transitions. No refunds — payment is cash on arrival.
 
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { createTestDb, seedGuest, seedReservation, getBedIdByLabel, type TestDb } from '../fixtures/db'
 import * as schema from '@db/schema'
@@ -34,7 +34,13 @@ vi.mock('@/lib/db', () => ({
 const { cancelReservation } = await import('@/server/actions/cancelReservation')
 
 beforeEach(async () => {
+  // Keep the 2027 fixtures outside the 48-hour window. Near-term cases use Date.now().
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T12:00:00+07:00') })
   db = await createTestDb()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 describe('cancelReservation', () => {
