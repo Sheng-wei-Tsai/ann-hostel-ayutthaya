@@ -79,12 +79,12 @@ export async function POST(req: Request) {
     // DB unavailable — proceed without context
   }
 
-  const result = await streamText({
+  const result = streamText({
     model: anthropic('claude-haiku-4-5-20251001'),
     system: contextNote ? SYSTEM_PROMPT + contextNote : SYSTEM_PROMPT,
     messages,
-    maxTokens: 1024,
+    maxOutputTokens: 1024,
   })
 
-  return result.toDataStreamResponse()
+  return result.toUIMessageStreamResponse()
 }

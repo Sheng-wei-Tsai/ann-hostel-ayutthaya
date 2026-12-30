@@ -3,8 +3,9 @@
 // AI assistant panel for the admin — powered by Claude via Vercel AI SDK.
 // Uses the /api/admin/chat streaming endpoint.
 
-import { useRef, useEffect } from 'react'
-import { useChat } from 'ai/react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useChat } from '@ai-sdk/react'
+import { DefaultChatTransport, isTextUIPart, type UIMessage } from 'ai'
 import { Bot, Send, X, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -13,13 +14,33 @@ interface Props {
   onClose: () => void
 }
 
+function messageText(message: UIMessage) {
+  return message.parts.filter(isTextUIPart).map(part => part.text).join('')
+}
+
+// Keep the API text-only. The server validates the role, message length and history size.
+const transport = new DefaultChatTransport({
+  api: '/api/admin/chat',
+  prepareSendMessagesRequest: ({ messages }) => ({
+    body: {
+      messages: messages.map(message => ({ role: message.role, content: messageText(message) })),
+    },
+  }),
+})
+
 export function AdminChatPanel({ onClose }: Props) {
-  const { messages, input, handleInputChange, handleSubmit, status, error } = useChat({
-    api: '/api/admin/chat',
-  })
+  const [input, setInput] = useState('')
+  const { messages, sendMessage, status, error } = useChat({ transport })
 
   const busy = status === 'streaming' || status === 'submitted'
   const bottomRef = useRef<HTMLDivElement>(null)
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy || !input.trim()) return
+    void sendMessage({ text: input })
+    setInput('')
+  }
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -55,11 +76,7 @@ export function AdminChatPanel({ onClose }: Props) {
                 <button
                   key={s}
                   className="text-xs font-body text-left px-3 py-2 rounded-lg bg-sand/30 hover:bg-sand/60 text-charcoal/60 transition-colors"
-                  onClick={() =>
-                    handleInputChange({
-                      target: { value: s },
-                    } as React.ChangeEvent<HTMLInputElement>)
-                  }
+                  onClick={() => setInput(s)}
                 >
                   {s}
                 </button>
@@ -89,7 +106,7 @@ export function AdminChatPanel({ onClose }: Props) {
                   : 'bg-sand/30 text-charcoal rounded-bl-sm',
               )}
             >
-              <p className="whitespace-pre-wrap">{m.content}</p>
+              <p className="whitespace-pre-wrap">{messageText(m)}</p>
             </div>
           </div>
         ))}
@@ -121,7 +138,7 @@ export function AdminChatPanel({ onClose }: Props) {
       >
         <input
           value={input}
-          onChange={handleInputChange}
+          onChange={event => setInput(event.target.value)}
           placeholder="Ask anything…"
           className="flex-1 text-sm font-body bg-sand/20 rounded-xl px-3 py-2 outline-none focus:ring-1 focus:ring-brown/30 placeholder:text-charcoal/30"
           disabled={busy}
