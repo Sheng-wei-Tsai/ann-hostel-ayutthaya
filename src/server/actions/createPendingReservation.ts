@@ -29,7 +29,7 @@ const schema = z.object({
   bedIds: boundedArray(z.number().int().positive(), { min: 1, max: 4 }),
   guest: z.object({
     fullName: z.string().min(2).max(120),
-    email: z.string().email(),
+    email: z.string().email('Invalid email'),
     phone: z.string().max(30).optional(),
     country: z.string().max(60).optional(),
     gender: z.enum(['male', 'female']),
@@ -62,7 +62,7 @@ export async function createPendingReservation(
   // 1. Validate input
   const parsed = schema.safeParse(raw)
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.errors[0]?.message ?? 'Invalid input' }
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid input' }
   }
   const input = parsed.data
 

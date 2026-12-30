@@ -6,16 +6,24 @@ export default defineConfig({
   plugins: [react()],
   test: {
     globals: true,
-    environment: 'node',
-    environmentMatchGlobs: [
-      // Component tests run in jsdom
-      ['tests/component/**', 'jsdom'],
-    ],
     setupFiles: ['./tests/setup.ts'],
-    include: [
-      'tests/unit/**/*.test.ts',
-      'tests/integration/**/*.test.ts',
-      'tests/component/**/*.test.tsx',
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'node',
+          environment: 'node',
+          include: ['tests/unit/**/*.test.ts', 'tests/integration/**/*.test.ts'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'components',
+          environment: 'jsdom',
+          include: ['tests/component/**/*.test.tsx'],
+        },
+      },
     ],
     coverage: {
       provider: 'v8',
