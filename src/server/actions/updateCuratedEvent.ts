@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { getDb } from '@/lib/db'
+import { eventDateTime } from '@/lib/event-date-time'
 import { curatedEvents } from '@db/schema'
 import { requireAdminSession } from '@/server/auth'
 import { logger } from '@/lib/logger'
@@ -18,8 +19,8 @@ const schema = z.object({
   descriptionZh: z.string().max(2000).default(''),
   venue: z.string().max(200).default(''),
   city: z.string().max(100).default('Ayutthaya'),
-  eventDate: z.string().datetime({ offset: true }),
-  endDate: z.string().datetime({ offset: true }).optional(),
+  eventDate: eventDateTime,
+  endDate: eventDateTime.optional(),
   imageUrl: z.string().url().optional(),
   ticketUrl: z.string().url().optional(),
   priceMin: z.coerce.number().int().nonnegative().optional(),
