@@ -1,8 +1,8 @@
 # UNIT 2 Hostel Ayutthaya
 
-The website for an 8-bed hostel and co-working space in Ayutthaya, Thailand, in English, Thai and Simplified Chinese.
+The website for an 8-bed hostel and co-working space in Ayutthaya, Thailand, in English, Thai and Simplified Chinese. I built it for the hostel as freelance client work.
 
-**[Visit the live site](https://annhostelinayutthaya.vercel.app)** · [ไทย](https://annhostelinayutthaya.vercel.app/th) · [中文](https://annhostelinayutthaya.vercel.app/zh)
+**[Visit the live site](https://annhostelinayutthaya.vercel.app)** · [Thai](https://annhostelinayutthaya.vercel.app/th) · [Simplified Chinese](https://annhostelinayutthaya.vercel.app/zh)
 
 [![verify](https://github.com/Sheng-wei-Tsai/ann-hostel-ayutthaya/actions/workflows/verify.yml/badge.svg?branch=master)](https://github.com/Sheng-wei-Tsai/ann-hostel-ayutthaya/actions/workflows/verify.yml)
 
